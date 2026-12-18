@@ -135,6 +135,21 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 .cities button small { color: var(--muted); font-size: 11px; line-height: 1.25 }
 .art.r { display: block; width: min(100%, 300px); margin: 0 auto 8px; border-radius: 14px; box-shadow: var(--shadow) }
 .emo { width: 78px; border-radius: 50%; display: block; margin: 0 auto 6px; box-shadow: 0 0 0 3px var(--surface) }
+.book { text-align: left; font-size: 16px; line-height: 1.6; --paper: #f8f0df; --ink: #3b2f2a; --mut: #7d6b5d }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .book { --paper: #2b2520; --ink: #efe4d2; --mut: #b6a48f } }
+:root[data-theme="dark"] .book { --paper: #2b2520; --ink: #efe4d2; --mut: #b6a48f }
+.book section, .book .bk-title { background: var(--paper); color: var(--ink); border-radius: 16px; padding: 18px 18px 14px; margin-bottom: 12px; box-shadow: inset 0 0 0 1px rgba(120,90,60,.18) }
+.book h2, .book h3 { font-family: var(--f-display); color: var(--ink) }
+.book h3 { font-size: 21px; margin-bottom: 2px } .book h4 { font-size: 15px; margin: 14px 0 4px; color: var(--ink) }
+.bk-title { text-align: center } .bk-title h2 { font-size: 26px; margin: 6px 0 10px } .bk-orn { font-size: 28px; color: #b8862f }
+.bk-epi { font-style: italic; color: var(--mut); margin: 0 0 12px }
+.bk-ages { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #b8862f; margin-bottom: 8px }
+.book p { margin: 0 0 8px } .book p.dc::first-letter { font-family: var(--f-display); font-size: 2.6em; float: left; line-height: .9; padding: 4px 6px 0 0; color: #b8862f }
+.bk-poem { text-align: center; font-family: var(--f-display); font-style: italic; font-size: 17px; line-height: 1.7 }
+.bk-an p, .bk-an li { font-size: 15px } .bk-an ul { padding-left: 18px; margin: 4px 0 }
+.bk-bal { display: grid; grid-template-columns: auto 1fr 28px; gap: 5px 8px; align-items: center; font-size: 13px }
+.bk-bal i { height: 7px; border-radius: 4px; background: rgba(120,90,60,.2) } .bk-bal i b { display: block; height: 100%; border-radius: 4px; background: #b8862f }
+.bk-lesson { font-family: var(--f-display); font-size: 17px; border-left: 3px solid #b8862f; padding-left: 10px; margin-top: 14px !important }
 .art + .big { font-size: 30px; margin-top: -26px; position: relative; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)) }
 .tree { display: grid; gap: 10px; text-align: left; max-height: 60vh; overflow: auto }
 .tree .tl { font-size: 12px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em }
@@ -219,6 +234,8 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 <script src="js/art.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/trade.js"></script>
+<script src="js/fall.js"></script>
+<script src="js/book.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -491,6 +508,12 @@ function tradeSheet() {
   };
   main();
 }
+function viceAction(a) {
+  if (!useAct()) return;
+  const r = a.run(); log(`${a.icon} ${r.text}`); save();
+  const s = sheet(`<div class="big">${a.icon}</div><p class="q">${esc(r.text)}</p><div class="fx">${fxChips(r.changes || [])}</div>${fallStage().id ? `<p class="small" style="text-align:center;color:var(--bad)">${fallStage().icon} ${fallStage().t}</p>` : ""}<button class="btn close">Yaxşı</button>`);
+  s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); };
+}
 function movePicker() {
   const here = place(), rows = Object.entries(PLACES).filter(([c]) => c !== P.city);
   const pct = v => (v >= 1 ? "+" : "") + Math.round((v - 1) * 100) + "%";
@@ -526,6 +549,7 @@ function doAction(a) {
   if (a.special === "side") return sidePicker();
   if (a.special === "sport") return sportPicker();
   if (a.special === "party") return partyPicker();
+  if (a.special === "vice") return viceAction(a);
   if (a.special === "wish") return itemPicker(true);
   if (a.special === "shop_small") return itemPicker(false);
   if (a.special === "love") return findLove();
@@ -809,6 +833,7 @@ function panelMe() {
       ${P.hours ? `<dt>Uçuş saatı</dt><dd>${P.hours.toLocaleString("az")}</dd>` : ""}
       ${P.flags.phd != null ? `<dt>Elmi dərəcə</dt><dd>Fəlsəfə doktoru</dd>` : ""}
       ${P.legal && P.legal.record && P.legal.record.length ? `<dt>Məhkumluq</dt><dd>${P.legal.record.map(r => { const t = RULES.justice.crimes[r.type] ? RULES.justice.crimes[r.type].t : r.type; const term = (P.legal.terms || []).find(x => x.start >= r.day && x.start <= r.day + 400); const st = r.expunged ? `<span style="color:var(--good)">ödənilib (${Cal.fmt(r.expunged)})</span>` : r.expires ? `<span style="color:var(--bad)">aktiv, silinəcək: ${Cal.fmt(r.expires)}</span>` : `<span style="color:var(--bad)">aktiv (azad olunduqdan sonra sayılır)</span>`; return `<div style="margin-bottom:6px">⚖️ ${t}: ${r.verdict}${r.years ? ", " + r.years + " il" : ""} (${r.age} yaşda)${term ? `<br><small>Həbs: ${Cal.fmt(term.start)} → ${term.out ? Cal.fmt(term.out) + (term.out < term.end ? " (vaxtından əvvəl)" : "") : "bitəcək " + Cal.fmt(term.end)}</small>` : ""}<br><small>${st}</small></div>`; }).join("")}</dd>` : ""}
+      ${fallStage().id ? `<dt>Həyat yolu</dt><dd style="color:var(--bad)">${fallStage().icon} ${fallStage().t}${P.flags.dirceli_s != null ? " · 🌱 dirçəliş yolundasan" : ""}</dd>` : P.flags.dirceldi != null ? `<dt>Həyat yolu</dt><dd style="color:var(--good)">🌱 ${P.flags.dirceldi} yaşında dibdən çıxdın</dd>` : ""}
       <dt>Doğum tarixi</dt><dd>${Cal.fmt(P.birth)}</dd>
       ${P.edu.master ? `<dt>Magistr</dt><dd>Var ✔︎</dd>` : ""}
       ${P.army ? `<dt>Hərbi xidmət</dt><dd>${P.army.months} ay · ${P.army.done ? "keçib ✔︎" : "bitir: " + Cal.fmt(P.army.end)}</dd>` : ""}
@@ -852,15 +877,36 @@ function renderEnd() {
       ${P.assets.filter(a => a.type === "biznes").map(a => `<div>🏢 ${esc(a.t)} artıq ailədə davam edir.</div>`).join("")}</div>`; })()}
     ${P.flags.prezident != null && P.ctry ? `<div class="card small" style="text-align:left;margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">🏛️ Prezidentlik</h3><div>${P.pres.ended ? `${P.pres.years} il ölkəni idarə etdi, ${P.pres.term} müddət. Sonu: ${esc(P.pres.reason || "")}.` : "Vəzifədə dünyasını dəyişdi. Ölkə matəm elan etdi."}</div><div class="muted">Son göstəricilər: dəstək ${P.ctry.approval}%, iqtisadiyyat ${P.ctry.econ}, ordu ${P.ctry.army}, korrupsiya ${P.ctry.corruption}, ehtiyat fondu ${P.ctry.fund} mlrd ₼.</div></div>` : ""}
     ${(P.careerHist || []).length ? `<div class="card small" style="text-align:left;margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">Karyera yolu</h3>${P.careerHist.filter(h => h.kind !== "end").slice(-8).map(h => `<div>${h.age} yaş · ${esc(h.text)}</div>`).join("")}</div>` : ""}
-    <button class="btn" id="again" style="width:100%">Yeni həyat başlat 🌱</button>
-    <button class="btn ghost" id="story" style="width:100%;margin-top:8px">Həyat hekayəsinə bax</button></section>`;
+    <button class="btn" id="book" style="width:100%;margin-bottom:8px">📖 Həyat kitabını oxu</button>
+    <button class="btn ghost" id="again" style="width:100%">Yeni həyat başlat 🌱</button>
+    <button class="btn ghost" id="story" style="width:100%;margin-top:8px">İl-il xronika</button></section>`;
   $("#again").onclick = () => { P.endSeen = true; save(true); renderCreate(); };
+  $("#book").onclick = bookReader;
   $("#story").onclick = () => { const x = sheet(`<h3 style="margin-bottom:10px">Həyat hekayəsi</h3>${P.log.map(y => `<div class="yr"><h3>${y.age} yaş</h3>${y.items.map(t => `<p>${esc(t)}</p>`).join("")}</div>`).join("")}<button class="btn close">Bağla</button>`); x.el.querySelector(".close").onclick = x.close; };
+}
+
+// ---------- the life book (js/book.js) ----------
+function bookReader() {
+  const B = lifeBook(), R = B.reading;
+  const s = sheet(`<div class="book">
+    <div class="bk-title"><div class="bk-orn">❦</div>${avatarArt(P, "big-ava")}<h2>${esc(B.title)}</h2><p class="bk-epi">“${esc(B.epigraph)}”</p><p class="small" style="color:var(--mut);margin:0">${Cal.fmt(P.birth)} – ${Cal.fmt(P.deathDay || P.day)} · ${esc(P.city)}</p></div>
+    ${B.chapters.map(c => `<section><h3>${c.n ? c.n + ". " : ""}${esc(c.title)}</h3>${c.ages ? `<div class="bk-ages">${c.ages}</div>` : ""}${c.text.map((t, i) => `<p${i === 0 ? ' class="dc"' : ""}>${esc(t)}</p>`).join("")}</section>`).join("")}
+    <section class="bk-poem"><h3 style="font-style:normal;margin-bottom:10px">Ballada</h3>${B.poem.map(l => l ? `<div>${esc(l)}</div>` : "<br>").join("")}</section>
+    <section class="bk-an"><h3>Psixoloji portret</h3><p class="small" style="color:var(--mut)">⚠️ ${esc(R.note)}</p>
+      <h4>Xarakter cizgiləri</h4>${R.traits.map(x => `<p><b>${esc(x.t)} (${x.v}/100).</b> ${esc(x.txt)}</p>`).join("") || "<p>Xarakteri tarazlı idi: heç bir cizgi digərlərini üstələmirdi.</p>"}
+      <h4>Qərar vermə üslubu: ${esc(R.style)}</h4><p>${esc(R.styleTxt)} <span style="color:var(--mut)">(riskə meyil: ${R.risk}/100)</span></p>
+      <h4>Münasibətlər</h4><p>${esc(R.relTxt)}</p>
+      <h4>Çətinliklərə cavab</h4><p>${esc(R.hardTxt)} Dayanıqlıq: <b>${R.resil}/100</b>.</p>
+      <h4>Həyatın balansı</h4><div class="bk-bal">${R.balance.map(([t, v]) => `<span>${t}</span><i><b style="width:${v}%"></b></i><span>${v}</span>`).join("")}</div>
+      ${R.turning.length ? `<h4>Dönüş nöqtələri</h4><ul>${R.turning.map(x => `<li><b>${x.age} yaş</b> · ${esc(x.t)}</li>`).join("")}</ul>` : ""}
+      <p class="bk-lesson">${esc(R.lesson)}</p></section>
+    <button class="btn close" style="width:100%">Kitabı bağla</button></div>`);
+  s.el.querySelector(".close").onclick = s.close;
 }
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {

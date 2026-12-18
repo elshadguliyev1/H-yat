@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 for (const f of ["data/rules.json", "data/careers.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
@@ -17,7 +17,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -64,7 +64,7 @@ function sandbox() {
     }
     Object.defineProperty(globalThis, "P", { get: () => P, set: v => { P = v; } });
     Object.defineProperty(globalThis, "RULES", { get: () => RULES });
-    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES;
+    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die;
     globalThis.playLife = function (name, g, dream, seed, maxAge, log) { newLife(name, g, "Bakı", dream, seed); while (P.alive && P.age < (maxAge || 130)) playYear(log); return P; };
   `, ctx);
   return ctx;
@@ -120,12 +120,13 @@ test("gecikmiş nəticə: 7 yaşdakı qərar 15–20 il sonra hadisə yaradır",
     tries++;
     let seen = false;
     S.playYear.__orig = S.playYear;
-    while (S.P.alive && S.P.day <= due + 400) {
+    // a heavy stretch may postpone a story step up to twice (a year each), so the window allows for that
+    while (S.P.alive && S.P.day <= due + 400 + 2 * 366) {
       S.playYear((ev) => { if (ev.id === "az_chain_old_friend") seen = true; });
       if (seen) break;
     }
     const npcAlive = S.Interp.check({ npc_flag_alive: "defended_classmate" });
-    const jailed = !!(S.P.legal && (S.P.legal.terms || []).some(t => t.start <= due + 400 && (t.out || t.end) >= due)); // it waits until release
+    const jailed = !!(S.P.legal && (S.P.legal.terms || []).some(t => t.start <= due + 400 + 2 * 366 && (t.out || t.end) >= due)); // it waits until release
     if (seen) fired++; else ok(!npcAlive || !S.P.alive || jailed, "vaxtı çatdı, şərt ödənirdi, amma hadisə gəlmədi (seed " + (5000 + s) + ")");
   }
   ok(fired > tries * 0.7, `yalnız ${fired}/${tries} dəfə aktivləşdi`);
@@ -528,6 +529,49 @@ test("illüstrasiya paketi: avatarlar, peşələr, şəhərlər, səhnələr, em
   for (const c of S.CITIES || []) ok(S.PLACES[c], "şəhər məkanda yoxdur: " + c);
   ok(/background-position/.test(S.sprite("l_baki")) && S.sprite("yoxdur") === "", "sprite işləmir");
   ok(S.emotionKey([["happy", 12]]) === "emo_heyecan" && S.emotionKey([["happy", -12], ["money", -50]]) === "emo_qezeb" && S.emotionKey([]) === "emo_dusunce", "emosiya seçimi");
+});
+
+test("eniş: tənbəllik, qumar və içki həyatı aşağı çəkir; kömək istəmək geri qaytarır", () => {
+  // a lazy adult living off the parents
+  S.newLife("Tüfeyli", "k", "Bakı", "polis", 8100); while (S.P.age < 21) S.playYear();
+  S.P.job = null; S.P.edu.stage = "bitdi"; S.P.army = { done: true, months: 0 }; S.P.legal = { record: [], case: null, prison: null, history: [] };
+  const ana = S.person("ana") || S.addPerson("ana", "q", 50); ana.rel = 80; const rel0 = ana.rel;
+  ok(S.idleAdult(), "işsiz 21 yaşlı 'boş' sayılmır");
+  S.P.flags.qumar = 21; S.P.flags.alkoqol = 21; S.P.tr.discipline = 20; const h0 = S.P.st.happy, he0 = S.P.st.health;
+  for (let y = 0; y < 8; y++) { S.P.job = null; S.fallTick([]); S.P.age++; }
+  ok(S.P.fall >= 75 && S.fallStage().id === "dib", "8 il pis həyat dibə aparmadı: " + S.P.fall);
+  ok(ana.rel < rel0 && S.P.flags.tufeyli != null, "valideynin hesabına yaşamaq görünmür");
+  ok(S.P.st.happy <= h0 - 20 && S.P.st.health < he0 && (S.P.fallStages || []).some(x => x.id === "dib"), "enişin qiyməti yoxdur: " + S.P.st.happy + " " + JSON.stringify(S.P.fallStages));
+  // asking for help: the climb back
+  const help = S.ACTIONS.find(a => a.id === "v_yardim"); ok(help && help.if(), "kömək istəmək imkanı yoxdur");
+  help.run(); delete S.P.flags.alkoqol; S.P.tr.discipline = 60;
+  for (let y = 0; y < 12; y++) { S.P.job = { id: "usta", lv: 0, perf: 60, sal: 600, years: 0 }; S.fallTick([]); S.P.age++; }
+  ok(S.P.fall < 25 && S.P.flags.dirceldi != null, "dirçəliş olmadı: " + S.P.fall);
+  // a decent life does not slide by itself
+  let slid = 0, deep = 0, n = 0;
+  for (let i = 0; i < 60; i++) { const P = S.playLife("N", i % 2 ? "q" : "k", "hekim", 8200 + i, 70); n++; if ((P.fallPeak || 0) >= 25) slid++; if ((P.fallPeak || 0) >= 75) deep++; }
+  ok(slid < n * 0.6, "həyatların çoxu özü-özünə enişə düşür: " + slid + "/" + n); ok(slid > 0, "heç bir həyat yolunu azmır");
+  // bad choices in events count
+  S.newLife("Seç", "k", "Bakı", "polis", 8300); while (S.P.age < 20) S.playYear(); const f0 = S.P.fall || 0;
+  const e = S.Interp.byId("tf_pis_dostlar"); S.Interp.choose(e, e.ch[0]); ok((S.P.fall || 0) > f0, "pis seçim enişə təsir etmir");
+  console.log(`      (${n} təsadüfi həyatdan yolunu azan ${slid}, dibə düşən ${deep})`);
+});
+
+test("həyat kitabı: fəsillər, ballada və psixoloji portret hər həyat üçün düzgün yazılır", () => {
+  const archs = {};
+  for (let i = 0; i < 40; i++) {
+    const P = S.playLife("Kitab" + i, i % 2 ? "q" : "k", ["hekim", "polis", "futbolcu", "mugenni"][i % 4], 8400 + i, 95);
+    if (P.alive) S.die("qocalıq");
+    const B = S.lifeBook(); archs[B.arch] = (archs[B.arch] || 0) + 1;
+    const all = [B.title, B.epigraph, ...B.poem, ...B.chapters.flatMap(c => [c.title, ...c.text]), B.reading.styleTxt, B.reading.relTxt, B.reading.hardTxt, B.reading.lesson, ...B.reading.traits.map(x => x.txt), ...B.reading.turning.map(x => x.t)].join(" | ");
+    ok(!/undefined|NaN|null|\{[^}]*\}/.test(all), "kitabda pis mətn: " + all.slice(0, 400));
+    ok(B.chapters.length >= 2 && B.chapters[B.chapters.length - 1].title === "Son", "fəsillər yoxdur");
+    ok(B.reading.balance.every(([, v]) => v >= 0 && v <= 100), "balans hüdud xaricində");
+    ok(/psixoloq rəyi deyil/.test(B.reading.note), "xəbərdarlıq yoxdur");
+    ok(JSON.stringify(S.lifeBook()) === JSON.stringify(B), "kitab hər dəfə fərqli yazılır");
+  }
+  ok(Object.keys(archs).length >= 3, "hekayə tipləri az: " + JSON.stringify(archs));
+  console.log(`      (hekayə tipləri: ${JSON.stringify(archs)})`);
 });
 
 test("erkən ölüm mümkündür, amma nadirdir; keçmiş futbolçuya məşqçilik açıqdır", () => {

@@ -79,9 +79,11 @@ const Interp = (() => {
     ctry_lt: o => isPres() && Object.entries(o).every(([k, v]) => P.ctry[k] < v),
     place: v => [].concat(v).some(x => x === P.city || x === place().kind),
     owns: v => owns(v),
+    fall_gte: v => (P.fall || 0) >= v,
+    fall_lt: v => (P.fall || 0) < v,
+    idle: v => idleAdult() === v,
     means_gte: v => familyMeans() >= v,
     means_lt: v => familyMeans() < v,
-    owns: v => owns(v),
     owns_not: v => !owns(v),
     preg: v => pregnant() === v,
     preg_self: v => pregnant() && P.preg.self === v,
@@ -131,6 +133,9 @@ const Interp = (() => {
     // the hidden sides of a relationship: {"uşaq": {"t": -10, "m": 20}} (t etibar, y yaxınlıq, m münaqişə, s bağlılıq)
     bond(o) { for (const [r, d] of Object.entries(o)) for (const p of people(r)) bondHit(p, d); },
     // belongings through events: a swap in the yard, an old thing found in the attic
+    // the slide and the way back (js/fall.js)
+    fall(d) { fallAdd(d, P.curEvent || "hadisə"); },
+    recover() { P.flags.dirceli_s = P.age; delete P.flags.qumar; fallAdd(-10, "kömək istədi"); },
     item_give(id, ctx) { const it = ITEMS.find(x => x.id === id); if (it && it.own && !owns(it.own)) { const ch = giveItem(it, "hadisə"); ctx.changes.push(...ch); } },
     item_take(id) { const it = ITEMS.find(x => x.id === id); if (it && it.own && P.owned) delete P.owned[it.own]; },
     npc_rel(o) { for (const [f, d] of Object.entries(o)) { const id = P.npcFlags && P.npcFlags[f]; const p = id && P.people.find(x => x.id === id); if (p) p.rel = clamp(p.rel + d); } },
@@ -197,7 +202,7 @@ const Interp = (() => {
     schedule(o) { const yrs = Array.isArray(o.after_years) ? rnd(o.after_years[0], o.after_years[1]) : (o.after_years || 0); const day = Cal.addMonths(Cal.addYears(P.day, yrs), o.after_months || 0); P.sched.push({ event: o.event, day, from: P.curEvent || null, set: P.day }); P.sched.sort((a, b) => a.day - b.day); },
     move_city(v, ctx) { const to = v === "random" ? pick(CITIES.filter(c => c !== P.city)) : v; ctx.vars.city_from = P.city; P.city = to; ctx.vars.city = to; log(`🚚 ${to} şəhərinə köçdü.`); },
     allow_retake() { delete P.flags.imtahanVerdi; P.edu.stage = "mezun"; },
-    crime(type, ctx) { const r = commitCrime(type); ctx.vars.crime = r.title; ctx.vars.caught = r.caught ? "Polis artıq məsələni araşdırır." : "Hələlik heç kim bilmir…"; if (!r.caught) P.flags["got_away_" + type] = P.age; },
+    crime(type, ctx) { if (typeof fallAdd === "function") fallAdd(10, "cinayət"); const r = commitCrime(type); ctx.vars.crime = r.title; ctx.vars.caught = r.caught ? "Polis artıq məsələni araşdırır." : "Hələlik heç kim bilmir…"; if (!r.caught) P.flags["got_away_" + type] = P.age; },
     trial(o, ctx) { ctx.vars.verdict = trial(o.lawyer, !!o.plea); },
     set_lic(k) { P.lic = P.lic || {}; P.lic[k] = P.age; },
     phd_start() { P.flags.phd_basladi = P.age; },
@@ -312,9 +317,7 @@ const Interp = (() => {
   // delayed consequences that fall due during the coming quarter (between birthdays)
   // a heavy stretch (3+ serious events this or last year): story steps that are not urgent wait half a year
   const heavyNow = () => { const T = P.toneLog || {}; return (T[P.age] || 0) >= 3 || (T[P.age - 1] || 0) >= 3; };
-  // after two heavy years in a row a story step may wait longer, so a third one does not pile on
-  const twoHeavy = () => { const T = P.toneLog || {}; return (T[P.age - 1] || 0) >= 3 && ((T[P.age - 2] || 0) >= 3 || (T[P.age] || 0) >= 3); };
-  const canWait = (e, s) => (!e.force || /^npc_/.test(e.id)) && e.tone && e.tone !== "everyday" && !(s.waited >= (twoHeavy() ? 4 : 2));
+  const canWait = (e, s) => (!e.force || /^npc_/.test(e.id)) && e.tone && e.tone !== "everyday" && !(s.waited >= 2);
   function takeScheduled(until) {
     const out = [], keep = [];
     for (const s of P.sched) {
@@ -391,7 +394,7 @@ const Interp = (() => {
     if (o !== c) { ctx.changes.push(...apply(c.fx)); run(c.do, ctx); }
     ctx.changes.push(...apply(o.fx));
     run(o.do, ctx);
-    if (o.trait || c.trait) A.trait(Object.assign({}, c.trait || {}, o.trait || {}));
+    if (o.trait || c.trait) { const tr = Object.assign({}, c.trait || {}, o.trait || {}); A.trait(tr); if (typeof fallFromChoice === "function") fallFromChoice(tr); }
     P.curEvent = null;
     if (typeof contextTick === "function") contextTick(); // e.g. leaving football mid-year
     const parts = [o.r, o !== c ? c.r : null].filter(Boolean);
