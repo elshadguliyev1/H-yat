@@ -4,32 +4,32 @@
 "use strict";
 
 const ITEMS = [
-  { id: "oyuncaq_masin", t: "Pultlu oyuncaq maşın", icon: "🚙", price: 45, age: [3, 9], g: "k", fx: { happy: 6 } },
-  { id: "gelincik", t: "Gəlincik və evcik", icon: "🪆", price: 50, age: [3, 9], g: "q", fx: { happy: 6 } },
-  { id: "nagil", t: "Nağıl kitabları", icon: "📚", price: 20, age: [3, 10], fx: { smarts: 2, happy: 2 } },
-  { id: "konstruktor", t: "Konstruktor (LEGO)", icon: "🧱", price: 90, age: [5, 13], fx: { smarts: 2, happy: 5 } },
-  { id: "top", t: "Futbol topu", icon: "⚽", price: 35, age: [5, 16], fx: { fitness: 2, happy: 3 } },
-  { id: "rezin", t: "Rəngli rezin və saç aksesuarları", icon: "🎀", price: 15, age: [5, 12], g: "q", fx: { happy: 3, looks: 1 } },
+  { id: "oyuncaq_masin", t: "Pultlu oyuncaq maşın", icon: "🚙", price: 45, age: [3, 9], g: "k", own: "oyuncaq_masin", life: 6, fx: { happy: 6 } },
+  { id: "gelincik", t: "Gəlincik və evcik", icon: "🪆", price: 50, age: [3, 9], g: "q", own: "gelincik", life: 6, fx: { happy: 6 } },
+  { id: "nagil", t: "Nağıl kitabları", icon: "📚", price: 20, age: [3, 10], own: "nagil", life: 10, fx: { smarts: 2, happy: 2 } },
+  { id: "konstruktor", t: "Konstruktor (LEGO)", icon: "🧱", price: 90, age: [5, 13], own: "konstruktor", life: 10, fx: { smarts: 2, happy: 5 } },
+  { id: "top", t: "Futbol topu", icon: "⚽", price: 35, age: [5, 16], own: "top", life: 4, fx: { fitness: 2, happy: 3 } },
+  { id: "rezin", t: "Rəngli rezin və saç aksesuarları", icon: "🎀", price: 15, age: [5, 12], g: "q", own: "rezin", life: 3, fx: { happy: 3, looks: 1 } },
   { id: "velosiped", t: "Velosiped", icon: "🚲", price: 250, age: [6, 70], own: "velosiped", life: 7, fx: { fitness: 3, happy: 6 } },
-  { id: "konsol", t: "Oyun konsolu", icon: "🎮", price: 900, age: [9, 45], own: "konsol", life: 6, fx: { happy: 8, smarts: -1 } },
+  { id: "konsol", t: "Oyun konsolu", icon: "🎮", price: 900, age: [9, 45], own: "konsol", life: 6, retro: true, fx: { happy: 8, smarts: -1 } },
   { id: "telefon", t: "Smartfon", icon: "📱", price: 600, age: [11, 99], own: "telefon", life: 4, fx: { happy: 5 }, need: "Telefon olmadan Pıçıltı-da paylaşım etmək olmur." },
   { id: "komputer", t: "Noutbuk", icon: "💻", price: 1500, age: [11, 99], own: "komputer", life: 6, fx: { happy: 4, smarts: 1 }, need: "Kompütersiz proqramlaşdırma və dərslər çətin gedir." },
   { id: "geyim", t: "Yeni paltar və ayaqqabı", icon: "👕", price: 220, age: [12, 99], own: "geyim", life: 2, fx: { looks: 3, happy: 3 }, need: "Köhnə paltarlar sinifdə (və işdə) gözə çarpır." },
-  { id: "idman_ayaq", t: "Brend idman ayaqqabısı", icon: "👟", price: 180, age: [10, 60], fx: { fitness: 1, happy: 3, looks: 1 } },
-  { id: "makiyaj", t: "Makiyaj dəsti", icon: "💄", price: 120, age: [14, 99], g: "q", fx: { looks: 3, happy: 3 } },
-  { id: "canta", t: "Çanta və aksesuarlar", icon: "👜", price: 180, age: [13, 99], g: "q", fx: { looks: 2, happy: 3 } },
-  { id: "etir", t: "Ətir", icon: "🌸", price: 140, age: [15, 99], fx: { looks: 1, happy: 2 } },
-  { id: "saat", t: "Ağıllı saat", icon: "⌚", price: 350, age: [14, 80], fx: { happy: 3, fitness: 1 } },
+  { id: "idman_ayaq", t: "Brend idman ayaqqabısı", icon: "👟", price: 180, age: [10, 60], own: "idman_ayaq", life: 3, fx: { fitness: 1, happy: 3, looks: 1 } },
+  { id: "makiyaj", t: "Makiyaj dəsti", icon: "💄", price: 120, age: [14, 99], g: "q", own: "makiyaj", life: 2, fx: { looks: 3, happy: 3 } },
+  { id: "canta", t: "Çanta və aksesuarlar", icon: "👜", price: 180, age: [13, 99], g: "q", own: "canta", life: 5, fx: { looks: 2, happy: 3 } },
+  { id: "etir", t: "Ətir", icon: "🌸", price: 140, age: [15, 99], own: "etir", life: 2, fx: { looks: 1, happy: 2 } },
+  { id: "saat", t: "Ağıllı saat", icon: "⌚", price: 350, age: [14, 80], own: "saat", life: 5, fx: { happy: 3, fitness: 1 } },
   { id: "skuter", t: "Elektrik skuter", icon: "🛴", price: 700, age: [14, 50], own: "skuter", life: 4, fx: { happy: 6 } },
   { id: "moto", t: "Motosiklet", icon: "🏍️", price: 4500, age: [18, 60], own: "moto", life: 10, fx: { happy: 9 } },
-  { id: "zerg", t: "Qızıl sırğa", icon: "💛", price: 900, age: [16, 99], g: "q", fx: { looks: 2, happy: 4 } },
-  { id: "mebel", t: "Yeni mebel dəsti", icon: "🛋️", price: 4000, age: [20, 99], fx: { happy: 6 } },
+  { id: "zerg", t: "Qızıl sırğa", icon: "💛", price: 900, age: [16, 99], g: "q", own: "zerg", fx: { looks: 2, happy: 4 } },
+  { id: "mebel", t: "Yeni mebel dəsti", icon: "🛋️", price: 4000, age: [20, 99], own: "mebel", life: 15, fx: { happy: 6 } },
   { id: "bilerzik", t: "Qızıl bilərzik (həyat yoldaşına)", icon: "💍", price: 2500, age: [20, 99], spouse: true, fx: { happy: 4 }, rel: "həyat yoldaşı" }
 ];
 const owns = k => !!(P.owned && P.owned[k]);
-const itemsFor = () => ITEMS.filter(it => P.age >= it.age[0] && P.age <= it.age[1] && (!it.g || it.g === P.g) && (!it.spouse || person("həyat yoldaşı")) && !(it.own && owns(it.own)));
+const itemsFor = () => ITEMS.filter(it => P.age >= it.age[0] && P.age <= it.age[1] && (!it.g || it.g === P.g) && (!it.spouse || person("həyat yoldaşı")) && !(it.own && owns(it.own)) && !it.trade);
 function giveItem(it, how) {
-  if (it.own) (P.owned = P.owned || {})[it.own] = { age: P.age, day: P.day };
+  if (it.own) (P.owned = P.owned || {})[it.own] = { age: P.age, day: P.day, how: how || "" };
   if (it.id === "telefon" && P.age >= 12 && !P.soc) socOpen();
   const ch = apply(it.fx || {}); if (it.rel) relAdd(it.rel, 10);
   log(`${it.icon} ${it.t}${how ? " (" + how + ")" : ""}.`);

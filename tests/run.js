@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 for (const f of ["data/rules.json", "data/careers.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
@@ -17,7 +17,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -64,7 +64,7 @@ function sandbox() {
     }
     Object.defineProperty(globalThis, "P", { get: () => P, set: v => { P = v; } });
     Object.defineProperty(globalThis, "RULES", { get: () => RULES });
-    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor;
+    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES;
     globalThis.playLife = function (name, g, dream, seed, maxAge, log) { newLife(name, g, "Bakı", dream, seed); while (P.alive && P.age < (maxAge || 130)) playYear(log); return P; };
   `, ctx);
   return ctx;
@@ -490,10 +490,44 @@ test("ailə: 4 ölçülü münasibət, ailə ağacı, övladların müstəqil h�
 
 test("illüstrasiyalar: hər hadisəyə səhnə, SVG düzgündür", () => {
   const used = {};
-  for (const e of S.Interp.lib) { const s = S.sceneFor(e); ok(S.SCENES[s], "səhnə yoxdur: " + e.id + " → " + s); used[s] = (used[s] || 0) + 1; const svg = S.eventArt(e); ok(/^<svg[\s\S]*<\/svg>$/.test(svg) && !/undefined|NaN/.test(svg), "pis SVG: " + e.id); }
+  for (const e of S.Interp.lib) { const s = S.sceneFor(e); ok(S.SCENES[s], "səhnə yoxdur: " + e.id + " → " + s); used[s] = (used[s] || 0) + 1; const svg = S.eventArt(e); ok((/^<svg[\s\S]*<\/svg>$/.test(svg) || /^<span class="spr art r"/.test(svg)) && !/undefined|NaN/.test(svg), "pis SVG: " + e.id); }
   const n = Object.keys(S.SCENES).length; ok(n >= 20, "səhnə az: " + n);
   ok(Object.keys(used).length >= 18, "az səhnə işlənir: " + Object.keys(used).length);
   console.log(`      (${n} səhnə, hadisələrdə ${Object.keys(used).length} işlənir)`);
+});
+
+test("ticarət: uşaq oyuncağını satır və dəyişir, yeniyetmə satır, böyük alverçilik edir, köhnə kolleksiya qiymətlənir", () => {
+  // a child: sell a bike, swap a toy
+  S.newLife("Alver", "k", "Bakı", "polis", 7100); while (S.P.age < 8) S.playYear();
+  S.P.owned = { velosiped: { age: 6, how: "hədiyyə" }, top: { age: 7 }, konstruktor: { age: 7 } };
+  ok(S.canTrade(), "8 yaşlı ticarət edə bilmir");
+  let g = S.tradeGoods().find(x => x.key === "velosiped"); ok(g && g.value > 0 && g.value < 250, "velosipedin dəyəri: " + (g && g.value));
+  const offers = S.sellOffers(g); ok(offers.length === 3 && offers.every(o => o.price > 0 && o.price <= g.value * 1.2), "pis təkliflər");
+  const m0 = S.P.money, r = S.sellItem(g, offers[0]); ok(!S.P.owned.velosiped && S.P.money === m0 + offers[0].price && r.text, "satış işləmir");
+  let swaps = 0; for (let i = 0; i < 20 && S.tradeGoods().length; i++) { const o = S.swapOffer(); if (!o) continue; const before = Object.keys(S.P.owned).length; S.doSwap(o); ok(!S.P.owned[o.give.key] || o.give.key === o.get.own, "dəyişmədə verilən qalmadı"); ok(Object.keys(S.P.owned).length <= before, "dəyişmədə əşya artdı"); swaps++; }
+  ok(swaps > 0, "uşaq üçün dəyişmə təklifi yoxdur"); ok(S.dealsFor().length === 0, "uşağa alverçilik açıqdır");
+  // a teenager and an adult flip goods
+  S.newLife("Alver2", "q", "Bakı", "polis", 7200); while (S.P.age < 30) S.playYear(); S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.army = null;
+  ok(S.dealsFor().length >= 4, "böyük üçün alver az"); let net = 0, scams = 0;
+  for (let i = 0; i < 200; i++) { S.P.money = 20000; const d = S.dealsFor()[i % S.dealsFor().length]; const r2 = S.doDeal(d); ok(r2 && isFinite(S.P.money), "alver NaN"); const dn = S.P.money - 20000; net += dn; if (dn < -d.buy * 0.5) scams++; }
+  ok(net > 0, "alver orta hesabla zərərlidir: " + net); ok(scams > 0, "alverdə risk yoxdur");
+  // old collections gain value; old gadgets become retro
+  S.P.owned = { marka: { age: 10 }, konsol: { age: 1 } }; const mv = S.tradeGoods().find(x => x.key === "marka").value; ok(mv > 40, "marka kolleksiyası qiymətə minmədi: " + mv);
+  S.P.age = 70; ok(S.tradeGoods().find(x => x.key === "konsol").value > 200, "köhnə konsol retro olmadı");
+  // trade events validate and items move
+  S.newLife("Alver3", "k", "Bakı", "polis", 7300); while (S.P.age < 10) S.playYear(); S.P.owned = { velosiped: { age: 8 } };
+  const ev = S.Interp.byId("tr_velosiped_konsol"); ok(S.Interp.check(ev.cond), "velosiped-konsol şərti"); S.Interp.choose(ev, ev.ch[0]); ok(S.owns("konsol") && !S.owns("velosiped"), "hadisədə dəyişmə olmadı");
+  console.log(`      (uşaq: ${swaps} dəyişmə; böyük: 200 alverdə orta ${Math.round(net / 200)} ₼, aldadılma ${scams}; marka 20 ildə ${mv} ₼)`);
+});
+
+test("illüstrasiya paketi: avatarlar, peşələr, şəhərlər, səhnələr, emosiyalar", () => {
+  for (const [k, b] of Object.entries(S.SPR)) ok(b.length === 4 && b[0] >= 0 && b[1] >= 0 && b[2] <= 1280 && b[3] <= 853 && b[2] > b[0] && b[3] > b[1], "pis qutu: " + k);
+  for (const a of [5, 10, 15, 22, 35, 50, 70]) for (const g of ["k", "q"]) { S.newLife("A", g, "Bakı", "polis", 1); S.P.age = a; ok(S.SPR[S.playerSprite()], "oyunçu şəkli yoxdur: " + g + a); }
+  for (const p of S.P.people) ok(S.SPR[S.npcSprite(p)], "NPC şəkli yoxdur: " + p.role);
+  for (const id of Object.keys(S.CAREERS)) if (id !== "_doc") ok(S.jobArt(id) === "" || /spr/.test(S.jobArt(id)), "peşə şəkli: " + id);
+  for (const c of S.CITIES || []) ok(S.PLACES[c], "şəhər məkanda yoxdur: " + c);
+  ok(/background-position/.test(S.sprite("l_baki")) && S.sprite("yoxdur") === "", "sprite işləmir");
+  ok(S.emotionKey([["happy", 12]]) === "emo_heyecan" && S.emotionKey([["happy", -12], ["money", -50]]) === "emo_qezeb" && S.emotionKey([]) === "emo_dusunce", "emosiya seçimi");
 });
 
 test("erkən ölüm mümkündür, amma nadirdir; keçmiş futbolçuya məşqçilik açıqdır", () => {

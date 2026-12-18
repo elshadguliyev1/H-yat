@@ -78,6 +78,7 @@ const Interp = (() => {
     ctry_gt: o => isPres() && Object.entries(o).every(([k, v]) => P.ctry[k] > v),
     ctry_lt: o => isPres() && Object.entries(o).every(([k, v]) => P.ctry[k] < v),
     place: v => [].concat(v).some(x => x === P.city || x === place().kind),
+    owns: v => owns(v),
     means_gte: v => familyMeans() >= v,
     means_lt: v => familyMeans() < v,
     owns: v => owns(v),
@@ -129,6 +130,9 @@ const Interp = (() => {
     remember(o) { (P.mem = P.mem || []).push({ tag: o.tag, age: P.age, day: P.day, feel: o.feel || 0, t: o.t || "" }); },
     // the hidden sides of a relationship: {"uşaq": {"t": -10, "m": 20}} (t etibar, y yaxınlıq, m münaqişə, s bağlılıq)
     bond(o) { for (const [r, d] of Object.entries(o)) for (const p of people(r)) bondHit(p, d); },
+    // belongings through events: a swap in the yard, an old thing found in the attic
+    item_give(id, ctx) { const it = ITEMS.find(x => x.id === id); if (it && it.own && !owns(it.own)) { const ch = giveItem(it, "hadisə"); ctx.changes.push(...ch); } },
+    item_take(id) { const it = ITEMS.find(x => x.id === id); if (it && it.own && P.owned) delete P.owned[it.own]; },
     npc_rel(o) { for (const [f, d] of Object.entries(o)) { const id = P.npcFlags && P.npcFlags[f]; const p = id && P.people.find(x => x.id === id); if (p) p.rel = clamp(p.rel + d); } },
     npc_flag_die(f) { const id = P.npcFlags && P.npcFlags[f]; const p = id && P.people.find(x => x.id === id && x.alive); if (p) { p.alive = false; p.died = P.age; log(`🕯️ ${p.name} dünyasını dəyişdi.`); } },
     npc_role(o) { const id = P.npcFlags && P.npcFlags[o.flag]; const p = id && P.people.find(x => x.id === id); if (p) p.role = o.role; },

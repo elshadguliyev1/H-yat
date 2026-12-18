@@ -26,7 +26,7 @@ const NAMES = {
 };
 const SURN = ["Məmmədov","Əliyev","Həsənov","Hüseynov","Quliyev","Kərimov","İsmayılov","Abbasov","Rzayev","Səfərov","Nəsirov","Cəfərov","Bayramov","Qasımov","Vəliyev","Orucov","Mustafayev","Babayev"];
 const surname = (base, g) => g === "q" ? base + "a" : base;
-const CITIES = ["Bakı","Gəncə","Sumqayıt","Lənkəran","Şəki","Mingəçevir","Quba","Naxçıvan","Şamaxı","Qəbələ"];
+const CITIES = ["Bakı","Gəncə","Sumqayıt","Lənkəran","Şəki","Mingəçevir","Quba","Naxçıvan","Şamaxı","Qəbələ","İsmayıllı","Xaçmaz","Lerik"];
 
 // careers: data/careers.json, logic: js/career.js
 const DREAMS = [

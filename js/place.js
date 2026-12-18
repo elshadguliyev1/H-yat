@@ -14,7 +14,10 @@ const PLACES = {
   "Şəki":       { kind: "rayon",   cost: 0.63, wage: 0.70, d: "Turistlər, halva, Xan sarayı" },
   "Quba":       { kind: "rayon",   cost: 0.60, wage: 0.68, d: "Alma bağları, dağ havası" },
   "Şamaxı":     { kind: "rayon",   cost: 0.60, wage: 0.68, d: "Üzüm bağları, rəsədxana" },
-  "Qəbələ":     { kind: "rayon",   cost: 0.64, wage: 0.70, d: "Turizm, dağ kurortları" }
+  "Qəbələ":     { kind: "rayon",   cost: 0.64, wage: 0.70, d: "Turizm, dağ kurortları" },
+  "İsmayıllı":  { kind: "rayon",   cost: 0.60, wage: 0.66, d: "Meşələr, şəlalələr, Lahıc misgərləri" },
+  "Xaçmaz":     { kind: "rayon",   cost: 0.60, wage: 0.67, d: "Dəniz sahili, meşə, meyvə bağları" },
+  "Lerik":      { kind: "rayon",   cost: 0.55, wage: 0.62, d: "Dağ kəndləri, uzunömürlülər diyarı" }
 };
 function place(c = P.city) { return PLACES[c] || { kind: "rayon", cost: 0.62, wage: 0.70, d: "" }; }
 // how easy it is to find a given job here (1 = as in the capital; 0 = not here at all)

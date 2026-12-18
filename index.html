@@ -124,6 +124,17 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 .pp { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: left; width: 100% }
 .pp .e { font-size: 28px; text-align: center }
 .art { display: block; width: calc(100% + 0px); height: auto; aspect-ratio: 320 / 140; border-radius: 14px; margin: -4px 0 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06) }
+.spr { display: inline-block; background-repeat: no-repeat; vertical-align: middle; flex: none }
+.ava .spr { width: 100%; border-radius: 16px }
+.pp .e .spr { width: 42px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line) }
+.big-ava { width: 92px; border-radius: 50%; display: block; margin: 0 auto; box-shadow: 0 0 0 3px var(--surface), var(--shadow) }
+.job-spr { width: 34px; border-radius: 50%; margin-right: 6px }
+.city-spr { width: 100%; border-radius: 12px; display: block }
+.cities { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px }
+.cities button { display: grid; gap: 4px; text-align: left; padding: 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit }
+.cities button small { color: var(--muted); font-size: 11px; line-height: 1.25 }
+.art.r { display: block; width: min(100%, 300px); margin: 0 auto 8px; border-radius: 14px; box-shadow: var(--shadow) }
+.emo { width: 78px; border-radius: 50%; display: block; margin: 0 auto 6px; box-shadow: 0 0 0 3px var(--surface) }
 .art + .big { font-size: 30px; margin-top: -26px; position: relative; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)) }
 .tree { display: grid; gap: 10px; text-align: left; max-height: 60vh; overflow: auto }
 .tree .tl { font-size: 12px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em }
@@ -206,6 +217,8 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 <script src="js/place.js"></script>
 <script src="js/kin.js"></script>
 <script src="js/art.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/trade.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -258,13 +271,13 @@ function renderCreate() {
     <button class="btn ghost" id="back" style="justify-self:start;padding:8px 14px">← Geri</button>
     <h2 style="font-size:28px">Yeni həyat</h2>
     <div><label class="h" for="nm">Adı</label><input type="text" id="nm" maxlength="20" placeholder="Məs. Murad" autocomplete="off"></div>
-    <div><span class="h" style="font-weight:800;display:block;margin-bottom:6px">Cinsi</span><div class="toggle" id="gen"><button data-g="k" aria-pressed="true">👦 Oğlan</button><button data-g="q" aria-pressed="false">👧 Qız</button></div></div>
+    <div><span class="h" style="font-weight:800;display:block;margin-bottom:6px">Cinsi</span><div class="toggle" id="gen"><button data-g="k" aria-pressed="true">${sprite("p_k", "job-spr")} Oğlan</button><button data-g="q" aria-pressed="false">${sprite("p_q", "job-spr")} Qız</button></div></div>
     <div><span class="h" style="font-weight:800;display:block;margin-bottom:6px">Doğum tarixi</span>
       <div class="bdate"><select id="bd" aria-label="Gün">${Array.from({ length: 31 }, (_, i) => `<option>${i + 1}</option>`).join("")}</select>
       <select id="bm" aria-label="Ay">${Cal.MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("")}</select>
       <select id="by" aria-label="İl">${Array.from({ length: BIRTH_YEAR_MAX - BIRTH_YEAR_MIN + 1 }, (_, i) => BIRTH_YEAR_MAX - i).map(y => `<option>${y}</option>`).join("")}</select></div>
       <p class="small muted" style="margin:6px 0 0">Oyun 5 yaşından başlayır. Ən gec doğum ili: ${BIRTH_YEAR_MAX}.</p></div>
-    <div><label class="h" for="city">Doğulduğu şəhər</label><select id="city">${CITIES.map(c => `<option>${c}</option>`).join("")}</select></div>
+    <div><label class="h" for="city">Doğulduğu şəhər</label><select id="city">${CITIES.map(c => `<option>${c}</option>`).join("")}</select><div id="cityPic" style="margin-top:8px"></div></div>
     <div><span class="h" style="font-weight:800;display:block;margin-bottom:6px">Böyüyəndə nə olmaq istəyir?</span><div class="dreams" id="dr">${DREAMS.map(d => `<button data-d="${d.id}" aria-pressed="false"><span>${d.icon}</span>${d.t}</button>`).join("")}</div></div>
     <button class="btn" id="go" disabled>Həyata başla 🌱</button>
     <p class="small muted" style="margin:0">Xəyal sadəcə xəyaldır: istedadlar və seçimlər həyatı başqa yerə apara bilər.</p></section>`;
@@ -273,6 +286,7 @@ function renderCreate() {
   const fixDays = () => { const dim = new Date(Date.UTC(+$("#by").value, +$("#bm").value, 0)).getUTCDate(); if (+$("#bd").value > dim) $("#bd").value = String(dim); [...$("#bd").options].forEach(o => o.disabled = +o.value > dim); };
   $("#bm").onchange = fixDays; $("#by").onchange = fixDays; fixDays();
   $("#nm").oninput = upd;
+  const cityPic = () => { $("#cityPic").innerHTML = cityArt($("#city").value) ? `<div style="max-width:220px">${cityArt($("#city").value)}</div>` : ""; }; $("#city").onchange = cityPic; cityPic();
   $("#gen").querySelectorAll("button").forEach(b => b.onclick = () => { g = b.dataset.g; $("#gen").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#nm").placeholder = "Məs. " + pick(NAMES[g]); });
   $("#dr").querySelectorAll("button").forEach(b => b.onclick = () => { dream = b.dataset.d; $("#dr").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); upd(); });
   $("#back").onclick = renderStart;
@@ -299,7 +313,7 @@ function renderGame() {
   if (!P) return renderStart();
   if (!P.alive) return renderEnd();
   app.innerHTML = `<div id="game">
-    <header class="wrap top"><div class="ava" aria-hidden="true">${avatar()}</div>
+    <header class="wrap top"><div class="ava" aria-hidden="true">${P.alive ? avatarArt() : avatar()}</div>
       <div class="who"><h2>${esc(P.name)}, ${P.age}</h2><div class="sub">${esc(statusLine())} · ${esc(P.city)}</div></div>
       <div class="money">${P.age >= 10 || P.money ? fmtMoney(P.money) : ""}<small>${P.fame ? "⭐ " + P.fame : ""}${P.soc ? " · 👥 " + fmtNum(P.soc.followers) : ""}</small></div>
       <button class="help" id="helpBtn" aria-label="İkonların izahı">?</button></header>
@@ -357,7 +371,7 @@ function showNextEvent() {
     recordChoice(e.id, i, res.outcome, res.text);
     if (res.text) log(`${e.icon || "•"} ${res.text}`);
     save();
-    const showResult = () => { s.el.innerHTML = `<div class="big" aria-hidden="true">${e.icon || "✨"}</div><p class="q">${esc(res.text || "Həyat davam edir.")}</p><div class="fx">${fxChips(res.changes)}</div>${(res.next || []).map(n => `<p class="next">⏳ <b>Davamı var:</b> ${esc(n.text)} · ${n.months <= 0 ? "tezliklə" : "~" + n.months + " ay sonra"}</p>`).join("")}<button class="btn close" id="ok">${dueEvents().length ? "Növbəti →" : "Davam"}</button>`;
+    const showResult = () => { s.el.innerHTML = `${P.g === "k" && P.age < 60 ? sprite(emotionKey(res.changes), "emo") : `<div class="big" aria-hidden="true">${e.icon || "✨"}</div>`}<p class="q">${esc(res.text || "Həyat davam edir.")}</p><div class="fx">${fxChips(res.changes)}</div>${(res.next || []).map(n => `<p class="next">⏳ <b>Davamı var:</b> ${esc(n.text)} · ${n.months <= 0 ? "tezliklə" : "~" + n.months + " ay sonra"}</p>`).join("")}<button class="btn close" id="ok">${dueEvents().length ? "Növbəti →" : "Davam"}</button>`;
     s.el.querySelector("#ok").onclick = () => { s.close(); if (!P.alive) return renderEnd(); renderGame(); };
     s.el.querySelector("#ok").focus(); };
     if (P.pendingName) nameForm(s.el, (old, name) => { if (old) res.text = res.text.split(old).join(name); showResult(); });
@@ -412,6 +426,7 @@ function panelAct() {
   if (P.age >= 18 && P.money >= 500 && !(P.army && !P.army.done)) extra.push(["invest", "📊", "İnvestisiya et"]);
   if (P.age >= 18 && !P.job && !(P.lic && P.lic.cpl) && P.flags.flight_school == null && P.money >= 45000 && medicalOk() && !(P.army && !P.army.done)) extra.push(["flight", "🛫", "Uçuş məktəbinə yazıl (45 000 ₼)"]);
   if (canMove()) extra.push(["move", "🚚", "Başqa şəhərə köç"]);
+  if (canTrade()) extra.push(["trade", "🔄", P.age < 12 ? "Oyuncaqlarını dəyiş və ya sat" : P.age < 18 ? "Al-sat və dəyiş" : "Al-sat, dəyiş, alverçilik"]);
   if (P.age >= 16 && !P.job && P.flags.pese_kursu == null && P.flags.pese_kurs_basladi == null && !(P.army && !P.army.done)) extra.push(["course", "🧰", "Peşə kursuna yazıl (pulsuz, 1 il)"]);
   $("#panel").insertAdjacentHTML("beforeend", (work ? `<p class="sec-h">İş: ${esc(P.job.employer)}</p><div class="acts">${W.filter(([id]) => id !== "own" || P.money >= 5000).map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : "")
     + (extra.length ? `<p class="sec-h">İmkanlar</p><div class="acts">${extra.map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : ""));
@@ -421,6 +436,7 @@ function panelAct() {
 function workAction(id) {
   if (id === "invest") return investPicker();
   if (id === "move") return movePicker();
+  if (id === "trade") return tradeSheet();
   if (!useAct()) return;
   let r;
   if (id === "raise") r = askRaise();
@@ -434,11 +450,52 @@ function workAction(id) {
   const s = sheet(`<div class="big">💼</div><p class="q">${esc(r.text)}</p><div class="fx">${fxChips(r.changes || [])}</div><button class="btn close">Yaxşı</button>`);
   s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); };
 }
+// ---------- trade: sell, swap, flip ----------
+function tradeSheet() {
+  const pl = tradePlace(), goods = tradeGoods(), deals = dealsFor();
+  const s = sheet("");
+  const done = r => { log("🔄 " + r.text); save(); s.el.innerHTML = `<div class="big">🔄</div><p class="q">${esc(r.text)}</p><div class="fx">${fxChips(r.changes || [])}</div><button class="btn close">Yaxşı</button>`; s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); }; };
+  const main = () => {
+    s.el.innerHTML = `<div class="big">${P.age < 12 ? "🧸" : P.age < 60 ? "🔄" : "🕰️"}</div><p class="q">${esc(pl.t)}</p><p class="small muted" style="text-align:center;margin-top:-6px">${esc(pl.d)}<br>Alver bacarığın: <b>${tradeSkill()}/100</b>${P.stats && P.stats.trades ? ` · ${P.stats.trades} alver, cəmi ${P.stats.tradeProfit >= 0 ? "+" : ""}${fmtMoney(P.stats.tradeProfit)}` : ""}</p>
+      <p class="sec-h">Sat</p><div class="choices">${goods.length ? goods.map((g, i) => `<button data-sell="${i}">${g.it.icon} ${esc(g.it.t)} <span class="muted small">· təxminən ${fmtMoney(g.value)}${g.it.collect && g.value > g.it.price ? " 📈" : ""}</span></button>`).join("") : `<p class="small muted">Satmağa heç nə yoxdur. Əşyalar “Fəaliyyət”dəki alış-verişdən, hədiyyədən və ya dəyişməkdən gəlir.</p>`}</div>
+      <p class="sec-h">Dəyiş</p><div class="choices"><button data-swap="1" ${goods.length ? "" : "disabled style='opacity:.45'"}>🤝 ${P.age < 12 ? "Həyətdə kim nə dəyişir?" : "Dəyişmək üçün təklif axtar"}</button></div>
+      ${deals.length ? `<p class="sec-h">Alverçilik: ucuz al, baha sat</p><div class="choices">${deals.map((d, i) => `<button data-deal="${i}" ${P.money < d.buy ? "disabled style='opacity:.45'" : ""}>${d.icon} ${esc(d.t)} <span class="muted small">· ${fmtMoney(d.buy)} → ${fmtMoney(d.sell[0])}–${fmtMoney(d.sell[1])}</span></button>`).join("")}</div><p class="small muted">Risk var: saxta mal, xarab çıxan şey, alıcı tapılmaması. Bacarıq artdıqca şans artır.</p>` : ""}
+      <button class="btn ghost close">Bağla</button>`;
+    s.el.querySelector(".close").onclick = s.close;
+    s.el.querySelectorAll("[data-sell]").forEach(b => b.onclick = () => sell(goods[+b.dataset.sell]));
+    const sw = s.el.querySelector("[data-swap]"); if (sw) sw.onclick = () => swap(2);
+    s.el.querySelectorAll("[data-deal]").forEach(b => b.onclick = () => { if (!useAct()) return; const r = doDeal(deals[+b.dataset.deal]); if (r) done(r); });
+  };
+  const sell = g => {
+    const offers = sellOffers(g); let note = "";
+    const draw = () => {
+      const left = offers.filter(o => !o.gone);
+      s.el.innerHTML = `<div class="big">${g.it.icon}</div><p class="q">${esc(g.it.t)}</p><p class="small muted" style="text-align:center;margin-top:-6px">Təxmini dəyəri: ${fmtMoney(g.value)}${note ? `<br><b>${esc(note)}</b>` : ""}</p>
+        <div class="choices">${left.map(o => `<button data-o="${offers.indexOf(o)}">💵 ${esc(o.who)}: <b>${fmtMoney(o.price)}</b>${o.fast ? ' <span class="muted small">· dərhal nağd</span>' : ""}</button>`).join("") || '<p class="muted">Alıcı qalmadı.</p>'}
+        ${left.length ? `<button data-h="1">🗣️ Bazarlıq et (ən yaxşı təklifə)</button>` : ""}</div><button class="btn ghost" data-back="1">← Geri</button>`;
+      s.el.querySelector("[data-back]").onclick = main;
+      s.el.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { if (!useAct()) return; done(sellItem(g, offers[+b.dataset.o])); });
+      const h = s.el.querySelector("[data-h]"); if (h) h.onclick = () => { const best = left.reduce((a, o) => o.price > a.price ? o : a); note = haggle(best).text; draw(); };
+    };
+    draw();
+  };
+  const swap = tries => {
+    const o = swapOffer();
+    if (!o) { s.el.innerHTML = `<div class="big">🤷</div><p class="q">Hazırda dəyişmək istəyən yoxdur.</p><button class="btn ghost" data-back="1">← Geri</button>`; s.el.querySelector("[data-back]").onclick = main; return; }
+    s.el.innerHTML = `<div class="big">🤝</div><p class="q">${esc(o.who)} təklif edir:</p>
+      <div class="card" style="text-align:center;font-size:17px">Sən verirsən: <b>${o.give.it.icon} ${esc(o.give.it.t)}</b> <span class="muted small">(${fmtMoney(o.give.value)})</span><br>⇅<br>Alırsan: <b>${o.get.icon} ${esc(o.get.t)}</b> <span class="muted small">(${o.used ? "işlənmiş, " : ""}${fmtMoney(o.value)})</span><br><span class="small" style="color:${o.fair === "sənin zərərinə" ? "var(--bad)" : "var(--good)"}">⚖️ ${o.fair}</span></div>
+      <div class="choices"><button data-ok="1">✅ Razıyam, dəyişək</button>${tries > 0 ? `<button data-next="1">🔁 Başqa təklif</button>` : ""}</div><button class="btn ghost" data-back="1">← Geri</button>`;
+    s.el.querySelector("[data-back]").onclick = main;
+    s.el.querySelector("[data-ok]").onclick = () => { if (!useAct()) return; done(doSwap(o)); };
+    const nx = s.el.querySelector("[data-next]"); if (nx) nx.onclick = () => swap(tries - 1);
+  };
+  main();
+}
 function movePicker() {
   const here = place(), rows = Object.entries(PLACES).filter(([c]) => c !== P.city);
   const pct = v => (v >= 1 ? "+" : "") + Math.round((v - 1) * 100) + "%";
   const s = sheet(`<div class="big">🚚</div><p class="q">Hara köçürsən?</p><p class="small muted" style="text-align:center;margin-top:-6px">İndi: <b>${esc(P.city)}</b> · ${esc(here.d)}${P.job && !P.job.susp && P.job.id !== "biznes" && !["military", "politics"].includes(CAREERS[P.job.id].track) ? "<br>Köçsən, indiki işindən çıxmalı olacaqsan." : ""}</p>
-    <div class="choices">${rows.map(([c, x]) => `<button data-c="${esc(c)}">${x.kind === "paytaxt" ? "🏙️" : x.kind === "şəhər" ? "🏘️" : "🌳"} <b>${esc(c)}</b> <span class="muted small">· ${esc(x.d)} · xərclər ${pct(x.cost / here.cost)}, maaşlar ${pct(x.wage / here.wage)}</span></button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
+    <div class="cities">${rows.map(([c, x]) => `<button data-c="${esc(c)}">${cityArt(c) || `<span style="font-size:28px;text-align:center">${x.kind === "paytaxt" ? "🏙️" : x.kind === "şəhər" ? "🏘️" : "🌳"}</span>`}<b>${esc(c)}</b><small>${esc(x.d)}<br>xərclər ${pct(x.cost / here.cost)}, maaşlar ${pct(x.wage / here.wage)}</small></button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
   s.el.querySelector(".close").onclick = s.close;
   s.el.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
     if (!useAct()) return;
@@ -507,7 +564,7 @@ function jobPicker() {
   if (P.edu.stage === "uni" && !opts.length) return toast("Tələbəsən, hələ iş yoxdur.");
   const s = sheet(`<div class="big">🔎</div><p class="q">Hansı işə müraciət edirsən?</p>
     ${P.job ? `<p class="small muted" style="text-align:center;margin-top:-8px">İndiki işin: ${esc(jobTitle())}</p>` : ""}
-    <div class="choices">${opts.map(o => { const c = CAREERS[o.id], b0 = c.sal[Math.min(o.lv, c.sal.length - 1)], wf = wageFactor(o.id), b = [Math.round(b0[0] * wf), b0[1] && Math.round(b0[1] * wf)]; return `<button data-id="${o.id}">${c.icon} ${c.lv[o.lv]} · ${b[1] ? fmtMoney(b[0]) + "–" + fmtMoney(b[1]) + "/ay" : "gəlir dəyişkəndir"} <span class="muted small">· şans ${Math.round(clamp(o.odds * 100, 5, 95))}%</span></button>`; }).join("") || '<p class="muted">Hələ uyğun iş yoxdur.</p>'}
+    <div class="choices">${opts.map(o => { const c = CAREERS[o.id], b0 = c.sal[Math.min(o.lv, c.sal.length - 1)], wf = wageFactor(o.id), b = [Math.round(b0[0] * wf), b0[1] && Math.round(b0[1] * wf)]; return `<button data-id="${o.id}">${jobArt(o.id) || c.icon} ${c.lv[o.lv]} · ${b[1] ? fmtMoney(b[0]) + "–" + fmtMoney(b[1]) + "/ay" : "gəlir dəyişkəndir"} <span class="muted small">· şans ${Math.round(clamp(o.odds * 100, 5, 95))}%</span></button>`; }).join("") || '<p class="muted">Hələ uyğun iş yoxdur.</p>'}
     ${P.job ? `<button data-quit="1">🚪 İşdən çıx</button>` : ""}</div>
     <details style="margin-top:12px"><summary class="small muted">Bağlı yollar və səbəbləri</summary><div class="small" style="margin-top:6px">${lockedJobs().map(id => `<div style="padding:4px 0;border-bottom:1px solid var(--line)">${CAREERS[id].icon} <b>${CAREERS[id].t}</b> — <span class="muted">${esc(lockReason(id))}</span></div>`).join("")}</div></details>
     <button class="btn ghost close">Bağla</button>`);
@@ -680,7 +737,7 @@ const ORDER = ["həyat yoldaşı", "sevgili", "uşaq", "gəlin", "kürəkən", "
 function panelPpl() {
   const live = P.people.filter(p => !p.role.startsWith("keçmiş")).sort((a, b) => (ORDER.indexOf(a.role) + 99 * !a.alive) - (ORDER.indexOf(b.role) + 99 * !b.alive));
   const past = P.people.filter(p => p.role.startsWith("keçmiş") && p.alive && ["keçmiş sevgili", "keçmiş dost"].includes(p.role));
-  const row = p => `<button class="pp ${p.alive ? "" : "dead"}" data-id="${p.id}"><span class="e" aria-hidden="true">${p.alive ? (ROLE_ICON[p.role] || avatar(p)) : "🕯️"}</span><span><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)} · ${p.alive ? p.age + " yaş" : "rəhmətə gedib"}${p.job ? " · " + esc(p.job) : ""}${p.note ? " · " + esc(p.note) : ""}${relLine(p)}</div></span>${p.alive ? `<span class="relbar" title="Münasibət ${p.rel}%"><i style="width:${p.rel}%"></i></span>` : ""}</button>`;
+  const row = p => `<button class="pp ${p.alive ? "" : "dead"}" data-id="${p.id}"><span class="e" aria-hidden="true">${p.alive ? avatarArt(p) : "🕯️"}</span><span><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)} · ${p.alive ? p.age + " yaş" : "rəhmətə gedib"}${p.job ? " · " + esc(p.job) : ""}${p.note ? " · " + esc(p.note) : ""}${relLine(p)}</div></span>${p.alive ? `<span class="relbar" title="Münasibət ${p.rel}%"><i style="width:${p.rel}%"></i></span>` : ""}</button>`;
   $("#panel").innerHTML = `<button class="btn ghost" id="treeBtn" style="margin-bottom:10px">🌳 Ailə ağacı</button><div class="ppl">${live.map(row).join("")}</div>${past.length ? `<p class="sec-h">Keçmiş</p><div class="ppl">${past.map(row).join("")}</div>` : ""}`;
   $("#panel").querySelectorAll(".pp").forEach(b => b.onclick = () => personSheet(P.people.find(p => p.id === b.dataset.id)));
   $("#treeBtn").onclick = () => { const s = sheet(`<div class="big">🌳</div><p class="q">${esc(surname(P.fam, P.g))} ailəsi</p>${familyTree()}<button class="btn ghost close">Bağla</button>`); s.el.querySelector(".close").onclick = s.close; };
@@ -706,7 +763,7 @@ function personSheet(p) {
   const b = bondOf(p), L = p.life || {};
   const kidInfo = p.role === "uşaq" && p.age >= 17 ? `<br><span class="small muted">${[L.edu ? { ali: "Ali təhsil", "peşə": "Peşə təhsili", orta: "Orta təhsil" }[L.edu] : "", p.job ? p.job : p.age >= 18 ? "işləmir" : "", L.moved ? L.moved.replace(/(y?a|y?ə)$/, "") + "da yaşayır" : "", L.house ? "öz evi var" : ""].filter(Boolean).map(esc).join(" · ")}</span>` : "";
   const bondHtml = `<div class="bond">${Object.entries(BOND).map(([k, t]) => `<span>${t}</span><i><b class="${k === "m" ? "m" : ""}" style="width:${b[k]}%"></b></i><span class="muted">${bondWord(k, b[k])}</span>`).join("")}</div>`;
-  const s = sheet(`<div class="big">${ROLE_ICON[p.role] || avatar(p)}</div><p class="q">${esc(p.name)} <span class="muted">· ${esc(p.role)}, ${p.age} yaş</span><br><span class="small muted">Münasibət: ${p.rel}%</span>${kidInfo}</p>${bondHtml}<div class="choices">${opts.map(o => `<button data-id="${o.id}" ${o.cost && P.money < o.cost ? "disabled style='opacity:.45'" : ""}>${o.t}</button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
+  const s = sheet(`${avatarArt(p, "big-ava")}<p class="q">${esc(p.name)} <span class="muted">· ${esc(p.role)}, ${p.age} yaş</span><br><span class="small muted">Münasibət: ${p.rel}%</span>${kidInfo}</p>${bondHtml}<div class="choices">${opts.map(o => `<button data-id="${o.id}" ${o.cost && P.money < o.cost ? "disabled style='opacity:.45'" : ""}>${o.t}</button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
   s.el.querySelector(".close").onclick = s.close;
   s.el.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
     if (!useAct()) return;
@@ -737,11 +794,11 @@ function stars(v) { const n = Math.round(v / 20); return "★".repeat(n) + "☆"
 function panelMe() {
   const d = DREAMS.find(x => x.id === P.dream);
   const job = P.job ? CAREERS[P.job.id] : null;
-  $("#panel").innerHTML = `<div class="card"><dl class="kv">
+  $("#panel").innerHTML = `${cityArt(P.city) ? `<div class="card" style="padding:6px;margin-bottom:10px">${cityArt(P.city)}<div class="small muted" style="padding:6px 4px 0">📍 ${esc(P.city)} · ${esc(place().d)}</div></div>` : ""}<div class="card"><dl class="kv">
       <dt>Tam adı</dt><dd>${esc(P.name)} ${esc(surname(P.fam, P.g))}</dd>
       <dt>Xəyalı</dt><dd>${d ? d.icon + " " + d.t : "–"}</dd>
       <dt>Təhsil</dt><dd>${esc(P.edu.degree ? FACULTIES[Object.keys(FACULTIES).find(k => FACULTIES[k].opens === P.edu.degree)].t + " (diplom)" : P.edu.stage === "uni" ? FACULTIES[P.edu.fac].t + `, ${ord(P.edu.uniYear + 1)} kurs` : P.edu.stage === "mekteb" ? statusLine() : P.age >= 17 ? "Orta məktəb" : statusLine())}</dd>
-      ${job ? `<dt>İş</dt><dd>${job.icon} ${esc(jobTitle())}${P.job.susp ? " (dayandırılıb)" : ""}</dd><dt>İş yeri</dt><dd>${esc(P.job.employer || "—")}</dd><dt>Maaş</dt><dd>${fmtMoney(salaryMonthly())}/ay</dd>
+      ${job ? `<dt>İş</dt><dd>${jobArt(P.job.id) || job.icon} ${esc(jobTitle())}${P.job.susp ? " (dayandırılıb)" : ""}</dd><dt>İş yeri</dt><dd>${esc(P.job.employer || "—")}</dd><dt>Maaş</dt><dd>${fmtMoney(salaryMonthly())}/ay</dd>
         <dt>Staj</dt><dd>${P.job.years} il (bu vəzifədə ${P.job.lvYears || 0})</dd><dt>İş göstəricisi</dt><dd>${P.job.perf}/100</dd><dt>Rəhbərlə münasibət</dt><dd>${P.job.boss ?? "—"}/100</dd>
         <dt>Şirkətin vəziyyəti</dt><dd>${P.job.company == null ? "—" : P.job.company >= 70 ? "güclü" : P.job.company >= 40 ? "normal" : P.job.company >= 20 ? "çətin" : "böhran"}</dd>` : ""}
       ${P.pol ? `<dt>Siyasət</dt><dd>${esc(PARTIES[P.pol.party].t)}${P.pol.office ? " · <b>" + esc(OFFICES[P.pol.office].t) + "</b>" : ""} · nüfuz ${P.pol.rep}/100${(P.pol.ran || []).length ? `<br><small>Seçkilər: ${P.pol.ran.slice(-5).map(x => `${x.age} yaş, ${OFFICES[x.office].t.toLowerCase().replace("üzvü", "").replace("millət vəkili", "Məclis").trim()}: ${x.pct}% ${x.win ? "✅" : "❌"}`).join("; ")}</small>` : ""}${P.pres && P.pres.ended ? `<br><small>Prezident olub: ${P.pres.years} il (${esc(P.pres.reason)})</small>` : ""}</dd>` : ""}
@@ -803,7 +860,7 @@ function renderEnd() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {
