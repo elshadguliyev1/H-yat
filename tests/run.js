@@ -569,6 +569,10 @@ test("həyat kitabı: fəsillər, ballada və psixoloji portret hər həyat üç
     ok(B.reading.balance.every(([, v]) => v >= 0 && v <= 100), "balans hüdud xaricində");
     ok(/psixoloq rəyi deyil/.test(B.reading.note), "xəbərdarlıq yoxdur");
     ok(JSON.stringify(S.lifeBook()) === JSON.stringify(B), "kitab hər dəfə fərqli yazılır");
+    // the book retells the life in its own words: no sentence of the game's log is copied into it
+    const prose = B.chapters.flatMap(c => c.text).join(" ");
+    for (const y of P.log) for (const t of y.items) { const core = t.replace(/^[^\p{L}\p{N}]+/u, "").trim(); if (core.length >= 25) ok(!prose.includes(core), "kitab log cümləsini təkrarlayır: " + core); }
+    ok(B.chapters.slice(0, -1).every(c => c.text.length >= 2), "fəsil çox qısadır");
   }
   ok(Object.keys(archs).length >= 3, "hekayə tipləri az: " + JSON.stringify(archs));
   console.log(`      (hekayə tipləri: ${JSON.stringify(archs)})`);

@@ -13,57 +13,177 @@ const BOOK_STAGES = [
   { from: 41, to: 60, n: "V", t: ["Günorta günəşi", "Geriyə baxmaq vaxtı", "Kölgələr uzanır"] },
   { from: 61, to: 200, n: "VI", t: ["Axşam çağı", "Pəncərə önündə", "Sakit sular"] }
 ];
-const OPEN = {
-  bright: {
-    0: ["{şəhər} həyətlərində gülüşün hamıdan uca idi.", "O illər günəşli idi: həyət, top, nənənin çayı və bitməyən yay."],
-    1: ["Yeniyetməlik sənə tez gəldi və sən onu iki əllə qarşıladın.", "Bu illərdə dünya genişləndi, sən də onunla birlikdə böyüdün."],
-    2: ["Gənclik qapısını açanda qarşında yüz yol var idi.", "Bu illər cəsarətli idi: ilk qərarlar, ilk məsuliyyət."],
-    3: ["Otuzlar sənə yaraşdı: əllərin işdə, ürəyin evdə idi.", "Artıq başqaları sənə arxalanırdı və sən bunu sevirdin."],
-    4: ["Orta yaş sənə sükunət gətirdi, qorxu yox.", "Saçına ağ düşdü, amma baxışın aydın qaldı."],
-    5: ["Qocalıq sənə yumşaq gəldi, köhnə dost kimi.", "Axşam çağı gözəl idi: nəvələrin səsi, çayın buxarı."]
-  },
-  mixed: {
-    0: ["{şəhər} həyətlərində uşaqlıq həm şirin, həm də bir az qorxulu idi.", "Uşaqlıq hər kəsdə olduğu kimi gəldi: gah gülüşlə, gah göz yaşı ilə."],
-    1: ["Yeniyetməlik çətin illər idi, amma sən onlardan keçdin.", "Bu illərdə çox sual yarandı, cavablar isə gecikirdi."],
-    2: ["Gənclik sənə həm imkan, həm də sınaq verdi.", "Yol ayrıcında hər seçim bir qapı açır, birini də bağlayırdı."],
-    3: ["Bu illər ağır idi: iş, borclar, ailə qayğısı.", "Hər gün bir az yorğunluq, bir az ümid gətirdi."],
-    4: ["Orta yaş sualları ilə gəldi: “Doğru yoldayammı?”", "Bu illərdə bəzi qapılar bağlandı, bəziləri gec də olsa açıldı."],
-    5: ["Qocalıq gəldi, öz ağrıları və öz sevincləri ilə.", "Axşam yaxınlaşdıqca keçmiş daha tez-tez yada düşürdü."]
-  },
-  dark: {
-    0: ["Uşaqlıq sənə qayğısız gəlmədi.", "{şəhər} həyətlərində də kölgələr olur, sən onları tez tanıdın."],
-    1: ["Yeniyetməlik fırtına kimi gəldi.", "Bu illərdə sən çox tək idin, ya da elə hiss edirdin."],
-    2: ["Gəncliyin ilk illəri yanlış dönüşlərlə doldu.", "Yol ayrıcında sən çox vaxt asan yolu seçdin."],
-    3: ["Bu illər səndən çox şey aldı.", "Ev, iş, dostlar: hər biri bir az uzaqlaşdı."],
-    4: ["Orta yaş sənə hesab gətirdi, keçmişin hesabını.", "Bu illərdə yükün ağırlığı çiyinlərindən düşmədi."],
-    5: ["Qocalıq yorğun gəldi.", "Axşam çağı səssiz idi, telefon nadir hallarda zəng çalırdı."]
+// ---------- the story: facts of the life retold as literary prose (never the game's own log sentences) ----------
+const NUM1 = ["", "bir", "iki", "üç", "dörd", "beş", "altı", "yeddi", "səkkiz", "doqquz"], NUM10 = ["", "on", "iyirmi", "otuz", "qırx", "əlli", "altmış", "yetmiş", "səksən", "doxsan"];
+const numWord = n => n >= 100 ? "yüz" + (n % 100 ? " " + numWord(n % 100) : "") : [NUM10[Math.floor(n / 10)], NUM1[n % 10]].filter(Boolean).join(" ") || "sıfır";
+const cap = s => s ? s[0].toLocaleUpperCase("az") + s.slice(1) : s;
+const yasda = n => numWord(n) + " yaşında";           // "on dörd yaşında"
+const Yasda = n => cap(yasda(n));
+const locS = w => w + ("aıou".includes(lastVowel(w)) ? "da" : "də");
+const ablS = w => w + ("aıou".includes(lastVowel(w)) ? "dan" : "dən");
+const andList = a => a.length > 1 ? a.slice(0, -1).join(", ") + " və " + a[a.length - 1] : a.join("");
+const daDe = w => "aıou".includes(lastVowel(w)) ? "da" : "də";
+const lc = s => s ? s[0].toLocaleLowerCase("az") + s.slice(1) : s;
+const SEASON = m => m <= 2 || m === 12 ? ["qarlı bir qış səhəri", "şaxtalı bir qış gecəsi"] : m <= 5 ? ["yağışlı bir yaz günü", "ərik ağaclarının çiçək açdığı bir yaz səhəri"] : m <= 8 ? ["isti bir yay axşamı", "küləkli bir yay günü"] : ["sarı yarpaqlı bir payız günü", "dumanlı bir payız səhəri"];
+
+function storyFacts() {
+  const F = [], add = (age, k, d = {}) => F.push({ age, k, d });
+  const L = P.log || [], N = P.name;
+  const find = (re, from = 0) => { for (const y of L) { if (y.age < from) continue; for (const t of y.items) { const m = t.match(re); if (m) return { age: y.age, m }; } } return null; };
+  const findAll = re => { const o = []; for (const y of L) for (const t of y.items) { const m = t.match(re); if (m) o.push({ age: y.age, m }); } return o; };
+  const ppl = r => P.people.filter(p => p.role === r), one = r => P.people.find(p => p.role === r);
+  // birth
+  const born = (P.moves && P.moves[0] && P.moves[0].from) || P.city;
+  const b0 = (L[0] && L[0].items[0]) || "";
+  const ma = one("ana"), pa = one("ata"), mJob = (b0.match(/Anası \S+ \(([^)]+)\)/) || [])[1], pJob = (b0.match(/atası \S+ \(([^)]+)\)/i) || [])[1];
+  const sib = [...ppl("qardaş"), ...ppl("bacı")];
+  add(0, "birth", { city: born, kind: place(born).kind, season: bp(SEASON(Cal.toYMD(P.birth).m), "season"), ma: ma && ma.name, pa: pa && pa.name, mJob, pJob, sib: sib.map(s => s.name) });
+  const dream = DREAMS.find(d => d.id === P.dream); if (dream) add(5, "dream", { d: dream.t.toLowerCase() });
+  // childhood
+  const t1 = find(/İlk müəllimi: ([^\s.,!]+)/); if (t1) add(t1.age, "school", { t: t1.m[1] });
+  const fr = find(/Yeni dost tapdı: ([^\s.,!]+)/); if (fr) add(fr.age, "friend", { f: fr.m[1] });
+  if (P.flags.parents_divorced != null) add(P.flags.parents_divorced, "parentsSplit");
+  for (const g of [...ppl("nənə"), ...ppl("baba")]) if (!g.alive && g.died != null && g.died > 0) add(g.died, "grandLoss", { age: g.died, r: g.role, n: g.name });
+  if (P.sport) {
+    add(P.sport.start, "sport", { s: SPORTS[P.sport.id].t });
+    const ms = (P.sport.medals || []).slice().sort((a, b) => b.comp - a.comp || a.place - b.place);
+    if (ms.length) add(ms[0].age, "medal", { s: SPORTS[P.sport.id].t, comp: SPORT_COMP[ms[0].comp][0], place: ms[0].place, n: ms.length });
   }
-};
-const CLOSE = {
-  bright: ["Sonradan bu illəri xatırlayanda gülümsəyirdin.", "Bu fəsil işıqlı bitdi.", "Və hər şey hələ qabaqda idi."],
-  mixed: ["Bu illər səni dəyişdi, amma sındırmadı.", "Fəsil bitdi, dərsləri isə qaldı.", "Həyat davam edirdi, öz bildiyi kimi."],
-  dark: ["Bu fəsil ağır bitdi.", "Kənardan baxan deyərdi: “Hələ gec deyil.” Sən isə bunu eşitmirdin.", "Qaranlıq uzun çəkdi."]
-};
-// which log lines carry a story (by the leading emoji); the rest are everyday noise
-const KEY_EMO = "💍🎓👶🕯️⚖️🚚💼📈🏛️🥇🥈🥉🏆💔🌱🕳️📉🎰🧳🏠🏪🔒🔓🎖️✈️🛫📜🤝🏥🕊️💐🌤️🌫️📭🚪🛋️🍾💸🧑‍🎓🎒🏅⭐👰🤵🎤🎬🩺🔬";
-function keyLines(from, to) {
-  const out = [];
-  for (const y of P.log || []) {
-    if (y.age < from || y.age > to) continue;
-    for (const t of y.items) {
-      const first = [...t][0] || "";
-      if (KEY_EMO.includes(first) && !/dünyasını dəyişdi \(/.test(t)) out.push({ age: y.age, t });
-    }
+  // youth
+  const love = (P.npcFlags && P.npcFlags.ilk_sevgi && P.people.find(p => p.id === P.npcFlags.ilk_sevgi)) || P.people.find(p => p.note === "ilk sevgi");
+  if (love) add(15, "firstLove", { n: love.name, lost: P.flags.first_heartbreak != null || love.role.startsWith("keçmiş") });
+  else if (P.flags.first_heartbreak != null) add(P.flags.first_heartbreak, "heartbreak");
+  const sch = find(/Orta məktəbi bitirdi\. Orta qiyməti: ([\d.]+)/); if (sch) add(sch.age, "schoolEnd", { g: +sch.m[1] });
+  const uni = find(/🎓 (.+?)-nə qəbul oldu/); if (uni) add(uni.age, "uni", { f: uni.m[1] });
+  const dip = find(/🎓 (.+?)-ni bitirdi/); if (dip) add(dip.age, "diploma", { f: dip.m[1] });
+  if (P.army && P.army.basis !== "officer" && P.army.months) {
+    const a = Math.floor((P.army.start - P.birth) / 365.25), fr2 = P.npcFlags && P.npcFlags.army_friend && P.people.find(p => p.id === P.npcFlags.army_friend);
+    add(a, "army", { a, m: P.army.months, f: fr2 && fr2.name, praise: P.flags.orduTerif != null });
   }
-  return out;
+  // crime and prison
+  const crimes = (P.legal && P.legal.history) || [];
+  if (crimes.length) add(crimes[0].age, "crime", { caught: crimes[0].caught, n: crimes.length });
+  const jail = find(/Həbsxanaya göndərildi: (\d+) il/); if (jail) add(jail.age, "prison", { y: +jail.m[1] });
+  const free = find(/🔓/, jail ? jail.age : 999); if (jail && free) add(free.age, "release");
+  // work
+  const CH = P.careerHist || [];
+  const first = CH.find(h => h.kind === "start"); if (first) add(first.age, "firstJob", { t: first.title, id: first.id });
+  const promos = CH.filter(h => h.kind === "promo"); if (promos.length) { const top = promos[promos.length - 1]; add(top.age, "promo", { t: top.title, n: promos.length }); }
+  const fired = (P.jobs || []).find(j => /laqeyd|çıxarıl|intizam|ixtisar/.test(j.reason || "")); if (fired) add(fired.to, "fired", { t: fired.title, cut: /ixtisar/.test(fired.reason) });
+  if ((P.jobs || []).some(j => j.id === "biznes") || (P.job && P.job.id === "biznes")) add(((P.jobs || []).find(j => j.id === "biznes") || { from: P.job && P.job.from || 30 }).from, "business");
+  for (const m of P.moves || []) add(m.age, "move", { from: m.from, to: m.to, kind: place(m.to).kind });
+  // love and family
+  const sp = one("həyat yoldaşı") || one("keçmiş həyat yoldaşı");
+  if (P.flags.evli != null) add(P.flags.evli, "wedding", { n: sp && sp.name });
+  const ex = ppl("keçmiş həyat yoldaşı"); if (ex.length) add(Math.min(P.age, (P.flags.evli || 30) + 6), "divorce", { n: ex[0].name, jail: /həbs/.test(ex[0].note || "") });
+  const kids = ppl("uşaq").filter(k => k.age != null).sort((a, b) => b.age - a.age);
+  if (kids.length) add(Math.max(16, P.age - kids[0].age), "firstChild", { at: Math.max(16, P.age - kids[0].age), n: kids[0].name, g: kids[0].g, total: kids.length, names: kids.map(k => k.name) });
+  const kw = find(/💍 (Oğlu|Qızı) (\S+) (\S+) ilə evləndi/); if (kw) add(kw.age, "kidWedding", { s: kw.m[1] === "Oğlu" ? "oğlu" : "qızı", n: kw.m[2], w: kw.m[3] });
+  const ku = find(/🎓 (?:Oğlu|Qızı|Övladı)? ?([^\s]+) universitetə qəbul olundu/); if (ku) add(ku.age, "kidUni", { n: ku.m[1] });
+  for (const x of sib) if (x.moved && x.married != null) { add(Math.min(P.age, x.married), "sibling", { n: x.name, r: x.role, to: x.moved }); break; }
+  const gk = ppl("nəvə").sort((a, b) => b.age - a.age); if (gk.length) add(Math.max(0, P.age - gk[0].age), "grandchild", { n: gk[0].name, total: gk.length });
+  if (ma && !ma.alive && ma.died > 0) add(ma.died, "parentLoss", { r: "ana", n: ma.name });
+  if (pa && !pa.alive && pa.died > 0) add(pa.died, "parentLoss", { r: "ata", n: pa.name });
+  if (sp && sp.role === "həyat yoldaşı" && !sp.alive && sp.died > 0) add(sp.died, "widow", { n: sp.name });
+  for (const f of P.people.filter(p => p.role === "keçmiş dost" && /xaric/.test(p.note || ""))) { add(Math.max(20, P.age - 10), "friendAway", { n: f.name }); break; }
+  // the slide and the climb
+  for (const s of P.fallStages || []) add(s.age, s.id ? "fall_" + s.id : "fall_up");
+  if (P.flags.alkoqol != null) add(P.flags.alkoqol, "drink");
+  if (P.flags.qumar != null) add(P.flags.qumar, "gamble");
+  if (P.flags.tufeyli != null) add(P.flags.tufeyli, "idle");
+  // public life
+  const pol = find(/🏛️ (.+?) siyasətçi oldu|🏛️/); if (pol) add(pol.age, "politics");
+  if (P.flags.prezident != null) add(P.flags.prezident, "president");
+  if (P.fame >= 50 || (P.stats && P.stats.maxFollowers >= 100000)) add(Math.max(20, Math.min(P.age, 35)), "fame");
+  if (P.flags.teqaud != null) add(P.flags.teqaud, "pension");
+  // keep one of each kind per age (fall stages may repeat), sorted by age
+  const seen = new Set();
+  return F.filter(f => { const k = f.k + ":" + f.age; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.age - b.age);
 }
-const clean = t => t.replace(/^[^\p{L}\p{N}“"(]+/u, "").trim();
-function stageMood(from, to) {
+
+// each fact told in a few literary ways (picked by the life's seed, so a life always reads the same)
+const BEAT = {
+  birth: d => [
+    `${cap(d.season)} ${d.city} şəhərində bir uşaq dünyaya gəldi və ona ${P.name} adını verdilər.` + (d.ma ? ` Anası ${d.ma} körpəni ilk dəfə qucağına alanda yorğun-yorğun gülümsədi${d.pa ? `, atası ${d.pa} isə sevincindən bir söz də deyə bilmədi` : ""}.` : ""),
+    `Bu hekayə ${d.season} başlayır: ${d.city} şəhərində, ${d.kind === "rayon" ? "həyətində tut ağacı olan kiçik bir evdə" : d.kind === "paytaxt" ? "pəncərələri küçə səsinə açılan bir mənzildə" : "köhnə bir binanın üçüncü mərtəbəsində"}, ${P.name} adlı bir uşağın ilk ağlaması eşidildi.` + (d.ma && d.pa ? ` ${d.ma} ilə ${d.pa} həmin gecə yatmadılar.` : "")
+  ],
+  dream: d => [`Beş yaşında ondan soruşanda ki, böyüyəndə kim olacaq, heç düşünmədən “${d.d}!” deyirdi. Bu söz, cibdə gəzdirilən bir daş kimi, illərlə onunla birlikdə gəzdi.`, `Balaca ${P.name} hələ beş yaşında öz yolunu seçmişdi: ${d.d} olacaqdı. Böyüklər gülümsəyirdi, o isə ciddi idi.`],
+  school: d => [`Birinci sinfə getdiyi gün çantası özündən böyük idi. ${d.t} müəllim onun əlindən tutub partaya oturtdu və o gün əlifbanın ilk hərfləri dəftərə əyri-üyrü düzüldü.`, `${d.t} müəllimin sinfində ilk dəfə öz adını yazdı. Hərflər titrəyirdi, amma o, dəftəri evə gətirib anasına fəxrlə göstərdi.`],
+  friend: d => [`${d.f} ilə həyətdə tanış oldular və bir yay ərzində ayrılmaz oldular: eyni topu qovdular, eyni ağacdan yıxıldılar.`, `Həyatına ilk dost da o illərdə girdi: ${d.f}. Sirr deyilən şeyi ilk dəfə ona etibar etdi.`],
+  parentsSplit: () => [`${Yasda(P.flags.parents_divorced)} evin səsi dəyişdi. Atası ilə anası ayrıldılar. Heç kim qışqırmadı, heç kim ağlamadı, amma o gecə ev o qədər sakit idi ki, saatın tıqqıltısı da eşidilirdi.`, `Valideynləri ayrılanda o hələ uşaq idi. Böyüklər “sən günahkar deyilsən” deyirdilər, amma bu cümlə nədənsə ürəyini rahatlatmırdı.`],
+  grandLoss: d => d.age < 14 ? [`${cap(d.r)} ${d.n} dünyasını dəyişəndə o, ilk dəfə anladı ki, böyüklər də ağlayır. ${d.r === "nənə" ? "Nənəsinin mətbəxindən gələn o isti çörək qoxusu" : "Babasının həyətdə oturduğu o köhnə kətil"} uzun müddət yaddaşından getmədi.`, `${d.r === "nənə" ? "Nənəsinin" : "Babasının"} getdiyi il yay daha qısa göründü. ${d.n} artıq yox idi, amma onun dediyi bir-iki söz bütün ömrü boyu qulağında qaldı.`]
+    : [`${d.r === "nənə" ? "Nənəsi" : "Babası"} ${d.n} də dünyasını dəyişdi. Uşaqlığının son qapısı sanki o gün səssizcə örtüldü.`, `${d.r === "nənə" ? "Nənəsi" : "Babası"} ${d.n} getdi və onunla birlikdə uşaqlığın o köhnə həyəti də yaddaşa köçdü.`],
+  sport: d => [`${d.s} zalına ilk dəfə girəndə tər və rezin qoxusu onu qorxutmadı, əksinə, çəkdi. O gündən həftənin günləri məşqlərlə ölçülməyə başladı.`, `Bir gün ${lc(d.s)} bölməsinə yazıldı. Əzələlər ağrıyırdı, dizləri göyərirdi, amma hər məşqdən sonra özünü bir az daha böyük hiss edirdi.`],
+  medal: d => [`Və bir gün ${d.comp} adlı böyük yarışda boynuna ${["qızıl", "gümüş", "bürünc"][d.place]} medal asıldı. Tribunada kimsə onun adını qışqırırdı. Bu səsi heç vaxt unutmadı.`, `İllərin zəhməti ${d.comp}nda öz cavabını verdi: ${["qızıl", "gümüş", "bürünc"][d.place]} medal. Medal ağır idi, amma ona ağır gələn sevincdən titrəyən əlləri idi.`],
+  firstLove: d => [`On beş yaşın baharında dəftərin arxa vərəqində bir ad peyda oldu: ${d.n}. ` + (d.lost ? "Bu sevgi uzun sürmədi. Amma ilk sevgi bitmir, sadəcə sakitləşir." : "Bulvardakı ilk görüşdə ikisi də nə deyəcəyini bilmirdi, amma ikisi də gülürdü."), `İlk sevgi ${d.n} adı ilə gəldi: tənəffüsdə oğrun baxışlar, kitabın arasına qoyulmuş bir qeyd. ` + (d.lost ? "Sonra yollar ayrıldı və o, ilk dəfə ürəyin necə ağrıdığını öyrəndi." : "O illərin işığı sonralar da onun üzündə qaldı.")],
+  heartbreak: () => [`Gənc ürək ilk dəfə o illərdə qırıldı. Bunu heç kimə demədi; sadəcə bir müddət pəncərədən çox baxdı.`],
+  schoolEnd: d => [`Son zəng çalanda ${d.g >= 4.4 ? "attestatı əla qiymətlərlə dolu idi və müəllimlər onu qapıya qədər ötürdülər" : d.g >= 3.6 ? "attestatı pis deyildi, müəllimlər “yolun açıq olsun” dedilər" : "attestatı parlaq deyildi, amma o, artıq bilirdi ki, həyat qiymət dəftərindən böyükdür"}.`, `Məktəb illəri bir buraxılış gecəsində bitdi: ağ köynək, son vals, bir az kədər. ${d.g >= 4.4 ? "Sinfin ən yaxşılarından biri kimi" : "Öz yolunu hələ tapmamış bir gənc kimi"} qapıdan çıxdı.`],
+  uni: d => [`${gen(d.f)} qapısından ilk dəfə içəri girəndə özünü həm böyük, həm də itmiş hiss etdi. Auditoriyalar geniş, kitablar ağır, gələcək isə dumanlı idi.`, `Sonra ${d.f} gəldi: gecə yarısına qədər oxunan konspektlər, yataqxana çayı, bitməyən mübahisələr.`],
+  diploma: d => [`Diplomu əlinə alanda anladı ki, bu kağız parçası illərin yuxusuz gecələrindən yığılıb.`, `${d.f} arxada qaldı, əlində diplom, qarşısında isə böyük dünya.`],
+  army: d => [`${Yasda(d.a)} hərbi forma geyindi. ${cap(numWord(d.m))} ay boyunca səhərlər “Qalx!” əmri ilə açıldı, gecələr ulduzların altında posta duruldu.` + (d.f ? ` Orada ${d.f} ilə tanış oldu; əsgər dostluğu ömürlük olur deyirlər, düz deyirlər.` : "") + (d.praise ? " Komandir onu bir neçə dəfə bölüyün qarşısında təriflədi." : ""), `Vətən borcu ${numWord(d.m)} ay çəkdi. Ağır çəkmələr, isti çay, evdən gələn məktublar. Oradan bir az da kişiləşmiş qayıtdı.` + (d.f ? ` Yanında isə yeni bir qardaş vardı: ${d.f}.` : "")],
+  crime: d => [d.caught ? `Gəncliyin bir dönəmində qanunun o biri tərəfinə keçdi. Bir səhv addım, bir “heç kim bilməyəcək” düşüncəsi, sonra isə qapı döyüldü.` : `Bir dəfə qanunla oynadı. Heç kim bilmədi, amma o, bilirdi. Vicdanın səsi bəzən polis sirenasından da yüksək olur.`],
+  prison: d => [`Sonra dəmir qapılar bağlandı: ${numWord(d.y)} il. Həbsxana pəncərəsindən görünən göy bir qarış idi, amma o, həmin qarışa baxmağı öyrəndi.`, `Hökm oxunanda zalda anasının hıçqırığı eşidildi. Qarşıda ${numWord(d.y)} il var idi.`],
+  release: () => [`Azadlığa çıxdığı gün hava adi idi, amma ona dünyanın bütün rəngləri parlaq göründü.`],
+  firstJob: d => [`İlk maaşını ${lc(d.t)} kimi aldı. Pul az idi, amma onu ovcunda tutanda özünü ilk dəfə həqiqətən böyük hiss etdi.`, `Əmək həyatı sadə bir ${lc(d.t)} kimi başladı: səhər tıxacları, ilk iş yoldaşları, ilk “sabahınız xeyir” deməli olduğu müdir.`],
+  promo: d => [`İllər keçdikcə zəhməti görüldü: ${lc(d.t)} vəzifəsinə qədər yüksəldi. Masasının üstündə artıq onun adı yazılmış lövhə dayanırdı.`, `${d.n > 1 ? "Pillə-pillə" : "Bir gün"} yuxarı qalxdı və ${lc(d.t)} oldu. Bu, onun üçün sadəcə vəzifə deyildi; bu, “mən bacardım” deməyin bir yolu idi.`],
+  fired: d => [d.cut ? `Bir gün şirkət “ixtisar” adlı soyuq bir söz dedi və o, ${lc(d.t)} işindən ayrıldı. Evə qayıdanda pilləkənlər həmişəkindən uzun göründü.` : `İşdən çıxarıldığı gün əşyalarını bir karton qutuya yığıb binadan çıxdı. Kimsə arxasınca baxmadı. O gün özünə çox sual verdi.`],
+  business: () => [`Bir gün qorxunu bir kənara qoyub öz işini qurdu. Gecələr hesablarla oyaq qaldı, səhərlər ilk gələn özü oldu.`],
+  move: d => [`Sonra yol çantası yığıldı: ${ablS(d.from)} ${dat(d.to)}. Qatar pəncərəsindən geri qalan şəhərə baxanda bir parçasını orada qoyduğunu hiss etdi.`, `${cap(d.to)} onu ${d.kind === "paytaxt" ? "səs-küyü və işıqları" : d.kind === "rayon" ? "dağ havası və sakit axşamları" : "geniş küçələri"} ilə qarşıladı. Yeni şəhər, yeni küçələr, yeni “sabahınız xeyir”lər.`],
+  wedding: d => [`${Yasda(P.flags.evli)} ${d.n ? d.n + " ilə" : "sevdiyi insanla"} ailə qurdu. Toy gecəsi musiqi səhərə qədər susmadı, o isə bütün gecə bir şeyi düşündü: “Bu, mənim həyatımdır.”`, `Və bir gün ${d.n ? d.n + " ilə" : "sevdiyi insanla"} eyni süfrənin arxasında oturmağa başladı. Bu, “biz” sözünün başlanğıcı idi.`],
+  divorce: d => [d.jail ? `${d.n} onu gözləmədi. Həbsxanadan göndərilən məktublara cavab gəlmədi, sonra isə bir kağız gəldi: boşanma.` : `Amma bəzi evlər uzun dayanmır. ${d.n} ilə yolları ayrıldı. Ayrılıq qəfil olmadı; illərlə yığılan sükutdan doğdu.`],
+  firstChild: d => [`${Yasda(d.at)} ilk dəfə ${P.g === "k" ? "ata" : "ana"} oldu. ${d.n} adlı balaca bir insan onun barmağını sıxanda dünya bir anlıq dayandı.` + (d.total > 1 ? ` Sonra ev daha da səsləndi: ${andList(d.names.slice(1))} ${daDe(d.names[d.names.length - 1])} dünyaya gəldi.` : ""), `Doğum evinin dəhlizində saatlar uzandı, sonra qapı açıldı: ${d.n}. O andan etibarən heç nə əvvəlki kimi deyildi.` + (d.total > 1 ? ` Zaman keçdikcə ${numWord(d.total)} uşağın səsi evi doldurdu.` : "")],
+  grandchild: d => [`Saçları ağaranda qucağına ilk nəvə verildi: ${d.n}. Uşaqlarına vaxt tapa bilmədiyi nağılları indi nəvəsinə danışırdı.`, `${d.n} adlı nəvə dünyaya gəldi${d.total > 1 ? `, ardınca daha ${numWord(d.total - 1)}` : ""}. Bayram süfrəsi artıq böyük masaya sığmırdı.`],
+  parentLoss: d => [`${cap(d.r === "ana" ? "anası" : "atası")} ${d.n} dünyasını dəyişəndə ${d.r === "ana" ? "evdəki ən isti otaq birdən soyudu" : "həyətdəki qapının cırıltısı da sanki susdu"}. O gün ilk dəfə hiss etdi ki, artıq onun arxasında heç kim dayanmır; indi o, kiminsə arxası olmalıdır.`, `${d.r === "ana" ? "Anası" : "Atası"} ${d.n} getdi. Telefon kitabçasında “${d.r === "ana" ? "Anam" : "Atam"}” yazılmış nömrəni uzun illər silə bilmədi.`],
+  kidWedding: d => [`${cap(d.s)} ${d.n} ${d.w} ilə ailə quranda toyda hamıdan çox o rəqs etdi. Gecənin sonunda bir küncə çəkilib gözlərini sildi; heç kim görmədi, ya da görməzlikdən gəldi.`, `Bir gün ${d.s} ${d.n} evə ${d.w} adlı birini gətirdi. Süfrə açıldı, çay dəmləndi, və o anladı ki, nəsil artıq onun əlindən çıxıb öz yolu ilə gedir.`],
+  kidUni: d => [`${d.n} universitetə qəbul olunanda nəticələri telefonda üç dəfə oxudu, sonra pəncərəyə dönüb uzun müddət danışmadı. Öz gəncliyi gözlərinin önündən keçdi.`],
+  sibling: d => [`${d.r === "qardaş" ? "Qardaşı" : "Bacısı"} ${d.n} ailə qurub ${d.to} köçdü. Uşaqlıqda bir otağı bölüşən iki insan indi bayram zənglərində bir-birinin səsini axtarırdı.`],
+  widow: d => [`${d.n} gedəndə evdə iki fincandan biri artıq çıxarılmadı. Qalan illəri o, bir az da tək, bir az da xatirələrlə yaşadı.`],
+  friendAway: d => [`Uşaqlıq dostu ${d.n} uzaq bir ölkəyə köçdü. Əvvəlcə hər həftə zəng edirdilər, sonra bayramdan-bayrama.`],
+  fall_surusme: () => [`Həyatın yolu elə o illərdə ilk dəfə əyildi. Kiçik bir “sabah edərəm”, kiçik bir yalan, kiçik bir boşluq... Heç biri təkbaşına təhlükəli görünmürdü.`, `Kənardan heç kim görmədi, amma o, yavaş-yavaş sürüşməyə başlamışdı.`],
+  fall_enis: () => [`Sonra eniş sürətləndi. Telefon zəngləri cavabsız qaldı, verilən sözlər tutulmadı, ananın gözlərində narahatlıq kölgəsi daimi oldu.`, `İllər qaranlıq dəhliz kimi uzandı. Hər dəfə “bu dəfə dayanacağam” dedi və hər dəfə dayanmadı.`],
+  fall_dib: () => [`Və nəhayət, dibə çatdı. Səhər oyananda niyə oyandığını bilmirdi. Güzgüdəki adamı tanımaqda çətinlik çəkirdi.`, `Elə bir gecə gəldi ki, aşağıda başqa pillə qalmamışdı. Dib soyuq və səssiz idi.`],
+  fall_up: () => [`Amma hekayə burada bitmədi. Bir səhər pəncərəni açdı və uzun müddətdən sonra ilk dəfə havanın dadını hiss etdi. Qalxmaq yavaş oldu, amma o qalxdı.`, `Sonra dönüş gəldi: bir əl uzadıldı və o, bu dəfə həmin əli tutdu. Addım-addım öz həyatına geri qayıtdı.`],
+  drink: () => [`Stəkan əvvəlcə təsəlli kimi gəldi, sonra isə ev sahibi kimi yerləşdi.`],
+  gamble: () => [`Bir də qumar vardı: “bu dəfə mütləq udacağam” düşüncəsi ən bahalı yalan oldu.`],
+  idle: () => [`Bir müddət ailənin çörəyini yedi, öz çörəyini qazanmadı. Anası susurdu, atası nəfəsini dərindən alırdı. Bu sükut sözdən ağır idi.`],
+  politics: () => [`Bir gün ictimai işə qoşuldu: kənd meydanlarında, mədəniyyət evlərində insanların dərdini dinlədi.`],
+  president: () => [`Və bir gün bütün ölkənin yükü onun çiyinlərinə düşdü. Prezident kreslosu yumşaq idi, amma o kresloda rahat yatan gecəsi az oldu.`],
+  fame: () => [`Bir zaman gəldi ki, küçədə onu tanıyırdılar. Adı ekranlarda, dillərdə gəzirdi. Amma gecə evə qayıdanda yenə də o köhnə ${P.name} idi.`],
+  pension: () => [`Təqaüdə çıxdığı gün iş masasını boşaldıb son dəfə qapını örtdü. Səhərlər artıq tələsmirdi; çayı yavaş içməyi indi öyrəndi.`, `Uzun illərin əməyi bir səhər bitdi. Təqaüd ona boşluq kimi yox, gec gələn bir istirahət kimi gəldi.`]
+};
+// a scene that opens each chapter: the age, the mood, the kind of town
+const SCENE = {
+  0: { bright: [k => `${k === "rayon" ? "Rayon həyətlərində" : "Şəhər həyətlərində"} günlər uzun, axşamlar şirin idi. Anaların “evə gəl!” səsi ilə bitən o oyunlar heç bitməyəcəkmiş kimi görünürdü.`, k => `${k === "rayon" ? "Kənddə səhərlər xoruz səsi ilə, axşamlar inək mələrtisi ilə gəlirdi" : "Səhərlər məktəb zəngi ilə, axşamlar həyətdəki top səsi ilə gəlirdi"}. Dünya kiçik idi, amma onun içində hər şey vardı.`], mixed: [k => `Uşaqlıq onun üçün həm nağıl, həm də sual idi. Böyüklərin pıçıltıları, qapı arxasında eşidilən səslər, yayın sonsuz günləri.`, k => `O illərin yaddaşı qarışıq rənglərdən toxunmuşdu: bayram süfrələri və bağlı qapılar, nənə nağılları və gecə eşidilən mübahisələr.`], dark: [k => `Uşaqlıq ona qayğısız gəlmədi. ${k === "rayon" ? "Kiçik evdə" : "Dar mənzildə"} böyüklərin dərdi uşağa da yük olurdu.`, k => `Bəzi uşaqlar erkən böyüyür. O da elələrindən idi: oyuncaqdan əvvəl qayğını tanıdı.`] },
+  1: { bright: [k => `Yeniyetməlik pəncərəni taybatay açdı: musiqi, dostlar, ilk sirlər və hər şeyi bilmək iddiası.`, k => `On üç yaşından sonra zaman sürətləndi. Hər yay bir az daha uzun boy, bir az daha cəsarətli baxış gətirirdi.`], mixed: [k => `Güzgüdəki üz dəyişirdi, səs dəyişirdi, suallar çoxalırdı. Dünya onu bir az anlayır, bir az da anlamırdı.`, k => `Bu yaşlarda hər şey ya çox gülməli, ya da çox ağır görünürdü. Ortası yox idi.`], dark: [k => `Yeniyetməlik fırtına kimi gəldi. Qapılar çırpıldı, sözlər yarımçıq qaldı, o isə özünü dünyada tək hiss etdi.`, k => `Kimsə soruşsaydı “necəsən?”, “yaxşıyam” deyərdi. Amma heç kim soruşmurdu.`] },
+  2: { bright: [k => `Gənclik qarşısında yüz yol açdı və o, cəsarətlə birini seçdi.`, k => `İyirmi yaşın havası başqa olur: hər səhər bir imkan, hər axşam bir plan.`], mixed: [k => `Gəncliyin yol ayrıcında hər seçim bir qapı açır, birini də səssizcə bağlayırdı.`, k => `Bu illər tələsik və dolaşıq keçdi. Hər qərar ya çox tez, ya da çox gec verilirdi.`], dark: [k => `Gəncliyin ilk illəri dumanlı keçdi. Asan yol həmişə yaxında idi və həmişə çağırırdı.`, k => `Gənclik ona qanad yox, yük kimi gəldi. Hər gün eyni sual: “Bundan sonra nə?”`] },
+  3: { bright: [k => `Həyatın günortası gəlmişdi: əllər işdə, ürək evdə, gözlər isə hələ də uzaqlarda.`, k => `Otuzlar ona yaraşdı. Artıq başqaları ona arxalanırdı və o, bunu sevirdi.`], mixed: [k => `Bu illər ağır yüklə gəldi: iş, ev, qayğı. Hər gün bir az yorğunluq, bir az da ümid gətirirdi.`, k => `Bu yaşlarda zaman ayla yox, hesab-fakturalarla, uşaq bağçası növbələri ilə ölçülürdü.`], dark: [k => `Bu illər ondan çox şey istədi və çox şey aldı.`, k => `Otuzlar onu yorğun qarşıladı. Ev, iş, dostlar: hər biri bir az uzaqlaşırdı.`] },
+  4: { bright: [k => `Saçına ilk ağ düşəndə gülümsədi. Orta yaş ona qorxu yox, sakitlik gətirmişdi.`, k => `Qırxdan sonra o, nəhayət, özü ilə barışdı. Səhv etdiyi yerləri bilirdi, amma artıq onları daşımırdı.`], mixed: [k => `Orta yaş öz sualı ilə gəldi: “Doğru yolda idimmi?” Cavab hər gün bir az dəyişirdi.`, k => `Bu illərdə bəzi qapılar bağlandı, bəziləri isə gec də olsa açıldı.`], dark: [k => `Orta yaş keçmişin hesabını gətirdi. Bəzi borclar puldan ağır idi.`, k => `Orta yaşın çiyinlərinə düşən yük heç vaxt yüngülləşmədi.`] },
+  5: { bright: [k => `Axşam yumşaq gəldi. Pəncərə önündə çay, nəvələrin səsi, köhnə fotoşəkillər.`, k => `Qocalıq ona köhnə dost kimi gəldi: tələsmədən, xəbərdarlıq edərək, yumşaq.`], mixed: [k => `Axşam yaxınlaşdıqca keçmiş daha tez-tez qapını döyürdü: bəzən gülüşlə, bəzən peşmançılıqla.`, k => `Ağ saçlar, yavaş addımlar, uzun xatirələr. Bəzi günlər yüngül, bəziləri ağır keçirdi.`], dark: [k => `Qocalıq yorğun gəldi. Telefon nadir hallarda çalırdı, saat isə həmişəkindən yavaş işləyirdi.`, k => `Son illər səssiz keçdi. Qonşu qapısı belə nadir döyülürdü.`] }
+};
+const CLOSING = {
+  bright: ["Sonralar bu illəri xatırlayanda gözlərində işıq yanırdı.", "Bu fəsil bir yay axşamı kimi isti bitdi.", "Və hələ qarşıda çox şey vardı."],
+  mixed: ["Bu illər onu dəyişdi, amma sındırmadı.", "Fəsil bitdi, onun öyrətdikləri isə qaldı.", "Həyat öz bildiyi kimi axıb gedirdi."],
+  dark: ["Bu fəsil ağır bitdi, amma kitab hələ bağlanmamışdı.", "Kənardan baxan deyərdi: “Hələ gec deyil.” O isə bunu hələ eşitmirdi.", "Qaranlıq uzun çəkdi."]
+};
+const LAST_CLOSE = {
+  bright: ["Saat isə yavaş-yavaş son səhifəyə yaxınlaşırdı.", "Günəş üfüqə enirdi, amma hələ isti idi."],
+  mixed: ["Kitabın son vərəqləri artıq görünürdü.", "Və saat öz işini görürdü, səssizcə."],
+  dark: ["Son səhifələr ağır çevrilirdi.", "Gecə yaxınlaşırdı və o, bunu hiss edirdi."]
+};
+// the mood of a chapter: how happy the years were, and what happened in them
+const GOOD = { wedding: 2, firstChild: 2, promo: 1, medal: 1.5, diploma: 1, uni: 0.5, grandchild: 1.5, kidWedding: 1, fall_up: 2, firstLove: 1, business: 0.5, president: 1, release: 1 };
+const BAD = { parentLoss: 1.5, grandLoss: 0.5, divorce: 2, prison: 3, crime: 1, fired: 1.5, fall_surusme: 1, fall_enis: 2, fall_dib: 3, widow: 2.5, parentsSplit: 2, drink: 1.5, gamble: 1.5, idle: 1.5, heartbreak: 0.5 };
+function stageMood(from, to, facts) {
   const s = (P.snap || []).filter(x => x.a >= from && x.a <= to);
   const h = s.length ? s.reduce((a, x) => a + x.h, 0) / s.length : P.st.happy;
   const f = s.length ? Math.max(...s.map(x => x.f)) : P.fall || 0;
-  return f >= 50 || h < 35 ? "dark" : h >= 62 && f < 25 ? "bright" : "mixed";
+  let sc = Math.max(-3, Math.min(1.5, (h - 75) / 10));
+  for (const x of facts || []) sc += (GOOD[x.k] || 0) - (BAD[x.k] || 0);
+  return f >= 50 || sc <= -1.5 ? "dark" : sc >= 2 && f < 25 ? "bright" : "mixed";
 }
+function tellFact(f, i) { const v = BEAT[f.k] && BEAT[f.k](f.d); return v && v.length ? bp(v, f.k + f.age + ":" + i) : ""; }
+// short labels for the turning points in the reading
+const TURN = { parentsSplit: "Valideynlərin ayrılığı", firstLove: "İlk sevgi", army: "Hərbi xidmət", crime: "Qanunla ilk toqquşma", prison: "Həbs", release: "Azadlıq", firstJob: "İlk iş", promo: "Karyerada zirvə", fired: "İşini itirdiyi gün", business: "Öz işini qurdu", move: "Başqa şəhərə köç", wedding: "Ailə qurdu", divorce: "Ayrılıq", firstChild: "İlk övlad", parentLoss: "Valideyn itkisi", widow: "Həyat yoldaşını itirdi", fall_surusme: "İlk yanlış dönüş", fall_enis: "Eniş sürətləndi", fall_dib: "Dibə vurduğu il", fall_up: "Yolun yenidən düzəldiyi il", president: "Prezident oldu", pension: "Təqaüd", uni: "Universitet", medal: "Ən böyük medal" };
 
 // ---------- archetype: what kind of story this was ----------
 function lifeArchetype() {
@@ -147,10 +267,7 @@ function lifeReading() {
     ["Dürüstlük", tr.honesty]
   ];
   // turning points: the slide, the climb, the great joys and losses
-  const tp = [];
-  for (const s of P.fallStages || []) tp.push({ age: s.age, t: s.id === "dib" ? "Dibə vurduğu il" : s.id === "enis" ? "Həyatın aşağı sürüşməyə başladığı il" : !s.id ? "Yolun yenidən düzəldiyi il" : s.id === "surusme" ? "İlk yanlış dönüş" : "" });
-  for (const k of keyLines(5, 200)) if (/^(💍|🎓|👶|🕯️|⚖️|🚚|🏛️|🏆|🌱|🔒)/u.test(k.t)) tp.push({ age: k.age, t: clean(k.t) });
-  const turning = tp.filter(x => x.t).sort((a, b) => a.age - b.age).filter((x, i, a) => i === 0 || x.t !== a[i - 1].t).slice(0, 7);
+  const turning = storyFacts().filter(f => TURN[f.k]).map(f => ({ age: f.age, t: TURN[f.k] })).filter((x, i, a) => i === 0 || x.t !== a[i - 1].t).slice(0, 8);
   // a closing thought in the second person, from the strongest pattern
   const lesson = fp >= 75 && !rec ? "Bu hekayə xatırladır: kömək istəmək zəiflik deyil. Ən uzun yol da bir zənglə başlaya bilər."
     : rec ? "Bu hekayə xatırladır: insan ən dərin yerdən də qalxa bilər, əgər bir əl uzadılsa və o, həmin əli tutsa."
@@ -163,29 +280,48 @@ function lifeReading() {
 }
 
 // ---------- the book itself ----------
+const FILL = [
+  ["O illərdən yaddaşda qalan: isti çörək qoxusu, həyətdə qovulan top, axşam yeməyinə çağıran səs.", "Uşaqlıq böyük hadisələrlə yox, kiçik sevinclərlə ölçülürdü."],
+  ["Bu illər səssiz, amma dərin keçdi: kitablar, musiqi, gecə yarısına qədər dostlarla danışılan söhbətlər.", "Heç nə böyük görünmürdü, amma hər şey onu formalaşdırırdı."],
+  ["Gənclik illəri tələsik keçdi: bir az axtarış, bir az gözləmə, bir az da özünü tanıma.", "Bu illərdə o, kim olmadığını öyrəndi. Kim olduğunu öyrənmək isə sonraya qaldı."],
+  ["Günlər bir-birinə bənzəyirdi: iş, ev, axşam çayı. Amma bu sadəlikdə də bir sükunət vardı.", "Böyük hadisələr olmadı, kiçik qayğılar isə heç bitmədi."],
+  ["Bu illərdə həyat sakit çay kimi axırdı: səs-küysüz, amma dayanmadan.", "Geriyə baxanda bu illər bir göz qırpımı kimi görünürdü."],
+  ["Axşamlar uzun, söhbətlər yavaş oldu. Keçmiş tez-tez qonaq gəlirdi.", "O, pəncərədən baxıb illəri sayırdı və hər birini bir az bağışlayırdı."]
+];
+function epilogue() {
+  const s = lifeSummary(), sp = P.people.find(p => p.role === "həyat yoldaşı" && p.alive), kids = P.people.filter(p => p.role === "uşaq" && p.alive), gk = P.people.filter(p => p.role === "nəvə" && p.alive);
+  const out = [];
+  const c = P.cause || "";
+  out.push(/qocalıq/.test(c) ? `${Yasda(P.age)}, bir səhər, ${P.name} yuxudan oyanmadı. Üzündə sakit bir ifadə vardı, sanki uzun yolun sonunda nəhayət oturub dincəlmişdi.`
+    : /zamanı|hadisə|qəza/.test(c) ? `${Yasda(P.age)} həyat gözlənilmədən qırıldı: ${c}. Yarımçıq qalan sözlər, açıq qalan qapılar oldu.`
+    : `${Yasda(P.age)} ${c ? c + " onu" : "ölüm onu"} bu dünyadan apardı. Son günlərində pəncərədən çox baxdı, az danışdı.`);
+  const mourn = [sp && sp.name, ...kids.map(k => k.name)].filter(Boolean);
+  out.push(mourn.length ? `Onu ${andList(mourn)} yola saldı${gk.length ? `; nəvələrin ${gk.length > 1 ? "ən balacası" : "biri"} nə baş verdiyini anlamadan bütün gün babasının${P.g === "q" ? "" : ""} köhnə şərfini əlindən buraxmadı` : ""}.`.replace("babasının", P.g === "q" ? "nənəsinin" : "babasının")
+    : `Onu yola salanlar az oldu: bir-iki qonşu, köhnə bir tanış. Amma hər ömür kiminsə yaddaşında bir iz qoyur.`);
+  const dream = DREAMS.find(d => d.id === P.dream);
+  if (dream) out.push(s.becameId === P.dream ? `Beş yaşında “${dream.t.toLowerCase()} olacağam” deyən o balaca uşaq sözünün üstündə durmuşdu. Bəlkə də ən böyük qələbəsi bu idi.`
+    : `Uşaqlıqda ${dream.t.toLowerCase()} olmaq istəyirdi. Bu arzu gerçəkləşmədi, amma həyat ona başqa yollar göstərdi${s.became ? `: ${lc(s.became)} kimi yaşadı` : ""}. Həyat, sən nə qəribəsən.`);
+  const END = { early: "Onun kitabı nazik oldu, amma hər səhifəsi işıqlı idi.", fell: "Bu kitabın son səhifələri qaranlıqdır. Amma oxuyan bilsin: hər səhifədə bir dönüş imkanı vardı.", risen: "Onun hekayəsi yıxılmaq haqqında deyil, qalxmaq haqqında idi.", leader: "Tarix onu necə xatırlayacaq, bilinmir. Amma evdə, axşam çayının başında o, sadəcə bir insan idi.", dream: "O, uşaqlıq ulduzunun arxasınca getdi və çatdı.", fame: "Alqışlar susdu. Qalan isə sevdiyi bir neçə üz oldu.", wanderer: "Çox şəhər gördü, çox qapı açdı. Evi isə həmişə yanında daşıdığı xatirələr oldu.", family: "Ən böyük mirası ev istisi oldu. O ocaq hələ də yanır.", quiet: "Sakit bir ömür idi. Amma sakit ömür də bir dünyadır." };
+  out.push(END[lifeArchetype()]);
+  return out;
+}
 function lifeBook() {
-  const arch = lifeArchetype(), A = ARCH[arch], s = lifeSummary();
+  const arch = lifeArchetype(), A = ARCH[arch], s = lifeSummary(), facts = storyFacts();
   const chapters = [];
   BOOK_STAGES.forEach((st, i) => {
     if (P.age < st.from) return;
-    const to = Math.min(st.to, P.age), mood = stageMood(st.from, to);
-    const parts = [bp(OPEN[mood][i], "o" + i).replace("{şəhər}", P.city)];
-    const lines = keyLines(st.from, to);
-    // at most six moments per chapter, spread over the years
-    const step = Math.max(1, Math.ceil(lines.length / 6)), chosen = lines.filter((_, j) => j % step === 0).slice(0, 6);
-    let lastAge = null;
-    for (const l of chosen) { const lead = l.age !== lastAge ? `${l.age} yaşında: ` : ""; parts.push(lead + clean(l.t)); lastAge = l.age; }
-    const mem = (P.mem || []).filter(m => m.age >= st.from && m.age <= to && m.t).slice(-2);
-    if (mem.length) parts.push(`Bu illərdən yaddaşında qalan: ${mem.map(m => m.t.replace(/\.$/, "")).join("; ")}.`);
-    const fs = (P.fallStages || []).filter(x => x.age >= st.from && x.age <= to);
-    if (fs.some(x => x.id === "dib")) parts.push("Bu fəsildə sən dibə qədər düşdün.");
-    else if (fs.some(x => !x.id)) parts.push("Və bu fəsildə uzun bir qaranlıqdan çıxdın.");
-    parts.push(bp(CLOSE[mood], "c" + i));
-    chapters.push({ n: st.n, title: bp(st.t, "t" + i), ages: `${st.from}–${to} yaş`, mood, text: parts });
+    const from = i === 0 ? 0 : st.from, to = Math.min(st.to, P.age), mood = stageMood(st.from, to, facts.filter(f => f.age >= from && f.age <= to));
+    const kind = place((P.moves || []).filter(m => m.age <= st.from).map(m => m.to).pop() || (P.moves && P.moves[0] ? P.moves[0].from : P.city)).kind;
+    let beats = facts.filter(f => f.age >= from && f.age <= to).map((f, j) => tellFact(f, j)).filter(Boolean);
+    if (beats.length > 7) beats = beats.filter((_, j) => j < 2 || j >= beats.length - 5);
+    const scene = bp(SCENE[i][mood], "s" + i)(kind);
+    const paras = i === 0 && beats.length ? [beats.shift(), scene + (beats.length ? " " + beats.shift() : "")] : [scene + (beats.length ? " " + beats.shift() : "")];
+    if (!beats.length) paras.push(bp(FILL[i], "f" + i));
+    while (beats.length) paras.push(beats.splice(0, 2).join(" "));
+    const last = to >= P.age; // the chapter the life ends in leads into the epilogue
+    paras[paras.length - 1] += " " + (last ? bp(LAST_CLOSE[mood], "lc" + i) : bp(CLOSING[mood], "c" + i));
+    chapters.push({ n: st.n, title: bp(st.t, "t" + i), ages: `${st.from}–${to} yaş`, mood, text: paras });
   });
-  const end = [`${P.age} yaşında ${P.cause ? P.cause + " səbəbindən " : ""}dünyasını dəyişdi.`];
-  const sv = survivors(); if (sv.now.length) end.push(sv.now[0]);
-  const af = afterYears(); if (af.length) end.push(af[af.length - 1]);
-  chapters.push({ n: "", title: "Son", ages: "", mood: "mixed", text: end });
+  chapters.push({ n: "", title: "Son", ages: "", mood: "mixed", text: epilogue() });
   return { title: `${s.name}: ${A.t}`, arch, epigraph: A.epi, poem: POEMS[arch], chapters, reading: lifeReading() };
 }
