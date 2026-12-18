@@ -77,6 +77,7 @@ const Interp = (() => {
     ex_pres: v => (P.flags.exPrezident != null) === v,
     ctry_gt: o => isPres() && Object.entries(o).every(([k, v]) => P.ctry[k] > v),
     ctry_lt: o => isPres() && Object.entries(o).every(([k, v]) => P.ctry[k] < v),
+    place: v => [].concat(v).some(x => x === P.city || x === place().kind),
     means_gte: v => familyMeans() >= v,
     means_lt: v => familyMeans() < v,
     owns: v => owns(v),
@@ -101,6 +102,7 @@ const Interp = (() => {
   function armyDue() {
     const M = RULES.military;
     if (P.g !== M.applies_to_gender || P.army || P.age < M.call_age) return false;
+    if (M.call_age_max && P.age > M.call_age_max) return false; // past the upper call-up age
     if (inPrison()) return false;
     if (M.deferment_while_studying && ["uni", "magistr", "mekteb", "mezun"].includes(P.edu.stage)) return false;
     if (P.edu.stage === "bitdi" && P.edu.pendingMaster) return false;

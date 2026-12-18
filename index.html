@@ -191,6 +191,7 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 <script src="js/politics.js"></script>
 <script src="js/items.js"></script>
 <script src="js/family.js"></script>
+<script src="js/place.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -396,6 +397,7 @@ function panelAct() {
   const extra = [];
   if (P.age >= 18 && P.money >= 500 && !(P.army && !P.army.done)) extra.push(["invest", "📊", "İnvestisiya et"]);
   if (P.age >= 18 && !P.job && !(P.lic && P.lic.cpl) && P.flags.flight_school == null && P.money >= 45000 && medicalOk() && !(P.army && !P.army.done)) extra.push(["flight", "🛫", "Uçuş məktəbinə yazıl (45 000 ₼)"]);
+  if (canMove()) extra.push(["move", "🚚", "Başqa şəhərə köç"]);
   if (P.age >= 16 && !P.job && P.flags.pese_kursu == null && P.flags.pese_kurs_basladi == null && !(P.army && !P.army.done)) extra.push(["course", "🧰", "Peşə kursuna yazıl (pulsuz, 1 il)"]);
   $("#panel").insertAdjacentHTML("beforeend", (work ? `<p class="sec-h">İş: ${esc(P.job.employer)}</p><div class="acts">${W.filter(([id]) => id !== "own" || P.money >= 5000).map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : "")
     + (extra.length ? `<p class="sec-h">İmkanlar</p><div class="acts">${extra.map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : ""));
@@ -404,6 +406,7 @@ function panelAct() {
 }
 function workAction(id) {
   if (id === "invest") return investPicker();
+  if (id === "move") return movePicker();
   if (!useAct()) return;
   let r;
   if (id === "raise") r = askRaise();
@@ -416,6 +419,19 @@ function workAction(id) {
   log("💼 " + r.text); save();
   const s = sheet(`<div class="big">💼</div><p class="q">${esc(r.text)}</p><div class="fx">${fxChips(r.changes || [])}</div><button class="btn close">Yaxşı</button>`);
   s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); };
+}
+function movePicker() {
+  const here = place(), rows = Object.entries(PLACES).filter(([c]) => c !== P.city);
+  const pct = v => (v >= 1 ? "+" : "") + Math.round((v - 1) * 100) + "%";
+  const s = sheet(`<div class="big">🚚</div><p class="q">Hara köçürsən?</p><p class="small muted" style="text-align:center;margin-top:-6px">İndi: <b>${esc(P.city)}</b> · ${esc(here.d)}${P.job && !P.job.susp && P.job.id !== "biznes" && !["military", "politics"].includes(CAREERS[P.job.id].track) ? "<br>Köçsən, indiki işindən çıxmalı olacaqsan." : ""}</p>
+    <div class="choices">${rows.map(([c, x]) => `<button data-c="${esc(c)}">${x.kind === "paytaxt" ? "🏙️" : x.kind === "şəhər" ? "🏘️" : "🌳"} <b>${esc(c)}</b> <span class="muted small">· ${esc(x.d)} · xərclər ${pct(x.cost / here.cost)}, maaşlar ${pct(x.wage / here.wage)}</span></button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
+  s.el.querySelector(".close").onclick = s.close;
+  s.el.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+    if (!useAct()) return;
+    const r = moveTo(b.dataset.c); save();
+    s.el.innerHTML = `<div class="big">🏠</div><p class="q">${esc(r.text)}</p><div class="fx">${fxChips(r.changes)}</div><button class="btn close">Yaxşı</button>`;
+    s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); };
+  });
 }
 function investPicker() {
   const s = sheet(`<div class="big">📊</div><p class="q">Nəyə investisiya edirsən? Pulun: ${fmtMoney(P.money)}</p>
@@ -477,7 +493,7 @@ function jobPicker() {
   if (P.edu.stage === "uni" && !opts.length) return toast("Tələbəsən, hələ iş yoxdur.");
   const s = sheet(`<div class="big">🔎</div><p class="q">Hansı işə müraciət edirsən?</p>
     ${P.job ? `<p class="small muted" style="text-align:center;margin-top:-8px">İndiki işin: ${esc(jobTitle())}</p>` : ""}
-    <div class="choices">${opts.map(o => { const c = CAREERS[o.id], b = c.sal[Math.min(o.lv, c.sal.length - 1)]; return `<button data-id="${o.id}">${c.icon} ${c.lv[o.lv]} · ${b[1] ? fmtMoney(b[0]) + "–" + fmtMoney(b[1]) + "/ay" : "gəlir dəyişkəndir"} <span class="muted small">· şans ${Math.round(clamp(o.odds * 100, 5, 95))}%</span></button>`; }).join("") || '<p class="muted">Hələ uyğun iş yoxdur.</p>'}
+    <div class="choices">${opts.map(o => { const c = CAREERS[o.id], b0 = c.sal[Math.min(o.lv, c.sal.length - 1)], wf = wageFactor(o.id), b = [Math.round(b0[0] * wf), b0[1] && Math.round(b0[1] * wf)]; return `<button data-id="${o.id}">${c.icon} ${c.lv[o.lv]} · ${b[1] ? fmtMoney(b[0]) + "–" + fmtMoney(b[1]) + "/ay" : "gəlir dəyişkəndir"} <span class="muted small">· şans ${Math.round(clamp(o.odds * 100, 5, 95))}%</span></button>`; }).join("") || '<p class="muted">Hələ uyğun iş yoxdur.</p>'}
     ${P.job ? `<button data-quit="1">🚪 İşdən çıx</button>` : ""}</div>
     <details style="margin-top:12px"><summary class="small muted">Bağlı yollar və səbəbləri</summary><div class="small" style="margin-top:6px">${lockedJobs().map(id => `<div style="padding:4px 0;border-bottom:1px solid var(--line)">${CAREERS[id].icon} <b>${CAREERS[id].t}</b> — <span class="muted">${esc(lockReason(id))}</span></div>`).join("")}</div></details>
     <button class="btn ghost close">Bağla</button>`);
@@ -766,7 +782,7 @@ function renderEnd() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {

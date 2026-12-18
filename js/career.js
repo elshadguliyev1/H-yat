@@ -90,7 +90,8 @@ function salaryMonthly() {
   if (!P.job || P.job.susp) return 0;
   if (P.job.id === "biznes") return P.job.income || 0;
   const s = P.job.sal || 0;
-  return P.age < 18 && CAREERS[P.job.id].plain ? Math.round(s / 2) : s; // under 18: part-time only
+  const w = Math.round(s * wageFactor(P.job.id)); // local wage level (js/place.js)
+  return P.age < 18 && CAREERS[P.job.id].plain ? Math.round(w / 2) : w; // under 18: part-time only
 }
 // what the player can apply to now (only careers whose requirements are met)
 function jobOptions() {
@@ -102,7 +103,8 @@ function jobOptions() {
     if (c.never_convicted && everConvicted()) continue;
     if (P.age < 18 && !c.plain) continue;
     const path = (c.paths || []).find(reqOk); if (!path) continue;
-    let odds = path.hire;
+    const here = jobPlaceFactor(id); if (!here) continue; // e.g. no airline jobs in a district town
+    let odds = path.hire * here;
     const k = c.key === "health" ? P.st.health : P.st[c.key]; odds += (k - 50) / 400;
     if (hasRecord()) odds *= 0.5;
     out.push({ id, odds: clamp(odds, 0.05, 0.95), lv: path.lv || 0 });

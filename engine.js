@@ -388,6 +388,7 @@ function moneyTick(yearly) {
     const kids = people("uşaq").filter(k => k.age < 18).length; if (kids) add(exp, "Uşaqlar (geyim, məktəb, dərnək)", kids * (tight ? 700 : 1500));
     const sal = salaryMonthly() * 12; if (sal > 0 && P.money > 0) add(exp, "Geyim və əyləncə", sal * 0.3);
   }
+  localCosts(exp); // the town decides rent, food, utilities (js/place.js)
   if (P.age >= 55) add(exp, "Dərman və müayinə", (P.age - 50) * 40 + Math.max(0, 70 - P.st.health) * 15);
   for (const a of P.assets) {
     if (a.type === "maşın") add(exp, "Maşın (sığorta, yanacaq, təmir)", 400 + a.value * 0.03);

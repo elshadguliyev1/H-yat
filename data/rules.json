@@ -1,14 +1,17 @@
 {
   "version": "2026-11-17",
   "military": {
-    "source": "Oyunçunun verdiyi qayda (2026-11-17). Rəsmi qanunvericiliklə yoxlanılmalıdır; dəyişsə yalnız bu faylı yeniləyin.",
-    "verified": false,
+    "source": "“Hərbi vəzifə və hərbi xidmət haqqında” Qanun, dekabr 2024 dəyişiklikləri ilə (yuxarı yaş həddi 35-dən 30-a endirilib). Müddətlər: ali təhsilsiz 18 ay, ali təhsilli 12 ay. Yoxlanılıb 2026-12-18: xəbər mənbələri (sia.az, trend.az, modern.az); rəsmi mətnlə (meclis.gov.az) tutuşdurulmayıb.",
+    "verified": "partial",
+    "checked": "2026-12-18",
     "applies_to_gender": "k",
     "call_age": 18,
+    "call_age_max": 30,
     "months_without_higher_education": 18,
     "months_after_bachelor": 12,
     "months_after_master": 12,
-    "deferment_while_studying": true
+    "deferment_while_studying": true,
+    "note": "Oyunda sadələşdirilib: əyani təhsil müddətində möhlət; tibbi və ailə səbəbli möhlətlər modelləşdirilməyib."
   },
   "education": {
     "source": "Oyun konfiqurasiyası (sadələşdirilmiş).",

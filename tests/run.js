@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 for (const f of ["data/rules.json", "data/careers.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
@@ -17,7 +17,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -451,6 +451,22 @@ test("biznes sahibi işçi kimi ixtisara düşmür və işçi hadisələri ona g
   }
   ok(laidOff === 0, "biznes sahibi ixtisara düşdü: " + laidOff); ok(bizEvents > 0, "biznes hekayəsi gəlmədi");
   console.log(`      (${owners} biznes sahibi: ixtisar 0, sahibkar hekayəsi ${bizEvents} dəfə)`);
+});
+
+test("məkan: şəhərə görə maaş və xərclər, iş imkanları, köçmək, yerli hadisələr", () => {
+  S.newLife("Yer", "k", "Bakı", "polis", 4242); while (S.P.age < 26 && S.P.alive) S.playYear();
+  S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.army = null; S.startJob("ofis", 1); S.P.job.sal = 1000;
+  const bakuSal = S.salaryMonthly(); S.P.city = "Şəki"; const sekiSal = S.salaryMonthly();
+  ok(sekiSal < bakuSal, "rayonda maaş aşağı deyil: " + sekiSal + " vs " + bakuSal);
+  const e1 = { "Kirayə": 400, "Kommunal": 100, "Telefon": 20 }; S.localCosts(e1); ok(e1["Kirayə"] < 400 && e1["Telefon"] === 20, "yerli xərclər düzgün hesablanmır");
+  ok(S.jobPlaceFactor("pilot") === 0 && S.jobPlaceFactor("ofis") > 0, "rayonda pilot işi olmamalıdır");
+  ok(!S.jobOptions().some(o => o.id === "pilot"), "Şəkidə pilot vakansiyası çıxdı");
+  S.P.city = "Bakı"; S.P.money = 5000; ok(S.canMove(), "26 yaşlı köçə bilmir");
+  const m0 = S.P.money, r = S.moveTo("Quba"); ok(S.P.city === "Quba" && S.P.money < m0 && !S.P.job && r.text, "köçmə işləmir");
+  const seen = {}; for (let i = 0; i < 40; i++) { S.newLife("Y" + i, i % 2 ? "q" : "k", ["Lənkəran", "Quba", "Şəki", "Sumqayıt", "Bakı"][i % 5], "polis", 5000 + i);
+    while (S.P.age < 40 && S.P.alive) S.playYear(e => { if (/^yer_/.test(e.id)) { seen[e.id] = 1; ok(e.id !== "yer_quba_alma" || S.P.city === "Quba", "Quba hadisəsi başqa yerdə"); } }); }
+  ok(Object.keys(seen).length >= 4, "yerli hadisələr az görünür: " + Object.keys(seen));
+  console.log(`      (Bakı ${bakuSal} ₼ → Şəki ${sekiSal} ₼; yerli hadisələr: ${Object.keys(seen).length})`);
 });
 
 test("erkən ölüm mümkündür, amma nadirdir; keçmiş futbolçuya məşqçilik açıqdır", () => {
