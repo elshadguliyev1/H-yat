@@ -1,0 +1,32 @@
+[
+ {"id":"ar_ilk_gece","army":true,"cat":"military","tone":"everyday","age":[18,36],"icon":"🛏️","cond":{"army":"active"},"t":"Kazarmada ilk gecə. Otuz çarpayı, otuz yad nəfəs. Kimsə yorğanın altında sakitcə ağlayır.","ch":[
+  {"t":"Yanına get, pıçıltıyla danış","fx":{"happy":2},"r":"Səhərə qədər evdən danışdınız. Səhər düzülüşdə bir-birinizə göz vurdunuz.","trait":{"empathy":3}},
+  {"t":"Gözlərini yum, yatmağa çalış","fx":{"health":1},"r":"Yuxu gəlmədi, amma səhər “Qalx!” əmri hamısını unutdurdu."}]},
+ {"id":"ar_dedovsina","army":true,"cat":"military","tone":"dramatic","age":[18,36],"icon":"🥾","cond":{"army":"active"},"t":"Köhnə əsgərlərdən biri çəkmələrini qabağına atdı: “Təmizlə, cavan.”","ch":[
+  {"t":"Rədd et, gözünün içinə bax","odds":[{"p":0.5,"fx":{"happy":4},"r":"Bir an susdu, sonra güldü: “Sənin üzün var.” Bir daha toxunmadı.","trait":{"discipline":2}},{"p":0.5,"fx":{"health":-6,"happy":-6},"r":"Gecə qaranlıqda üç nəfər gəldi. Səhər komandirə heç nə demədin."}]},
+  {"t":"Komandirə xəbər ver","odds":[{"p":0.6,"fx":{"happy":2},"r":"Komandir onu bölüyün qarşısında danladı. Hissədə qayda bərpa olundu.","trait":{"honesty":2}},{"p":0.4,"fx":{"happy":-5},"r":"“Xəbərçi” adın çıxdı. Bir ay heç kim səninlə bir masada oturmadı."}]},
+  {"t":"Səsini çıxarma, təmizlə","fx":{"happy":-4},"r":"Çəkmələr parıldadı. İçində isə nəsə qaraldı.","trait":{"discipline":-1}}]},
+ {"id":"ar_mektub_ana","army":true,"cat":"military","tone":"everyday","age":[18,36],"icon":"✉️","cond":{"army":"active","has":["ana"]},"t":"Poçtdan məktub gəldi, anandan. Zərfin içində qurudulmuş bir qızılgül yarpağı da var.","ch":[
+  {"t":"Dərhal cavab yaz","fx":{"happy":5,"rel":{"ana":6}},"r":"“Burada hər şey yaxşıdır” yazdın. Bəzi şeyləri isə yazmadın."},
+  {"t":"Məktubu cibində saxla, sonra yazarsan","fx":{"happy":2,"rel":{"ana":-2}},"r":"Məktub həftələrlə cibində gəzdi. Cavabı gec yazdın, amma yazdın."}]},
+ {"id":"ar_postda","army":true,"cat":"military","tone":"everyday","age":[18,36],"icon":"🌙","cond":{"army":"active"},"t":"Gecə postu. Ulduzlar şəhərdəkindən çoxdur. Sərhəd tərəfdən it hürür, sonra hər şey susur.","ch":[
+  {"t":"Gözünü qaranlıqdan çəkmə","fx":{"smarts":1},"r":"Səhər növbəni təhvil verəndə komandir “Ayıq əsgər” dedi.","trait":{"discipline":2}},
+  {"t":"Gələcək barədə düşün","fx":{"happy":3},"r":"Tərxis olunandan sonra nə edəcəyini ilk dəfə ciddi düşündün. Plan qurdun."}]},
+ {"id":"ar_tesadufi_atis","army":true,"cat":"military","tone":"dramatic","age":[18,36],"icon":"🎯","cond":{"army":"active"},"t":"Poliqonda atıcılıq yarışı. Bölüyün ən yaxşısı məzuniyyət qazanacaq.","ch":[
+  {"t":"Nəfəsini tut, nişan al","odds":[{"p":0.45,"fx":{"happy":10,"flag":"orduTerif"},"r":"Hədəfin mərkəzi! 10 günlük məzuniyyət qazandın. Evdə səni görəndə anan qapıda dondu qaldı."},{"p":0.55,"fx":{"happy":-2,"fitness":2},"r":"Üçüncü oldun. Yaxşı nəticə, amma məzuniyyət başqasına çatdı."}],"trait":{"discipline":1}}]},
+ {"id":"ar_xeste","army":true,"cat":"military","tone":"everyday","age":[18,36],"icon":"🤒","cond":{"army":"active"},"t":"Yürüşdən sonra qızdırman qalxdı. Sanitar hissəsinə getsən, “zəif” deyəcəklər.","ch":[
+  {"t":"Həkimə get","fx":{"health":4,"happy":-1},"r":"İki gün yataq rejimi. Heç kim “zəif” demədi, əksinə, hamı halını soruşdu."},
+  {"t":"Dözüm, keçər","odds":[{"p":0.6,"fx":{"fitness":2},"r":"Keçdi. Amma o həftəni çətin xatırlayırsan."},{"p":0.4,"fx":{"health":-8},"r":"Keçmədi. Axırda xərəklə apardılar. Həkim: “Niyə gec gəlmisən?”"}]}]},
+ {"id":"ar_qonaq","army":true,"cat":"military","tone":"everyday","age":[18,36],"icon":"🧺","cond":{"army":"active","has":["ata"]},"t":"Bazar günü hissənin darvazası qarşısında tanış maşın. Atan gəlib, bağlamada dolma, şirniyyat, isti corab.","ch":[
+  {"t":"Yeməyi yoldaşlarla böl","fx":{"happy":6,"rel":{"ata":5}},"r":"Bölükdə o gecə bayram idi. Atan “Yaxşı uşaqlardır” deyib getdi."},
+  {"t":"Atanla uzun söhbət et","fx":{"happy":5,"rel":{"ata":8}},"r":"Atan ilk dəfə səninlə kişi kimi danışdı. “Səninlə fəxr edirəm” dedi."}]},
+ {"id":"ar_tetbiq","army":true,"cat":"military","tone":"dramatic","age":[18,36],"icon":"⛰️","cond":{"army":"active"},"t":"Dağlarda üç günlük təlim. İkinci gecə yoldaşın ayağını burxdu, hələ 8 km yol var.","ch":[
+  {"t":"Onun yükünü də götür","fx":{"fitness":5,"happy":4,"health":-2},"r":"Hissəyə çatanda ayaqların hiss etmirdi. Komandir səni qabağa çıxardı: “Əsl əsgər belə olar.”","trait":{"empathy":3,"discipline":2}},
+  {"t":"Rasiya ilə kömək çağır","fx":{"smarts":2},"r":"Maşın gəldi, yoldaşını apardılar. Düzgün qərar idi, sən də yolunu davam etdin.","trait":{"discipline":1}}]},
+ {"id":"ar_sevgili_mektub","army":true,"cat":"military","tone":"dramatic","age":[18,36],"icon":"💌","cond":{"army":"active","has":["sevgili"]},"t":"Sevgilindən məktublar seyrəldi. Axırıncısı cəmi üç cümlə idi.","ch":[
+  {"t":"Uzun, səmimi məktub yaz","odds":[{"p":0.6,"fx":{"happy":6,"rel":{"sevgili":10}},"r":"Cavab bir həftəyə gəldi: dörd səhifə. “Səni gözləyirəm.”"},{"p":0.4,"fx":{"happy":-8,"rel":{"sevgili":-15}},"r":"Cavab gəlmədi. Telefonla zəng edəndə səsi soyuq idi."}]},
+  {"t":"Qürurunu saxla, yazma","fx":{"happy":-3,"rel":{"sevgili":-8}},"r":"Susdun. O da susdu. Sükut hər şeyi danışdı."}]},
+ {"id":"ar_terxis_yaxin","army":true,"cat":"military","tone":"everyday","age":[18,37],"icon":"📅","cond":{"army":"active"},"t":"Divara günləri cızırsan. Köhnələr deyir: “Son aylar ən uzunudur.”","ch":[
+  {"t":"Gənc əsgərlərə yol göstər","fx":{"happy":3},"r":"Yeni gələnlər sənə “qardaş” deyir. Sən də bir vaxt onlar kimi idin.","trait":{"empathy":2}},
+  {"t":"Tərxis albomu hazırla","fx":{"happy":4},"r":"Fotolar, imzalar, bölüyün gerbi. Bu albomu illər sonra nəvələrinə göstərəcəksən."}]}
+]

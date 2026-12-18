@@ -305,15 +305,23 @@ const Interp = (() => {
     return LIB;
   }
   function normalize(e) { const x = Object.assign({}, e); if (!x.age && x.age_min != null) x.age = [x.age_min, x.age_max]; if (x.repeatable === true) x.once = false; return x; }
+  // where the person is decides which stories can happen: prison and army service shut out civilian life
+  function placeOk(e) { return !!e.prison === inPrison() && (!(P.army && !P.army.done) || !!e.army); }
   function ok(e) {
-    if (!!e.prison !== inPrison()) return false; // in prison only prison events, outside never
+    if (!placeOk(e)) return false; // in prison only prison events, in the army only army events
     if (e.age && (P.age < e.age[0] || P.age > e.age[1])) return false;
     if (e.once !== false && P.seen[e.id] != null) return false;
     if (e.cool && P.seen[e.id] != null && P.age - P.seen[e.id] < e.cool) return false;
     try { return check(e.cond); } catch (err) { return false; }
   }
   // re-check right before showing (an earlier event this year may have changed things)
-  function stillOk(e) { try { return check(e.cond); } catch (err) { return false; } }
+  function stillOk(e) {
+    if (!placeOk(e)) { // went to prison / the army earlier this year: a story step waits until they are back
+      if ((e.scheduled_only || /^npc_/.test(e.id)) && !P.sched.some(s => s.event === e.id)) { P.sched.push({ event: e.id, day: Cal.addMonths(P.day, 3) }); P.sched.sort((a, b) => a.day - b.day); }
+      return false;
+    }
+    try { return check(e.cond); } catch (err) { return false; }
+  }
   // delayed consequences that fall due during the coming quarter (between birthdays)
   // a heavy stretch (3+ serious events this or last year): story steps that are not urgent wait half a year
   const heavyNow = () => { const T = P.toneLog || {}; return (T[P.age] || 0) >= 3 || (T[P.age - 1] || 0) >= 3; };
@@ -323,7 +331,7 @@ const Interp = (() => {
     for (const s of P.sched) {
       const e = BY_ID[s.event];
       if (s.day >= until || !e) { keep.push(s); continue; }
-      if (!!e.prison !== inPrison()) { keep.push(s); continue; }
+      if (!placeOk(e)) { keep.push(s); continue; }
       if (heavyNow() && canWait(e, s)) { s.day = Cal.addMonths(P.day, 6); s.waited = (s.waited || 0) + 1; keep.push(s); continue; }
       if (check(e.cond) && (!e.age || (P.age >= e.age[0] && P.age <= e.age[1] + 3))) out.push({ id: e.id, day: Math.max(P.day, s.day) });
     }
@@ -336,7 +344,7 @@ const Interp = (() => {
     const later = [];
     while (P.sched.length && P.sched[0].day <= P.day) {
       const s = P.sched.shift(); const e = BY_ID[s.event];
-      if (e && !!e.prison !== inPrison()) { later.push(s); continue; } // waits until the person is out (or in)
+      if (e && !placeOk(e)) { later.push(s); continue; } // waits until the person is out (or in)
       if (e && heavyNow() && canWait(e, s)) { s.waited = (s.waited || 0) + 1; later.push(s); continue; }
       if (e && check(e.cond) && (!e.age || (P.age >= e.age[0] && P.age <= e.age[1] + 3))) out.push(e.id);
     }
@@ -404,7 +412,7 @@ const Interp = (() => {
   }
 
   // ---------------- validation ----------------
-  const EVENT_KEYS = new Set(["prison", "p", "teaser", "id", "cat", "tone", "age", "age_min", "age_max", "icon", "visual", "t", "title", "description", "location", "w", "weight", "priority", "force", "once", "repeatable", "cool", "scheduled_only", "cond", "conditions", "ch", "choices", "choices_gen", "g", "note"]);
+  const EVENT_KEYS = new Set(["prison", "army", "p", "teaser", "id", "cat", "tone", "age", "age_min", "age_max", "icon", "visual", "t", "title", "description", "location", "w", "weight", "priority", "force", "once", "repeatable", "cool", "scheduled_only", "cond", "conditions", "ch", "choices", "choices_gen", "g", "note"]);
   const CHOICE_KEYS = new Set(["t", "cond", "fx", "do", "r", "odds", "trait", "id", "text", "result_text", "effects"]);
   const FX_KEYS = new Set([...STAT_KEYS, "money", "fame", "followers", "rel", "tal", "flag", "unflag", "perf"]);
   function validate(lists) {

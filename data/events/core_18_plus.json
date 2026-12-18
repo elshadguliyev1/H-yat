@@ -11,10 +11,10 @@
 {"id":"fut_sinaq","cat":"career","tone":"dramatic","age":[19,40],"force":true,"icon":"📞","cond":{"army":"done","flag":"fut_comeback","job":false},"t":"Köhnə məşqçin zəng etdi: “Eşitdim, qayıtmısan. Bazar ertəsi sınaq məşqinə gəl. Söz vermirəm, amma şans verirəm.”","ch":[
  {"t":"Gedirəm!","fx":{"unflag":"fut_comeback"},"odds":[{"p":{"of":"st.fitness","div":110},"fx":{"happy":15},"do":[{"start_job":{"id":"futbolcu","lv":0,"note":"Sınaqdan keçdi, futbola qayıtdı"}}],"r":"İki saatlıq sınaq. Sonda məşqçi gəlib çiyninə vurdu: “Xoş gəldin.”"},{"p":0.4,"fx":{"happy":-12},"r":"Əlindən gələni etdin, amma gənclər daha sürətli idi. Futbol həyatının gözəl bir fəsli olaraq qaldı."}]},
  {"t":"Yox, yeni həyat qurmaq istəyirəm","fx":{"unflag":"fut_comeback"},"r":"Telefonu qoyub uzun müddət pəncərədən baxdın. Bəzən bir qapını bağlamaq lazımdır."}]},
-{"id":"ordu_hadise","cat":"military","tone":"everyday","age":[18,36],"icon":"🪖","cond":{"army":"active"},"t":"Hərbi hissədə komandir səni növbətçi təyin etdi, amma çox yorğunsan.","ch":[
+{"id":"ordu_hadise","army":true,"cat":"military","tone":"everyday","age":[18,36],"icon":"🪖","cond":{"army":"active"},"t":"Hərbi hissədə komandir səni növbətçi təyin etdi, amma çox yorğunsan.","ch":[
  {"t":"Ayıq qal, növbəni çək","fx":{"fitness":3,"smarts":1,"flag":"orduTerif"},"r":"Komandir intizamını təriflədi, məzuniyyət verdi!","trait":{"discipline":3}},
  {"t":"Bir az mürgülə","odds":[{"p":0.5,"r":"Heç kim görmədi, şanslısan."},{"p":0.5,"fx":{"happy":-8,"fitness":2},"r":"Tutuldun. Bir həftə kartof soydun 🥔"}]}]},
-{"id":"ordu_dost","cat":"military","tone":"everyday","age":[18,36],"icon":"🫡","cond":{"army":"active"},"t":"Eyni çadırda yatdığın əsgər yoldaşı evdən məktub ala bilmir, çox darıxır.","ch":[
+{"id":"ordu_dost","army":true,"cat":"military","tone":"everyday","age":[18,36],"icon":"🫡","cond":{"army":"active"},"t":"Eyni çadırda yatdığın əsgər yoldaşı evdən məktub ala bilmir, çox darıxır.","ch":[
  {"t":"Onunla danış, ürək-dirək ver","fx":{"happy":2},"do":[{"add_person":{"role":"dost","g":"same","age":[-1,1],"npc_flag":"army_friend"}}],"r":"{new} ilə ömürlük dost oldunuz. “Əsgər dostluğu” başqa olur.","trait":{"empathy":3}},
  {"t":"Hər kəsin öz dərdi var","r":"Günlər keçdi. O, başqa bölüyə köçürüldü."}]},
 {"id":"uni_ilk","cat":"school","tone":"everyday","age":[17,20],"icon":"🏛️","cond":{"stage":"uni"},"t":"{fac}-də ilk gün! Tələbə həyatı başlayır.","ch":[
