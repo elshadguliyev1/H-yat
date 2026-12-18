@@ -123,6 +123,16 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 .ppl { display: grid; gap: 8px }
 .pp { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: left; width: 100% }
 .pp .e { font-size: 28px; text-align: center }
+.tree { display: grid; gap: 10px; text-align: left; max-height: 60vh; overflow: auto }
+.tree .tl { font-size: 12px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em }
+.tree .tr { display: flex; flex-wrap: wrap; gap: 6px }
+.tree .tc { display: flex; gap: 4px; flex-wrap: wrap; border-left: 2px solid var(--line); padding-left: 6px }
+.tree .tl2 { width: 100%; font-size: 11px; color: var(--muted) }
+.tn { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; display: grid; min-width: 0 }
+.tn b { font-size: 14px } .tn small { font-size: 11px; color: var(--muted) }
+.tn.me { border-color: var(--accent, #c58b3a); border-width: 2px } .tn.dead { opacity: .55 }
+.bond { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; font-size: 12px; text-align: left; margin: 8px 0 4px }
+.bond i { display: block; height: 6px; border-radius: 3px; background: var(--line) } .bond i b { display: block; height: 100%; border-radius: 3px; background: var(--good) } .bond i b.m { background: var(--bad) }
 .pp .nm { font-weight: 800 }
 .pp .rl { font-size: 12.5px; color: var(--muted) }
 .pp .relbar { width: 70px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden }
@@ -192,6 +202,7 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 <script src="js/items.js"></script>
 <script src="js/family.js"></script>
 <script src="js/place.js"></script>
+<script src="js/kin.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -667,8 +678,9 @@ function panelPpl() {
   const live = P.people.filter(p => !p.role.startsWith("keçmiş")).sort((a, b) => (ORDER.indexOf(a.role) + 99 * !a.alive) - (ORDER.indexOf(b.role) + 99 * !b.alive));
   const past = P.people.filter(p => p.role.startsWith("keçmiş") && p.alive && ["keçmiş sevgili", "keçmiş dost"].includes(p.role));
   const row = p => `<button class="pp ${p.alive ? "" : "dead"}" data-id="${p.id}"><span class="e" aria-hidden="true">${p.alive ? (ROLE_ICON[p.role] || avatar(p)) : "🕯️"}</span><span><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)} · ${p.alive ? p.age + " yaş" : "rəhmətə gedib"}${p.job ? " · " + esc(p.job) : ""}${p.note ? " · " + esc(p.note) : ""}${relLine(p)}</div></span>${p.alive ? `<span class="relbar" title="Münasibət ${p.rel}%"><i style="width:${p.rel}%"></i></span>` : ""}</button>`;
-  $("#panel").innerHTML = `<div class="ppl">${live.map(row).join("")}</div>${past.length ? `<p class="sec-h">Keçmiş</p><div class="ppl">${past.map(row).join("")}</div>` : ""}`;
+  $("#panel").innerHTML = `<button class="btn ghost" id="treeBtn" style="margin-bottom:10px">🌳 Ailə ağacı</button><div class="ppl">${live.map(row).join("")}</div>${past.length ? `<p class="sec-h">Keçmiş</p><div class="ppl">${past.map(row).join("")}</div>` : ""}`;
   $("#panel").querySelectorAll(".pp").forEach(b => b.onclick = () => personSheet(P.people.find(p => p.id === b.dataset.id)));
+  $("#treeBtn").onclick = () => { const s = sheet(`<div class="big">🌳</div><p class="q">${esc(surname(P.fam, P.g))} ailəsi</p>${familyTree()}<button class="btn ghost close">Bağla</button>`); s.el.querySelector(".close").onclick = s.close; };
 }
 // who is whose: "Murad-ın həyat yoldaşı", "Leylanın oğlu", "evli"
 function relLine(p) {
@@ -687,12 +699,17 @@ function personSheet(p) {
   if (p.role === "həyat yoldaşı") opts.push({ id: "divorce", t: "📄 Boşan" });
   if (POCKET_MAX[p.role] && P.age < 18) opts.push({ id: "money", t: `🙏 Cib xərcliyi istə (ən çox ${POCKET_MAX[p.role]} ₼)` });
   if (p.role === "həyat yoldaşı" && people("uşaq").length < 4 && P.age < 48) opts.push({ id: "baby", t: "👶 Uşaq istəyirik" });
-  const s = sheet(`<div class="big">${ROLE_ICON[p.role] || avatar(p)}</div><p class="q">${esc(p.name)} <span class="muted">· ${esc(p.role)}, ${p.age} yaş</span><br><span class="small muted">Münasibət: ${p.rel}%</span></p><div class="choices">${opts.map(o => `<button data-id="${o.id}" ${o.cost && P.money < o.cost ? "disabled style='opacity:.45'" : ""}>${o.t}</button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
+  if (p.role === "uşaq" && P.age >= 18) for (const [hid, H] of Object.entries(KID_HELP)) if (H.ok(p)) opts.push({ id: "h:" + hid, t: `${H.icon} ${H.t.replace(" (2 000 ₼)", "")} (${fmtMoney(H.cost)})`, cost: H.cost });
+  const b = bondOf(p), L = p.life || {};
+  const kidInfo = p.role === "uşaq" && p.age >= 17 ? `<br><span class="small muted">${[L.edu ? { ali: "Ali təhsil", "peşə": "Peşə təhsili", orta: "Orta təhsil" }[L.edu] : "", p.job ? p.job : p.age >= 18 ? "işləmir" : "", L.moved ? L.moved.replace(/(y?a|y?ə)$/, "") + "da yaşayır" : "", L.house ? "öz evi var" : ""].filter(Boolean).map(esc).join(" · ")}</span>` : "";
+  const bondHtml = `<div class="bond">${Object.entries(BOND).map(([k, t]) => `<span>${t}</span><i><b class="${k === "m" ? "m" : ""}" style="width:${b[k]}%"></b></i><span class="muted">${bondWord(k, b[k])}</span>`).join("")}</div>`;
+  const s = sheet(`<div class="big">${ROLE_ICON[p.role] || avatar(p)}</div><p class="q">${esc(p.name)} <span class="muted">· ${esc(p.role)}, ${p.age} yaş</span><br><span class="small muted">Münasibət: ${p.rel}%</span>${kidInfo}</p>${bondHtml}<div class="choices">${opts.map(o => `<button data-id="${o.id}" ${o.cost && P.money < o.cost ? "disabled style='opacity:.45'" : ""}>${o.t}</button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
   s.el.querySelector(".close").onclick = s.close;
   s.el.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
     if (!useAct()) return;
     let text, ch = [];
     const id = b.dataset.id;
+    if (id.startsWith("h:")) { const r = kidHelp(p, id.slice(2)); text = r.text; ch = r.changes; }
     if (id.startsWith("i:")) { const r = runInteraction(p, inter.find(x => "i:" + x.id === id)); text = r.text; ch = r.changes; }
     if (id === "propose") { if (chance(p.rel / 110)) { p.role = "həyat yoldaşı"; P.flags.evli = P.age; P.money -= 5000; ch = [["money", -5000], ...apply({ happy: 18 })]; text = `“Hə!” dedi! 💍 Toy edildi, ${p.name} artıq həyat yoldaşındır.`; } else { p.rel = clamp(p.rel - 15); ch = apply({ happy: -12 }); text = `${p.name} “hələ hazır deyiləm” dedi…`; } }
     if (id === "breakup") { p.role = "keçmiş sevgili"; ch = apply({ happy: -6 }); text = `${p.name} ilə ayrıldınız.`; }
@@ -767,6 +784,7 @@ function renderEnd() {
       <div><span class="muted small">Ailə</span><b>${s.married ? "Evli" : "Subay"} · ${s.kids} uşaq</b></div><div><span class="muted small">Şöhrət</span><b>⭐ ${P.fame}</b></div>
       <div><span class="muted small">Səyahət</span><b>${P.stats.countries} dəfə</b></div><div><span class="muted small">Paylaşım</span><b>${P.stats.posts}</b></div></div>
     ${(() => { const sv = survivors(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:8px">Geridə qalanlar</h3>${sv.now.map(t => `<p style="margin:6px 0">${esc(t)}</p>`).join("")}${sv.before.length ? `<p class="small muted" style="margin:10px 0 4px">Ondan əvvəl getdilər:</p>${sv.before.map(t => `<p class="small muted" style="margin:2px 0">${esc(t)}</p>`).join("")}` : ""}</div>`; })()}
+    ${(() => { const A = afterYears(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:8px">Sonrakı illərdə</h3>${A.map(t => `<p style="margin:6px 0">${esc(t)}</p>`).join("")}</div>`; })()}
     ${(() => { const E = estate(); return `<div class="card small" style="text-align:left;margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">Miras</h3>
       ${E.items.length ? E.items.map(i => `<div>• ${esc(i.t)} — ${fmtMoney(i.v)}</div>`).join("") : ""}<div>• Pul: ${fmtMoney(P.money)}</div>${E.debt ? `<div style="color:var(--bad)">• Borclar: −${fmtMoney(E.debt)}</div>` : ""}
       <div style="margin-top:6px"><b>${E.total > 0 ? `Cəmi ${fmtMoney(E.total)}` : "Borclar əmlakdan çox idi: vərəsələrə heç nə qalmadı"}</b></div>
@@ -782,7 +800,7 @@ function renderEnd() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {

@@ -127,6 +127,8 @@ const Interp = (() => {
     start_job(o) { startJob(o.id, o.lv || 0, o.note); },
     sport_join(id) { sportJoin(id); },
     remember(o) { (P.mem = P.mem || []).push({ tag: o.tag, age: P.age, day: P.day, feel: o.feel || 0, t: o.t || "" }); },
+    // the hidden sides of a relationship: {"uşaq": {"t": -10, "m": 20}} (t etibar, y yaxınlıq, m münaqişə, s bağlılıq)
+    bond(o) { for (const [r, d] of Object.entries(o)) for (const p of people(r)) bondHit(p, d); },
     npc_rel(o) { for (const [f, d] of Object.entries(o)) { const id = P.npcFlags && P.npcFlags[f]; const p = id && P.people.find(x => x.id === id); if (p) p.rel = clamp(p.rel + d); } },
     npc_flag_die(f) { const id = P.npcFlags && P.npcFlags[f]; const p = id && P.people.find(x => x.id === id && x.alive); if (p) { p.alive = false; p.died = P.age; log(`🕯️ ${p.name} dünyasını dəyişdi.`); } },
     npc_role(o) { const id = P.npcFlags && P.npcFlags[o.flag]; const p = id && P.people.find(x => x.id === id); if (p) p.role = o.role; },
@@ -306,7 +308,9 @@ const Interp = (() => {
   // delayed consequences that fall due during the coming quarter (between birthdays)
   // a heavy stretch (3+ serious events this or last year): story steps that are not urgent wait half a year
   const heavyNow = () => { const T = P.toneLog || {}; return (T[P.age] || 0) >= 3 || (T[P.age - 1] || 0) >= 3; };
-  const canWait = (e, s) => !e.force && e.tone && e.tone !== "everyday" && !(s.waited >= 2);
+  // after two heavy years in a row a story step may wait longer, so a third one does not pile on
+  const twoHeavy = () => { const T = P.toneLog || {}; return (T[P.age - 1] || 0) >= 3 && ((T[P.age - 2] || 0) >= 3 || (T[P.age] || 0) >= 3); };
+  const canWait = (e, s) => (!e.force || /^npc_/.test(e.id)) && e.tone && e.tone !== "everyday" && !(s.waited >= (twoHeavy() ? 4 : 2));
   function takeScheduled(until) {
     const out = [], keep = [];
     for (const s of P.sched) {
@@ -349,7 +353,9 @@ const Interp = (() => {
     // the remaining slots are everyday life; serious stories come only through the director above
     // (a second one is rare, and never right after a heavy year)
     const everyday = rest.filter(e => !e.tone || e.tone === "everyday");
-    rest = everyday.length && !(R() < (heavy ? 0 : 0.12)) ? everyday : rest;
+    const outSerious = out.filter(id => (BY_ID[id].tone || "everyday") !== "everyday").length;
+    if (everyday.length && (outSerious >= 2 || !(R() < (heavy ? 0 : 0.12)))) rest = everyday;
+    else if (everyday.length) { const extra = rest.filter(e => e.tone && e.tone !== "everyday"); rest = extra.length ? [...everyday, extra[Math.floor(R() * extra.length)]] : everyday; } // at most one more serious one
     while (out.length < n && rest.length) {
       const tot = rest.reduce((a, e) => a + (e.w || 1) * (1 + (e.priority || 0)), 0);
       let r = R() * tot, e = rest[0];

@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 for (const f of ["data/rules.json", "data/careers.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
@@ -17,7 +17,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -64,7 +64,7 @@ function sandbox() {
     }
     Object.defineProperty(globalThis, "P", { get: () => P, set: v => { P = v; } });
     Object.defineProperty(globalThis, "RULES", { get: () => RULES });
-    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads;
+    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP;
     globalThis.playLife = function (name, g, dream, seed, maxAge, log) { newLife(name, g, "Bakı", dream, seed); while (P.alive && P.age < (maxAge || 130)) playYear(log); return P; };
   `, ctx);
   return ctx;
@@ -202,7 +202,7 @@ test("futbolçu əsgərliyə gedir: karyera qərarı, xidmətdə maaş yoxdur, q
     const frozen = !!(S.P.job && S.P.job.susp);
     for (let y = 0; y < 3 && !S.P.army.done; y++) {
       const m = S.P.money; S.ageUp();
-      if (frozen && !S.P.army.done && S.P.money > m) frozenPaid++;
+      if (frozen && !S.P.army.done && S.P.money > m + 0.01) frozenPaid++; // (qəpik yuvarlaqlaşdırması maaş deyil)
       if (S.P.army.done) { if (S.P.yearEvents.some(x => x.id === "fut_qayidis")) back++; if (S.P.yearEvents.some(x => x.id === "fut_sinaq")) trial++; }
       else S.P.yearEvents = [];
     }
@@ -467,6 +467,25 @@ test("məkan: şəhərə görə maaş və xərclər, iş imkanları, köçmək, 
     while (S.P.age < 40 && S.P.alive) S.playYear(e => { if (/^yer_/.test(e.id)) { seen[e.id] = 1; ok(e.id !== "yer_quba_alma" || S.P.city === "Quba", "Quba hadisəsi başqa yerdə"); } }); }
   ok(Object.keys(seen).length >= 4, "yerli hadisələr az görünür: " + Object.keys(seen));
   console.log(`      (Bakı ${bakuSal} ₼ → Şəki ${sekiSal} ₼; yerli hadisələr: ${Object.keys(seen).length})`);
+});
+
+test("ailə: 4 ölçülü münasibət, ailə ağacı, övladların müstəqil həyatı, ölümdən sonrakı illər", () => {
+  let kidsEdu = 0, kidsJob = 0, afterLines = 0, lives = 0, helped = 0;
+  for (let i = 0; i < 40; i++) {
+    S.newLife("Ailə" + i, i % 2 ? "q" : "k", "Bakı", "polis", 9100 + i); lives++;
+    while (S.P.alive && S.P.age < 85) {
+      S.playYear();
+      if (S.P.age === 45) for (const k of S.P.people.filter(p => p.role === "uşaq" && p.alive)) for (const [id, H] of Object.entries(S.KID_HELP)) if (H.ok(k)) { S.P.money += H.cost; S.kidHelp(k, id); helped++; }
+    }
+    for (const p of S.P.people) { const b = S.bondOf(p); for (const k of ["t", "y", "m", "s"]) ok(b[k] >= 0 && b[k] <= 100, "münasibət ölçüsü hüdud xaricində: " + k + "=" + b[k]); }
+    for (const k of S.P.people.filter(p => p.role === "uşaq" && p.age >= 30)) { if (k.life && k.life.edu) kidsEdu++; if (k.job) kidsJob++; }
+    const tree = S.familyTree(); ok(!/undefined|NaN/.test(tree), "ailə ağacında pis mətn");
+    if (!S.P.alive) { const A = S.afterYears(); ok(A.length > 0 && A.every(t => !/undefined|NaN|\{/.test(t)), "pis 'sonrakı illər': " + A.join(" | ")); afterLines += A.length; ok(S.afterYears() === A, "sonrakı illər yenidən hesablandı"); }
+  }
+  ok(kidsEdu > 0 && kidsJob > 0, "övladların təhsili/işi yoxdur: " + kidsEdu + "/" + kidsJob); ok(helped > 0, "övlada kömək imkanı çıxmadı");
+  // a betrayal is visible apart from the daily mood
+  S.newLife("B", "k", "Bakı", "polis", 9999); const d = S.P.people.find(p => p.role === "ana"); const t0 = S.bondOf(d).t; S.bondHit(d, { t: -30, m: 40 }); ok(S.bondOf(d).t < t0 && S.bondOf(d).m >= 40, "bondHit işləmir");
+  console.log(`      (${lives} həyat: 30+ yaşlı övladlardan təhsil ${kidsEdu}, iş ${kidsJob}; kömək ${helped}; sonrakı illər: orta ${(afterLines / lives).toFixed(1)} sətir)`);
 });
 
 test("erkən ölüm mümkündür, amma nadirdir; keçmiş futbolçuya məşqçilik açıqdır", () => {

@@ -369,6 +369,7 @@ function moneyTick(yearly) {
     if (a.type === "kiraye") add(inc, "Kirayə gəliri", a.value * 0.05);
     if (a.type === "biznes") add(inc, "Ailə biznesindən pay", a.value * 0.06);
   }
+  kinMoney(inc); // grown children help an old parent (js/kin.js)
   { const earned = Object.values(inc).reduce((x, y) => x + y, 0); if (P.age >= 18 && earned < 6000 && P.money < 0 && !(["uni", "magistr"].includes(P.edu.stage)) && !(P.army && !P.army.done)) add(inc, "Sosial yardım", RULES.social.aid_yearly); }
   // expenses
   if (P.edu.stage === "uni" && P.flags.odenisli) add(exp, "Təhsil haqqı", 2500);
@@ -435,6 +436,7 @@ function kidsTick() {
 function peopleTick() {
   contextTick();
   kidsTick();
+  kidLifeTick(); bondTick();
   for (const p of P.people) {
     if (!p.alive) continue;
     if ((p.role === "ana" || p.role === "ata") && p.job === "İşsiz" && p.age < 60 && chance(0.35)) { p.job = pick(PARENT_JOBS[p.g].filter(j => j !== "Evdar qadın")); log(`💼 ${p.role === "ana" ? "Anan" : "Atan"} yenidən işə düzəldi: ${p.job.toLowerCase()}.`); }
@@ -479,6 +481,7 @@ function deathCheck() {
 }
 function die(cause) {
   P.alive = false; P.cause = cause; P.deathDay = P.day;
+  afterYears(); // the family's next years are fixed at the moment of death (js/kin.js)
   log(`🕊️ ${P.name} ${P.age} yaşında dünyasını dəyişdi (${cause}).`);
   if (typeof DB !== "undefined") DB.archive(Object.assign({ id: P.id, birth: P.birth, deathDay: P.day, city: P.city, log: P.log }, lifeSummary())).catch(() => {});
   save(true);
@@ -578,7 +581,7 @@ function interactionsFor(p) {
     } else {
       add("ad_call", "📞", "Zəng et, hal-əhval tut", 5, 3, [`${n} işdən danışdı. Səsi yorğun idi, amma zəngindən sevindi.`, `${n}: “Yaxşı ki, zəng etdin. Səni darıxmışdım.”`]);
       add("ad_lunch", "🍽️", "Nahara dəvət et", 7, 5, [`${n} ilə köhnə restoranınızda nahar etdiniz. Uşaqlığından danışdınız.`], 40);
-      add("ad_help", "💸", "Maddi kömək et (500 ₼)", 8, 2, [`${n} əvvəl götürmək istəmədi, sonra qucaqladı: “Qaytaracağam.”`], 500);
+      add("ad_help", "💸", "Maddi kömək et", 8, 2, [`${n} əvvəl götürmək istəmədi, sonra qucaqladı: “Qaytaracağam.”`], 500);
     }
   } else if (["ana", "ata", "nənə", "baba"].includes(p.role)) {
     const old = p.role === "nənə" || p.role === "baba";
