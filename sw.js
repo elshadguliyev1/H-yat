@@ -1,5 +1,5 @@
 // Offline: app files network-first (so updates arrive), fonts cache-first.
-const CACHE = "heyat-v21";
+const CACHE = "heyat-v22";
 const FILES = ["./", "index.html", "engine.js", "js/core.js", "js/db.js", "js/interp.js", "data/rules.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/careers.json", "js/career.js", "js/justice.js", "js/sport.js", "js/politics.js", "js/items.js", "js/family.js", "js/place.js", "js/kin.js", "js/art.js", "js/sprites.js", "js/trade.js", "js/fall.js", "js/book.js", "img/paket.jpg", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

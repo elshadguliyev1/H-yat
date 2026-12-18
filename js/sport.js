@@ -79,7 +79,7 @@ function sportTick(msgs) {
     if (place >= 0) {
       s.medals.push({ age: P.age, comp: top, place, junior: !!junior });
       if (top > s.best || (top === s.best && !junior)) s.best = top;
-      P.fame = clamp(P.fame + [0, 1, 2, 5, 9, 15][top] * (place === 0 ? 1 : 0.6)); apply({ happy: 4 + top * 2 });
+      P.fame = clamp(P.fame + Math.round([0, 1, 2, 5, 9, 15][top] * (place === 0 ? 1 : 0.6))); apply({ happy: 4 + top * 2 });
       msgs.push(`${S.icon} ${name}${junior}: ${MEDAL[place]} medal!`); log(`${MEDAL[place].split(" ")[0]} ${S.t}, ${name}${junior}: ${MEDAL[place].split(" ")[1]} medal.`);
       if (top >= 3 && !junior && pro) P.money += [0, 0, 0, 3000, 8000, 50000][top] * (place === 0 ? 1 : 0.5); // federation prize
     } else if (P.age >= 10) msgs.push(`${S.icon} ${name}: medal olmadı. Məşqçi dedi ki, gələn il.`);

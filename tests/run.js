@@ -667,7 +667,7 @@ test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   const dreams = ["polis", "hekim", "futbolcu", "mugenni", "muellim", "proqramci", "biznes", "aktyor"];
   for (let i = 0; i < N; i++) {
     const P = S.playLife("Sim", i % 2 ? "q" : "k", dreams[i % 8], 100000 + i, 130, e => { tone[e.tone || "everyday"]++; seen.add(e.id); if (S.P.age <= 18) { kidAll++; if ((e.tone || "everyday") !== "everyday") kidSerious++; if (e.id.startsWith("arc_")) kidArcs++; } });
-    ages += P.age; money.push(P.money);
+    ages += P.age; money.push(P.money); ok(Number.isInteger(P.fame), "şöhrət tam ədəd deyil: " + P.fame);
     for (const id of new Set([P.job && P.job.id, ...P.jobs.map(j => j.id)].filter(Boolean))) careers[id] = (careers[id] || 0) + 1;
     if (P.legal && P.legal.record && P.legal.record.some(r => r.verdict === "həbs")) jailedLives++;
     if (P.age < 40) early++;

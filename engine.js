@@ -117,7 +117,7 @@ function apply(fx) {
   if (!fx) return out;
   for (const k of STAT_KEYS) if (fx[k]) { const before = P.st[k]; P.st[k] = clamp(P.st[k] + fx[k]); const d = P.st[k] - before; if (d) out.push([k, d]); }
   if (fx.money) { P.money = Math.round((P.money + fx.money) * 100) / 100; out.push(["money", fx.money]); }
-  if (fx.fame) { const b = P.fame; P.fame = clamp(P.fame + fx.fame); if (P.fame !== b) out.push(["fame", P.fame - b]); }
+  if (fx.fame) { const b = P.fame; P.fame = clamp(Math.round(P.fame + fx.fame)); if (P.fame !== b) out.push(["fame", P.fame - b]); }
   if (fx.followers && P.soc) { const b = P.soc.followers; P.soc.followers = Math.max(0, Math.round(P.soc.followers + (fx.followers > -1 && fx.followers < 1 && fx.followers !== 0 ? P.soc.followers * fx.followers : fx.followers))); if (P.soc.followers !== b) out.push(["followers", P.soc.followers - b]); }
   if (fx.rel) for (const [role, d] of Object.entries(fx.rel)) relAdd(role, d);
   if (fx.tal) for (const [k, d] of Object.entries(fx.tal)) P.tal[k] = clamp(P.tal[k] + d);
@@ -256,6 +256,7 @@ function armyTick() {
 }
 function ageUp() {
   const msgs = [];
+  P.fame = Math.round(P.fame || 0);
   P.age++; P.acts = QUARTER_ACTS; P.q = 0; P.yearDone = {};
   P.day = Math.max(P.day, Cal.addYears(P.birth, P.age));
   for (const p of P.people) if (p.alive) p.age++;
@@ -728,6 +729,7 @@ function save(now) { if (P && typeof DB !== "undefined") DB.saveLife(P, now); }
 async function loadLife(id) { const L = await DB.loadLife(id); P = L ? migrateLife(L) : null; return P; }
 // bring an older save up to the current life format (never loses data)
 function migrateLife(L) {
+  if (typeof L.fame === "number") L.fame = Math.round(L.fame);
   if (!L.v || L.v < 2) {
     const seed = RNG.newSeed();
     L.id = L.id || "L" + Date.now().toString(36) + seed.toString(36);

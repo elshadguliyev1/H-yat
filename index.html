@@ -332,10 +332,10 @@ function renderGame() {
   app.innerHTML = `<div id="game">
     <header class="wrap top"><div class="ava" aria-hidden="true">${P.alive ? avatarArt() : avatar()}</div>
       <div class="who"><h2>${esc(P.name)}, ${P.age}</h2><div class="sub">${esc(statusLine())} · ${esc(P.city)}</div></div>
-      <div class="money">${P.age >= 10 || P.money ? fmtMoney(P.money) : ""}<small>${P.fame ? "⭐ " + P.fame : ""}${P.soc ? " · 👥 " + fmtNum(P.soc.followers) : ""}</small></div>
+      <div class="money">${P.age >= 10 || P.money ? fmtMoney(P.money) : ""}<small>${P.fame ? "⭐ " + Math.round(P.fame) : ""}${P.soc ? " · 👥 " + fmtNum(P.soc.followers) : ""}</small></div>
       <button class="help" id="helpBtn" aria-label="İkonların izahı">?</button></header>
     <div class="wrap stats">${STAT_KEYS.map(k => `<div class="stat"><span aria-hidden="true">${STAT_ICONS[k]}</span><div class="bar" role="meter" aria-label="${STAT_NAMES[k]}" aria-valuenow="${P.st[k]}" aria-valuemin="0" aria-valuemax="100"><i style="width:${P.st[k]}%;background:${STAT_COLORS[k]}"></i></div><span class="n">${P.st[k]}</span></div>`).join("")}
-      <div class="stat"><span aria-hidden="true">⭐</span><div class="bar"><i style="width:${P.fame}%;background:var(--accent)"></i></div><span class="n">${P.fame}</span></div></div>
+      <div class="stat"><span aria-hidden="true">⭐</span><div class="bar"><i style="width:${P.fame}%;background:var(--accent)"></i></div><span class="n">${Math.round(P.fame)}</span></div></div>
     <nav class="tabs"><div class="wrap" role="tablist">${[["life", "Həyat"], ["act", "Fəaliyyət"], ...(isPres() ? [["gov", "🏛️ Ölkə"]] : []), ["soc", "Pıçıltı"], ["ppl", "İnsanlar"], ["me", "Mən"]].map(([id, t]) => `<button role="tab" data-t="${id}" aria-selected="${tab === id}">${t}</button>`).join("")}</div></nav>
     <main class="wrap panel" id="panel"></main>
     <div class="agebar"><div class="wrap"><div class="qinfo" title="Bu rüb qalan fəaliyyət"><b>${Cal.fmtMonth(P.day)}</b><span>${["I", "II", "III", "IV"][P.q || 0]} rüb · ${P.acts > 0 ? P.acts + " fəaliyyət qalıb" : "fəaliyyətlər bitdi"}</span></div><button class="btn" id="ageBtn">${(P.q || 0) >= 3 ? `🎂 +3 ay → ${P.age + 1} yaş` : "+3 ay →"}</button></div></div></div>`;
@@ -866,7 +866,7 @@ function renderEnd() {
     <p class="motto">${same ? "Xəyalını gerçəkləşdirdi! 🌟" : "Həyat, sən nə qəribəsən!"}</p>
     ${P.cause ? `<p class="muted" style="margin:-6px 0 14px">Ölüm səbəbi: ${esc(P.cause)}</p>` : ""}
     <div class="grid2"><div><span class="muted small">Sərvət</span><b>${fmtMoney(s.money)}</b></div><div><span class="muted small">İzləyici</span><b>${fmtNum(s.followers)}</b></div>
-      <div><span class="muted small">Ailə</span><b>${s.married ? "Evli" : "Subay"} · ${s.kids} uşaq</b></div><div><span class="muted small">Şöhrət</span><b>⭐ ${P.fame}</b></div>
+      <div><span class="muted small">Ailə</span><b>${s.married ? "Evli" : "Subay"} · ${s.kids} uşaq</b></div><div><span class="muted small">Şöhrət</span><b>⭐ ${Math.round(P.fame)}</b></div>
       <div><span class="muted small">Səyahət</span><b>${P.stats.countries} dəfə</b></div><div><span class="muted small">Paylaşım</span><b>${P.stats.posts}</b></div></div>
     ${(() => { const sv = survivors(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:8px">Geridə qalanlar</h3>${sv.now.map(t => `<p style="margin:6px 0">${esc(t)}</p>`).join("")}${sv.before.length ? `<p class="small muted" style="margin:10px 0 4px">Ondan əvvəl getdilər:</p>${sv.before.map(t => `<p class="small muted" style="margin:2px 0">${esc(t)}</p>`).join("")}` : ""}</div>`; })()}
     ${(() => { const A = afterYears(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:8px">Sonrakı illərdə</h3>${A.map(t => `<p style="margin:6px 0">${esc(t)}</p>`).join("")}</div>`; })()}
