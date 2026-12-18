@@ -123,6 +123,8 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 .ppl { display: grid; gap: 8px }
 .pp { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: left; width: 100% }
 .pp .e { font-size: 28px; text-align: center }
+.art { display: block; width: calc(100% + 0px); height: auto; aspect-ratio: 320 / 140; border-radius: 14px; margin: -4px 0 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06) }
+.art + .big { font-size: 30px; margin-top: -26px; position: relative; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)) }
 .tree { display: grid; gap: 10px; text-align: left; max-height: 60vh; overflow: auto }
 .tree .tl { font-size: 12px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em }
 .tree .tr { display: flex; flex-wrap: wrap; gap: 6px }
@@ -203,6 +205,7 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 <script src="js/family.js"></script>
 <script src="js/place.js"></script>
 <script src="js/kin.js"></script>
+<script src="js/art.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -346,7 +349,7 @@ function showNextEvent() {
   P.day = Math.max(P.day, ev.day); // the calendar moves to the event's date (never backwards)
   const text = Interp.text(e.t);
   const choices = Interp.choicesOf(e);
-  const s = sheet(`<div class="big" aria-hidden="true">${e.icon || "✨"}</div><div class="age-tag">${Cal.fmtMonth(P.day)} · ${P.age} yaş</div><p class="q">${esc(text)}</p><div class="choices">${choices.map((c, i) => `<button data-i="${i}">${esc(Interp.text(c.t))}</button>`).join("")}</div>`);
+  const s = sheet(`${eventArt(e)}<div class="big" aria-hidden="true">${e.icon || "✨"}</div><div class="age-tag">${Cal.fmtMonth(P.day)} · ${P.age} yaş</div><p class="q">${esc(text)}</p><div class="choices">${choices.map((c, i) => `<button data-i="${i}">${esc(Interp.text(c.t))}</button>`).join("")}</div>`);
   s.el.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, c = choices[i];
     P.seen[e.id] = P.age; P.yearEvents.splice(P.yearEvents.indexOf(ev), 1);

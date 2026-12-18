@@ -100,9 +100,9 @@ Vəziyyət: son işlək versiya `fddf1f6`, 18/18 test keçir. Aşağıdakılar h
 
 ## C. V1.0 tapşırığından qalanlar
 
-- **İllüstrasiyalar:** 20–30 ədəd SVG storybook üslubunda. Oyunçu "özün çək, amma təsirli" seçib.
-- **NPC-lər:** tam qeydlər və 4 ölçülü münasibət (etibar, yaxınlıq, münaqişə, bağlılıq), ailə ağacı ekranı.
-- **Övladların müstəqil həyatı:** təhsil, iş, evlilik. Onlara dəstək: toy, ev, biznes.
-- **Məkan sistemi:** şəhər və rayonlara görə xərclər, işlər və yerli hadisələr.
-- **Ölümdən sonrakı məhdud ailə simulyasiyası:** "sonrakı illərdə" bölməsi.
-- **Hərbi xidmət qaydası:** rəsmi mənbə ilə yoxlanılmalıdır (`rules.json`, `verified: false`).
+- ✅ (dekabr 2026, `js/art.js`, 26 səhnə) **İllüstrasiyalar:** 20–30 ədəd SVG storybook üslubunda. Oyunçu "özün çək, amma təsirli" seçib.
+- ✅ (`js/kin.js`) **NPC-lər:** tam qeydlər və 4 ölçülü münasibət (etibar, yaxınlıq, münaqişə, bağlılıq), ailə ağacı ekranı.
+- ✅ (`js/kin.js`) **Övladların müstəqil həyatı:** təhsil, iş, evlilik. Onlara dəstək: toy, ev, biznes.
+- ✅ (`js/place.js`, `data/events/place.json`) **Məkan sistemi:** şəhər və rayonlara görə xərclər, işlər və yerli hadisələr.
+- ✅ (`afterYears()`) **Ölümdən sonrakı məhdud ailə simulyasiyası:** "sonrakı illərdə" bölməsi.
+- ◐ **Hərbi xidmət qaydası:** xəbər mənbələri ilə yoxlanılıb (çağırış 18–30 yaş, 18/12 ay), `verified: "partial"`. Qalan iş: meclis.gov.az-dakı qanun mətni ilə tutuşdurmaq.
