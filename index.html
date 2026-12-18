@@ -332,7 +332,7 @@ function renderGame() {
   app.innerHTML = `<div id="game">
     <header class="wrap top"><div class="ava" aria-hidden="true">${P.alive ? avatarArt() : avatar()}</div>
       <div class="who"><h2>${esc(P.name)}, ${P.age}</h2><div class="sub">${esc(statusLine())} · ${esc(P.city)}</div></div>
-      <div class="money">${P.age >= 10 || P.money ? fmtMoney(P.money) : ""}<small>${P.fame ? "⭐ " + Math.round(P.fame) : ""}${P.soc ? " · 👥 " + fmtNum(P.soc.followers) : ""}</small></div>
+      <div class="money">${P.age >= 10 || P.money ? fmtMoney(P.money) : ""}<small>${Math.round(P.fame) ? "⭐ " + Math.round(P.fame) : ""}${P.soc ? " · 👥 " + fmtNum(P.soc.followers) : ""}</small></div>
       <button class="help" id="helpBtn" aria-label="İkonların izahı">?</button></header>
     <div class="wrap stats">${STAT_KEYS.map(k => `<div class="stat"><span aria-hidden="true">${STAT_ICONS[k]}</span><div class="bar" role="meter" aria-label="${STAT_NAMES[k]}" aria-valuenow="${P.st[k]}" aria-valuemin="0" aria-valuemax="100"><i style="width:${P.st[k]}%;background:${STAT_COLORS[k]}"></i></div><span class="n">${P.st[k]}</span></div>`).join("")}
       <div class="stat"><span aria-hidden="true">⭐</span><div class="bar"><i style="width:${P.fame}%;background:var(--accent)"></i></div><span class="n">${Math.round(P.fame)}</span></div></div>
@@ -920,7 +920,12 @@ const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.jso
     renderStart();
   } catch (err) { app.innerHTML = `<div class="wrap" style="padding-top:30vh;text-align:center"><p>Oyun yüklənmədi.</p><p class="small muted">${esc(err.message)}</p><button class="btn" onclick="location.reload()">Yenidən yoxla</button></div>`; }
 })();
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  // a new version: take it at once (no stale code on phones), reload when the new worker takes over
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !window.__reloaded) { window.__reloaded = true; location.reload(); } });
+}
 </script>
 </body>
 </html>
