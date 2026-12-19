@@ -47,7 +47,7 @@ function storyFacts() {
   if (P.sport) {
     add(P.sport.start, "sport", { s: SPORTS[P.sport.id].t });
     const ms = (P.sport.medals || []).slice().sort((a, b) => b.comp - a.comp || a.place - b.place);
-    if (ms.length) add(ms[0].age, "medal", { s: SPORTS[P.sport.id].t, comp: SPORT_COMP[ms[0].comp][0], place: ms[0].place, n: ms.length });
+    if (ms.length) add(ms[0].age, "medal", { s: SPORTS[P.sport.id].t, comp: sportComps(P.sport.id)[ms[0].comp][0], place: ms[0].place, n: ms.length });
   }
   // youth
   const love = (P.npcFlags && P.npcFlags.ilk_sevgi && P.people.find(p => p.id === P.npcFlags.ilk_sevgi)) || P.people.find(p => p.note === "ilk sevgi");

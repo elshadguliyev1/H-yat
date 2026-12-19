@@ -53,6 +53,7 @@ function jobTitle() { if (!P.job) return null; const c = CAREERS[P.job.id]; retu
 function startJob(id, lv, note, opts = {}) {
   const c = CAREERS[id];
   if (P.job) endJob("dəyişdi");
+  if (id === "futbolcu" && P.sport && P.sport.active && P.sport.id === "futbol") sportEnd("peşəkar futbola keçdi"); // the club takes over from the youth section
   if (lv == null) lv = ((c.paths || []).find(reqOk) || {}).lv || 0;
   P.job = { id, lv, years: 0, lvYears: 0, perf: 60, since: P.age, sal: opts.sal || inBand(c, lv, 0.15 + R() * 0.35),
     employer: opts.employer || pick(c.employers || ["—"]), boss: rnd(45, 65), company: rnd(40, 90) };

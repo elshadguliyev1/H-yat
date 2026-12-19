@@ -64,7 +64,7 @@ function sandbox() {
     }
     Object.defineProperty(globalThis, "P", { get: () => P, set: v => { P = v; } });
     Object.defineProperty(globalThis, "RULES", { get: () => RULES });
-    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die;
+    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die; globalThis.sportsFor = sportsFor; globalThis.sportJoin = sportJoin; globalThis.sportTrain = sportTrain; globalThis.sportActive = sportActive;
     globalThis.playLife = function (name, g, dream, seed, maxAge, log) { newLife(name, g, "Bakı", dream, seed); while (P.alive && P.age < (maxAge || 130)) playYear(log); return P; };
   `, ctx);
   return ctx;
@@ -476,7 +476,7 @@ test("ailə: 4 ölçülü münasibət, ailə ağacı, övladların müstəqil h�
     S.newLife("Ailə" + i, i % 2 ? "q" : "k", "Bakı", "polis", 9100 + i); lives++;
     while (S.P.alive && S.P.age < 85) {
       S.playYear();
-      if (S.P.age === 45) for (const k of S.P.people.filter(p => p.role === "uşaq" && p.alive)) for (const [id, H] of Object.entries(S.KID_HELP)) if (H.ok(k)) { S.P.money += H.cost; S.kidHelp(k, id); helped++; }
+      if (S.P.age >= 40 && S.P.age <= 60 && S.P.age % 5 === 0) for (const k of S.P.people.filter(p => p.role === "uşaq" && p.alive)) for (const [id, H] of Object.entries(S.KID_HELP)) if (H.ok(k)) { S.P.money += H.cost; S.kidHelp(k, id); helped++; }
     }
     for (const p of S.P.people) { const b = S.bondOf(p); for (const k of ["t", "y", "m", "s"]) ok(b[k] >= 0 && b[k] <= 100, "münasibət ölçüsü hüdud xaricində: " + k + "=" + b[k]); }
     for (const k of S.P.people.filter(p => p.role === "uşaq" && p.age >= 30)) { if (k.life && k.life.edu) kidsEdu++; if (k.job) kidsJob++; }
@@ -576,6 +576,24 @@ test("həyat kitabı: fəsillər, ballada və psixoloji portret hər həyat üç
   }
   ok(Object.keys(archs).length >= 3, "hekayə tipləri az: " + JSON.stringify(archs));
   console.log(`      (hekayə tipləri: ${JSON.stringify(archs)})`);
+});
+
+test("futbol: idman bölməsində var, akademiya və müqavilə ilə peşəkar futbolçu olmaq mümkündür", () => {
+  ok(S.sportsFor("k").includes("futbol") && S.sportsFor("q").includes("futbol"), "futbol bölmələr siyahısında yoxdur");
+  let academy = 0, pro = 0; const N3 = 60;
+  for (let i = 0; i < N3; i++) {
+    S.newLife("Top", i % 2 ? "q" : "k", "Bakı", "futbolcu", 91000 + i);
+    S.P.tal.sport = 75; S.P.st.fitness = 70;
+    while (S.P.alive && S.P.age < 7) S.playYear();
+    S.sportJoin("futbol");
+    while (S.P.alive && S.P.age < 23) { if (S.sportActive()) for (let k = 0; k < 3; k++) S.sportTrain(); S.playYear(); }
+    if (S.P.flags.akademiya != null) academy++;
+    if ((S.P.job && S.P.job.id === "futbolcu") || S.P.jobs.some(j => j.id === "futbolcu")) { pro++; ok(!S.sportActive() || S.P.sport.id !== "futbol", "klubda oynayan həm də bölmədə qalıb"); }
+    ok(!S.P.job || S.P.job.id !== "idmanci", "futbolçu fərdi idmançı müqaviləsi aldı");
+  }
+  ok(academy > N3 * 0.3, "akademiyaya az seçilir: " + academy);
+  ok(pro > 0, "heç kim peşəkar futbolçu olmadı");
+  console.log(`      (${N3} istedadlı uşaqdan ${academy} akademiyaya, ${pro} peşəkar futbola)`);
 });
 
 test("erkən ölüm mümkündür, amma nadirdir; keçmiş futbolçuya məşqçilik açıqdır", () => {

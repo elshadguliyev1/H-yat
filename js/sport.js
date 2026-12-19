@@ -13,10 +13,14 @@ const SPORTS = {
   gimnastika: { t: "Bədii gimnastika", icon: "🤸", g: "q", retire: 24 },
   uzguculuk: { t: "Üzgüçülük", icon: "🏊", retire: 29 },
   atletika: { t: "Yüngül atletika", icon: "🏃", retire: 33 },
-  sahmat: { t: "Şahmat", icon: "♟️", retire: 65, mind: true }
+  sahmat: { t: "Şahmat", icon: "♟️", retire: 65, mind: true },
+  futbol: { t: "Futbol", icon: "⚽", retire: 34, team: true, foot: true }
 };
 // competition ladder: [name, minimum score to take part]
 const SPORT_COMP = [["Rayon birinciliyi", 30], ["Bakı birinciliyi", 45], ["Azərbaycan çempionatı", 58], ["Avropa çempionatı", 72], ["Dünya çempionatı", 82], ["Olimpiya Oyunları", 90]];
+// football has its own ladder (youth leagues); its professional path is the club academy → contract (futbolçu career)
+const FOOT_COMP = [["Məktəblərarası turnir", 30], ["Bakı gənclər birinciliyi", 45], ["Azərbaycan gənclər liqası", 58], ["UEFA gənclər turniri", 72], ["Gənclər arasında Avropa çempionatı", 82], ["Gənclər arasında Dünya çempionatı", 90]];
+function sportComps(id) { return SPORTS[id] && SPORTS[id].foot ? FOOT_COMP : SPORT_COMP; }
 const MEDAL = ["🥇 qızıl", "🥈 gümüş", "🥉 bürünc"];
 
 let sportMsg = ""; // text of the last training session (the action shows it)
@@ -52,6 +56,7 @@ function sportTrain() {
   if (!S.mind) apply({ fitness: rnd(2, 4), health: 1 }); else apply({ smarts: rnd(1, 3) });
   if (!S.mind && chance(0.03)) { s.inj = 1; apply({ health: -6, happy: -4 }); return "Məşqdə zədə aldın. Həkim bir neçə həftə fasilə dedi."; }
   return pick(S.mind ? ["Məşqçi ilə köhnə partiyaları təhlil etdiniz. Bir gambiti əzbərlədin.", "Onlayn turnirdə 30 partiya oynadın.", "Endşpil kitabını axıra qədər işlədin."]
+    : S.foot ? ["Cərimə zərbələri: yüz dəfə. Axırıncı top qapının düz küncünə getdi.", "İki tərəfli oyunda iki ötürmə verdin. Məşqçi fit çalıb əl çaldı.", "Yağış altında məşq: palçıq, sürüşkən top və bitməyən qaçış."]
     : S.team ? ["Komanda ilə iki saatlıq məşq. Ötürmələr getdikcə dəqiqləşir.", "Məşqçi səni əsas heyətlə oynatdı.", "Fiziki hazırlıq günü: qaçış, ştanq, yenə qaçış."]
     : ["Məşqdən sonra əzələlərin od tutub yanır, amma texnika yerinə oturur.", "Məşqçi hərəkəti on dəfə təkrarlatdı. On birincidə “Hə, bax belə!” dedi.", "Səhər tezdən zala ilk sən gəldin."]);
 }
@@ -65,17 +70,18 @@ function sportTick(msgs) {
   if (s.inj) { s.inj = chance(0.6) ? 0 : 1; }
   const pro = P.job && P.job.id === "idmanci";
   // hobbyists drift away as adults; children whose results stall may quit
-  if (!pro && P.age >= 19 && P.flags.idmanPro == null && chance(0.35)) { sportEnd("həvəskar idman kimi qaldı"); return; }
+  if (!pro && P.age >= 19 && P.flags.idmanPro == null && P.flags.akademiya == null && chance(0.35)) { sportEnd("həvəskar idman kimi qaldı"); return; }
   if (P.age >= S.retire && chance((P.age - S.retire + 1) / 4)) { sportEnd(pro ? "idman karyerasını bitirdi" : "yaş öz sözünü dedi"); if (pro) msgs.push(`${S.icon} Son yarışdan sonra ${sportName()}la vidalaşdın. Zalda hamı ayağa qalxıb alqışladı.`); return; }
   // the competition of the year
   const lvl = sportLevel(), score = lvl + rnd(-10, 10);
-  let top = -1; SPORT_COMP.forEach(([, min], i) => { if (score >= min) top = i; });
+  const COMP = sportComps(s.id);
+  let top = -1; COMP.forEach(([, min], i) => { if (score >= min) top = i; });
   if (P.age < 11) top = Math.min(top, 0); else if (P.age < 14) top = Math.min(top, 1); else if (P.age < 17) top = Math.min(top, 3);
-  if (top === 5 && Cal.toYMD(P.day).y % 4 !== 0) top = 4; // Olympics only every four years
+  if (top === 5 && !S.foot && Cal.toYMD(P.day).y % 4 !== 0) top = 4; // Olympics only every four years
   if (top >= 0) {
-    const [name, min] = SPORT_COMP[top], margin = score - min;
+    const [name, min] = COMP[top], margin = score - min;
     const place = margin >= 7 ? 0 : margin >= 3 ? 1 : margin >= 0 && chance(0.6) ? 2 : -1;
-    const junior = P.age < 18 && top >= 3 ? " (gənclər arasında)" : "";
+    const junior = P.age < 18 && top >= 3 && !S.foot ? " (gənclər arasında)" : "";
     if (place >= 0) {
       s.medals.push({ age: P.age, comp: top, place, junior: !!junior });
       if (top > s.best || (top === s.best && !junior)) s.best = top;
@@ -83,6 +89,12 @@ function sportTick(msgs) {
       msgs.push(`${S.icon} ${name}${junior}: ${MEDAL[place]} medal!`); log(`${MEDAL[place].split(" ")[0]} ${S.t}, ${name}${junior}: ${MEDAL[place].split(" ")[1]} medal.`);
       if (top >= 3 && !junior && pro) P.money += [0, 0, 0, 3000, 8000, 50000][top] * (place === 0 ? 1 : 0.5); // federation prize
     } else if (P.age >= 10) msgs.push(`${S.icon} ${name}: medal olmadı. Məşqçi dedi ki, gələn il.`);
+  }
+  // a good young footballer gets picked by a club academy: the road to a professional contract (futbolçu)
+  if (S.foot && P.age >= 12 && P.age <= 16 && P.flags.akademiya == null && lvl >= 48 && chance(0.45)) {
+    P.flags.akademiya = P.age; P.flags.futbolBolme = P.flags.futbolBolme || P.age;
+    msgs.push("🔭 Matçdan sonra bir klubun skautu yaxınlaşdı: “Səni akademiyamızda görmək istəyirik.” Futbolçu olmaq yolu açıldı!");
+    log("⚽ Klubun futbol akademiyasına seçildi.");
   }
   // injuries: contact and high-load sports
   if (!S.mind && chance(0.05 + (P.age > 25 ? 0.03 : 0))) {
