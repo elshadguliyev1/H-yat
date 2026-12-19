@@ -215,6 +215,10 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 .grid2 div { background: var(--surface-2); border-radius: 12px; padding: 10px }
 .grid2 b { display: block; font-size: 18px }
 @media (max-width: 380px) { .dreams { grid-template-columns: repeat(2, 1fr) } .acts { grid-template-columns: 1fr } }
+.stats { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0 8px; }
+.stats th, .stats td { padding: 4px 6px; text-align: center; border-bottom: 1px solid var(--line, rgba(127,127,127,.2)); white-space: nowrap; }
+.stats th { font-weight: 600; color: var(--muted, #888); }
+.tmrow { display: flex; align-items: center; margin: 6px 0; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -226,6 +230,7 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 <script src="js/career.js"></script>
 <script src="js/justice.js"></script>
 <script src="js/sport.js"></script>
+<script src="js/team.js"></script>
 <script src="js/politics.js"></script>
 <script src="js/items.js"></script>
 <script src="js/family.js"></script>
@@ -331,7 +336,7 @@ function renderGame() {
   if (!P.alive) return renderEnd();
   app.innerHTML = `<div id="game">
     <header class="wrap top"><div class="ava" aria-hidden="true">${P.alive ? avatarArt() : avatar()}</div>
-      <div class="who"><h2>${esc(P.name)}, ${P.age}</h2><div class="sub">${esc(statusLine())} · ${esc(P.city)}</div></div>
+      <div class="who"><h2>${esc(P.name)}, ${P.age}</h2><div class="sub">${esc(statusLine())} · ${esc(P.abroad ? P.abroad.city : P.city)}</div></div>
       <div class="money">${P.age >= 10 || P.money ? fmtMoney(P.money) : ""}<small>${Math.round(P.fame) ? "⭐ " + Math.round(P.fame) : ""}${P.soc ? " · 👥 " + fmtNum(P.soc.followers) : ""}</small></div>
       <button class="help" id="helpBtn" aria-label="İkonların izahı">?</button></header>
     <div class="wrap stats">${STAT_KEYS.map(k => `<div class="stat"><span aria-hidden="true">${STAT_ICONS[k]}</span><div class="bar" role="meter" aria-label="${STAT_NAMES[k]}" aria-valuenow="${P.st[k]}" aria-valuemin="0" aria-valuemax="100"><i style="width:${P.st[k]}%;background:${STAT_COLORS[k]}"></i></div><span class="n">${P.st[k]}</span></div>`).join("")}
@@ -438,7 +443,7 @@ function panelAct() {
   $("#panel").innerHTML = `<p class="small muted" style="margin:0 0 10px">Hər 3 ayda 3 fəaliyyət seçə bilərsən. Sonra <b>+3 ay</b> bas: maaş və xərclər rüblük hesablanır, yaş ad günündə artır.</p>
     <div class="acts">${list.map(a => `<button class="act" data-id="${a.id}" ${P.acts <= 0 || (a.cost && P.age >= 18 && P.money < a.cost) ? "disabled" : ""}><span class="i" aria-hidden="true">${a.icon}</span><span>${typeof a.t === "function" ? a.t() : a.t}${a.cost ? `<small>${P.age >= 18 ? fmtMoney(a.cost) : "valideynlər ödəyir"}</small>` : ""}</span></button>`).join("")}</div>`;
   const work = P.job && !P.job.susp && P.job.id !== "biznes" && CAREERS[P.job.id].track !== "politics" && !(P.army && !P.army.done);
-  const W = [["raise", "💰", "Maaş artımı istə"], ["promo", "📈", "Vəzifə yüksəlişi üçün müraciət et"], ["boss", "🤝", "Rəhbərlə münasibət qur"], ["switch", "🔁", "Başqa iş yerinə keç"], ["own", "🏪", "Öz biznesini qur (5 000 ₼)"]];
+  const W = [["raise", "💰", "Maaş artımı istə"], ["promo", "📈", "Vəzifə yüksəlişi üçün müraciət et"], ["boss", "🤝", "Rəhbərlə münasibət qur"], ["switch", "🔁", "Başqa iş yerinə keç"], ["own", "🏪", "Öz biznesini qur (5 000 ₼)"]].filter(([id]) => !(teamOn() && id === "switch")); // club players change clubs through transfers
   const extra = [];
   if (P.age >= 18 && P.money >= 500 && !(P.army && !P.army.done)) extra.push(["invest", "📊", "İnvestisiya et"]);
   if (P.age >= 18 && !P.job && !(P.lic && P.lic.cpl) && P.flags.flight_school == null && P.money >= 45000 && medicalOk() && !(P.army && !P.army.done)) extra.push(["flight", "🛫", "Uçuş məktəbinə yazıl (45 000 ₼)"]);
@@ -447,8 +452,55 @@ function panelAct() {
   if (P.age >= 16 && !P.job && P.flags.pese_kursu == null && P.flags.pese_kurs_basladi == null && !(P.army && !P.army.done)) extra.push(["course", "🧰", "Peşə kursuna yazıl (pulsuz, 1 il)"]);
   $("#panel").insertAdjacentHTML("beforeend", (work ? `<p class="sec-h">İş: ${esc(P.job.employer)}</p><div class="acts">${W.filter(([id]) => id !== "own" || P.money >= 5000).map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : "")
     + (extra.length ? `<p class="sec-h">İmkanlar</p><div class="acts">${extra.map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : ""));
+  if (teamOn()) {
+    const T = P.team, club = teamClub(T.club), pos = teamPos(T.pos);
+    const TA = [["stats", "📊", "Statistika və komanda"], ["pos", pos ? pos.icon : "🎯", pos ? `Mövqe: ${pos.t} (dəyiş)` : "Mövqeyini seç"], ["mates", "🤝", "Komanda yoldaşları ilə vaxt keçir"]];
+    if (T.offers.length) TA.unshift(["offers", "📨", `Klub təklifləri (${T.offers.length})`]);
+    $("#panel").insertAdjacentHTML("afterbegin", `<p class="sec-h">Komanda: ${SPORTS[T.sport].icon} ${esc(club.t)} · ${esc(clubPlace(club))}</p><div class="acts">${TA.map(([id, i, t]) => `<button class="act" data-t="${id}" ${P.acts <= 0 && id === "mates" ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${esc(t)}</span></button>`).join("")}</div>`);
+    $("#panel").querySelectorAll(".act[data-t]").forEach(b => b.onclick = () => teamAction(b.dataset.t));
+  }
   $("#panel").querySelectorAll(".act[data-id]").forEach(b => b.onclick = () => doAction(ACTIONS.find(a => a.id === b.dataset.id)));
   $("#panel").querySelectorAll(".act[data-w]").forEach(b => b.onclick = () => workAction(b.dataset.w));
+}
+// ---------- team sports: club, position, transfers, statistics (js/team.js) ----------
+function teamAction(id) {
+  const T = P.team, done = (icon, text, ch) => { save(); const s = sheet(`<div class="big">${icon}</div><p class="q">${esc(text)}</p><div class="fx">${fxChips(ch || [])}</div><button class="btn close">Yaxşı</button>`); s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); }; };
+  if (id === "mates") { if (!useAct()) return; const r = teamBond(); return done("🤝", r.text, r.changes); }
+  if (id === "pos") {
+    const rows = TEAM_POS[T.sport].map(p => { const r = teamRating(p.id), fit = T.apt[p.id] >= 1.06 ? "çox uyğundur" : T.apt[p.id] >= 0.97 ? "uyğundur" : "zəif tərəfin"; return `<button data-p="${p.id}" ${p.id === T.pos ? "disabled" : ""}><span>${p.icon} <b>${p.t}</b></span><small class="muted"> · forma ${r}/100 · ${fit}</small></button>`; }).join("");
+    const s = sheet(`<div class="big">🎯</div><p class="q">${T.pos ? "Məşqçidən mövqe dəyişikliyi istə" : "Hansı mövqedə oynayırsan?"}</p><p class="small muted" style="text-align:center;margin-top:-6px">Mövqe statistikanı dəyişir: hücumçu qol vurur, qapıçı qapını qoruyur. Uyğun mövqedə forman yüksək olur.</p><div class="choices">${rows}</div><button class="btn ghost close">Bağla</button>`);
+    s.el.querySelector(".close").onclick = s.close;
+    s.el.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { s.close(); const r = teamSetPos(b.dataset.p); done(r.ok ? teamPos(b.dataset.p).icon : "🙅", r.text); });
+    return;
+  }
+  if (id === "offers") {
+    const cur = teamClub(T.club);
+    const rows = T.offers.map(cid => { const c = teamClub(cid), bonus = Math.round(P.job.sal * 12 * Math.max(0, TEAM_PAY[c.tier] - 1) * 0.5); return `<button data-c="${cid}"><span><b>${esc(c.t)}</b> <span style="color:var(--accent)">${teamStars(c.tier)}</span></span><small class="muted"> · ${c.country ? "🌍 " : "🇦🇿 "}${esc(clubPlace(c))}${bonus ? ` · illik bonus ~${fmtMoney(bonus)}` : ""}${c.tier > cur.tier ? " · daha güclü klub" : ""}</small></button>`; }).join("");
+    const s = sheet(`<div class="big">📨</div><p class="q">Transfer təklifləri</p><p class="small muted" style="text-align:center;margin-top:-6px">İndi: <b>${esc(cur.t)}</b> ${teamStars(cur.tier)} · ${esc(clubPlace(cur))}. Başqa şəhərə və ya ölkəyə keçəndə ailə və dostlardan uzaq düşəcəksən, komanda yoldaşların dəyişəcək.</p><div class="choices">${rows}<button data-c="">Qalıram, klubuma sadiqəm</button></div><button class="btn ghost close">Sonra qərar verərəm</button>`);
+    s.el.querySelector(".close").onclick = s.close;
+    s.el.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+      s.close();
+      if (!b.dataset.c) { T.offers = []; const m = P.people.filter(p => p.alive && p.role === "komanda yoldaşı"); for (const x of m) x.rel = clamp(x.rel + 5); return done("💙", "Agentinə “yox” dedin. Azarkeşlər bunu eşidib tribunada adını yazdılar."); }
+      const r = teamTransfer(b.dataset.c); done(teamClub(b.dataset.c).country ? "✈️" : "🔁", r.text, apply({ happy: 8 }));
+    });
+    return;
+  }
+  // statistics and the squad
+  const club = teamClub(T.club), pos = teamPos(T.pos), tot = teamTotals();
+  const SHORT = { g: "Qol", a: "Ötürmə", cs: "Quru oyun", p: "Xal", rb: "Ribaund", s: "Ötürmə", b: "Blok" };
+  const ST = TEAM_STATS[T.sport].filter(([k]) => k !== "cs" || T.seasons.some(x => x.cs > 0) || T.pos === "qapici" || T.pos === "mudafie");
+  const avg = T.sport !== "futbol";
+  const head = `<tr><th>Yaş</th><th>Klub</th><th>Oyun</th>${ST.map(([k]) => `<th>${SHORT[k]}</th>`).join("")}</tr>`;
+  const rows = T.seasons.slice().reverse().map(x => `<tr><td>${x.age}</td><td>${esc((teamClub(x.club) || { t: "?" }).t)}</td><td>${x.apps}</td>${ST.map(([k]) => `<td>${avg && x.apps ? (x[k] / x.apps).toFixed(1) : x[k] || 0}</td>`).join("")}</tr>`).join("");
+  const mates = P.people.filter(p => p.alive && p.role === "komanda yoldaşı").map(p => `<div class="tmrow"><span>${esc(p.name)}${p.note ? ` <small class="muted">(${esc(p.note)})</small>` : ""}</span><span style="flex:1;height:6px;border-radius:3px;background:var(--surface-2);margin:0 10px;position:relative;overflow:hidden"><i style="position:absolute;left:0;top:0;bottom:0;width:${p.rel}%;background:var(--accent)"></i></span><small>${p.rel}</small></div>`).join("");
+  const s = sheet(`<div class="big">${SPORTS[T.sport].icon}</div><p class="q">${esc(club.t)} ${T.captain ? "©️" : ""}</p>
+    <p class="small muted" style="text-align:center;margin-top:-6px">${teamStars(club.tier)} · ${esc(clubPlace(club))} · ${pos ? pos.icon + " " + pos.t : "mövqe seçilməyib"} · forma ${teamRating()}/100</p>
+    ${T.seasons.length ? `<p class="sec-h">Karyera: ${tot.seasons} mövsüm, ${tot.clubs} klub, ${tot.apps} oyun, ${ST.map(([k, n]) => `${tot[k]} ${n}`).join(", ")}</p>
+    <div style="overflow-x:auto"><table class="stats">${head}${rows}</table></div>${avg ? `<p class="small muted">Rəqəmlər bir oyun üzrə orta göstəricidir.</p>` : ""}` : `<p class="small muted">İlk mövsüm hələ bitməyib.</p>`}
+    <p class="sec-h">Komanda yoldaşları</p>${mates || `<p class="small muted">Hələ yaxın tanışın yoxdur.</p>`}
+    <p class="small muted">Komanda ilə münasibət meydandakı anlaşmaya təsir edir: yaxşı münasibət daha çox qol və ötürmə deməkdir.</p>
+    <button class="btn close">Bağla</button>`);
+  s.el.querySelector(".close").onclick = s.close;
 }
 function workAction(id) {
   if (id === "invest") return investPicker();
@@ -828,6 +880,7 @@ function panelMe() {
       ${P.pol ? `<dt>Siyasət</dt><dd>${esc(PARTIES[P.pol.party].t)}${P.pol.office ? " · <b>" + esc(OFFICES[P.pol.office].t) + "</b>" : ""} · nüfuz ${P.pol.rep}/100${(P.pol.ran || []).length ? `<br><small>Seçkilər: ${P.pol.ran.slice(-5).map(x => `${x.age} yaş, ${OFFICES[x.office].t.toLowerCase().replace("üzvü", "").replace("millət vəkili", "Məclis").trim()}: ${x.pct}% ${x.win ? "✅" : "❌"}`).join("; ")}</small>` : ""}${P.pres && P.pres.ended ? `<br><small>Prezident olub: ${P.pres.years} il (${esc(P.pres.reason)})</small>` : ""}</dd>` : ""}
       ${(P.mem || []).length ? `<dt>Xatirələr</dt><dd>${P.mem.slice(-8).reverse().map(m => `<div>${m.feel > 0 ? "🌤️" : m.feel < 0 ? "🌧️" : "☁️"} <small>${m.age} yaş:</small> ${esc(m.t)}</div>`).join("")}</dd>` : ""}
       ${P.age >= 3 ? `<dt>Əşyaların</dt><dd>${Object.keys(P.owned || {}).map(k => { const it = ITEMS.find(x => x.own === k); return it ? `${it.icon} ${esc(it.t)}` : ""; }).filter(Boolean).join(" · ") || "—"}${ITEMS.filter(it => it.need && P.age >= it.age[0] && !owns(it.own)).map(it => `<br><small style="color:var(--bad)">${it.icon} ${esc(it.need)}</small>`).join("")}</dd>` : ""}
+      ${P.team && P.team.seasons.length ? (() => { const tt = teamTotals(), c = teamClub(P.team.club); return `<dt>Komanda</dt><dd>${P.team.active ? `${esc(c.t)} (${esc(clubPlace(c))})${P.team.pos ? " · " + esc(teamPos(P.team.pos).t) : ""}${P.team.captain ? " · kapitan" : ""}` : "karyera bitib"} · ${tt.apps} oyun, ${TEAM_STATS[P.team.sport].slice(0, 2).map(([k, n]) => tt[k] + " " + n).join(", ")}</dd>`; })() : ""}
       ${P.sport ? `<dt>İdman</dt><dd>${SPORTS[P.sport.id].icon} ${SPORTS[P.sport.id].t} · ${P.sport.start} yaşdan${P.sport.active ? ` · səviyyə ${sportLevel()}/100${P.sport.inj ? " · 🩹 zədəli" : ""}` : ` · ${P.sport.ended} yaşda bitirdi (${esc(P.sport.reason || "")})`}${P.sport.medals.length ? `<br><small>Medallar: ${["🥇", "🥈", "🥉"].map((m, i) => { const n = P.sport.medals.filter(x => x.place === i).length; return n ? m + "×" + n : ""; }).filter(Boolean).join(" ")} · ən yaxşı nəticə: ${P.sport.best >= 0 ? SPORT_COMP[P.sport.best][0] : "—"}</small>` : ""}</dd>` : ""}
       ${P.lic && (P.lic.cpl || P.lic.atpl || P.lic.surucu) ? `<dt>Lisenziyalar</dt><dd>${[P.lic.surucu ? "Sürücülük" : "", P.lic.ppl ? "PPL" : "", P.lic.cpl ? "CPL" : "", P.lic.atpl ? "ATPL" : ""].filter(Boolean).join(" · ")}</dd>` : ""}
       ${P.hours ? `<dt>Uçuş saatı</dt><dd>${P.hours.toLocaleString("az")}</dd>` : ""}

@@ -284,6 +284,7 @@ function ageUp() {
   // job performance
   if (P.job) jobTick(msgs);
   sportTick(msgs);
+  teamTick(msgs); // club, season statistics, transfers (js/team.js)
   polTick(msgs);
   itemsTick(msgs);
   fallTick(msgs); // habits and the slide (js/fall.js)
@@ -622,6 +623,9 @@ function interactionsFor(p) {
     add("w_dinner", "🕯️", "Romantik şam yeməyi", 10, 6, [`${n} ilə şam yeməyi. Telefonları söndürdünüz, sadəcə danışdınız.`], 80);
     add("w_show", "📺", "Birlikdə serial izlə", 6, 4, [`${n} ilə yenə eyni serialı izlədiniz. Sonunu təxmin etdin, ${n} əsəbiləşdi 😄`]);
     add("w_house", "🧺", "Ev işlərində kömək et", 8, 2, [`Bu gün ev işlərini sən götürdün. ${n} təəccüblə gülümsədi.`]);
+  } else if (p.role === "komanda yoldaşı") {
+    add("tm_extra", "⚽", "Məşqdən sonra birlikdə əlavə məşq et", 7, 2, [`${n} ilə hamı gedəndən sonra meydanda qaldınız. Ötürmələr getdikcə dəqiqləşir.`, `${n} ilə yüz dəfə eyni kombinasiyanı işlədiniz. Axırda ikiniz də güldünüz.`]);
+    add("tm_dinner", "🍽️", "Şam yeməyinə dəvət et", 8, 4, [`${n} ilə restoranda oturdunuz. Futboldan yox, evdən, ailədən danışdınız.`, `${n} öz ölkəsinin yeməyindən danışdı, sən də dolmadan. Gülüşdünüz.`], 40);
   } else {
     add("o_talk", "💬", "Söhbət et", 5, 2, [`${n} ilə söhbət etdiniz.`]);
   }

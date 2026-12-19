@@ -128,7 +128,7 @@
  {"t":"Küncə vur","odds":[{"p":{"of":"st.fitness","div":300,"add":0.45},"fx":{"fame":6,"happy":15,"perf":15},"do":[{"followers_rand":[5000,40000]}],"r":"QOOOL! Stadion partladı! 🔥"},{"p":0.35,"fx":{"happy":-12,"fame":-2,"perf":-10},"r":"Qapıçı tutdu… Azarkeşlər səni fit səsləri ilə yola saldı."}]},
  {"t":"Ortaya, “Panenka”","odds":[{"p":0.45,"fx":{"fame":10,"happy":18},"do":[{"followers_rand":[20000,90000]}],"r":"Panenka! Bu qolu illərlə xatırlayacaqlar."},{"p":0.55,"fx":{"fame":-4,"happy":-18,"perf":-15},"r":"Qapıçı yerində qaldı və topu asanca tutdu. Mem oldun 😬"}],"trait":{"courage":3}}]},
 {"id":"fut_transfer","cat":"career","tone":"rare","age":[19,31],"w":2,"icon":"✈️","cond":{"job":"futbolcu","job_lv_gte":1,"job_lv_lt":4,"job_perf_gt":60},"t":"{country} klubu səninlə maraqlanır. Transfer təklifi gəldi!","ch":[
- {"t":"Qəbul et, xaricə get","odds":[{"p":0.7,"fx":{"happy":12,"fame":8},"do":[{"promote":true}],"r":"Yeni klub, yeni ölkə! Ailən səninlə fəxr edir."},{"p":0.3,"fx":{"happy":-8},"r":"Tibbi yoxlamadan keçmədin. Transfer baş tutmadı."}]},
+ {"t":"Qəbul et, xaricə get","odds":[{"p":0.7,"fx":{"happy":12,"fame":4},"do":[{"team_transfer":"foreign"}],"r":"Yeni klub, yeni ölkə! Ailən səninlə fəxr edir."},{"p":0.3,"fx":{"happy":-8},"r":"Tibbi yoxlamadan keçmədin. Transfer baş tutmadı."}]},
  {"t":"Öz klubumda qalıram","fx":{"rel":{"məşqçi":10},"fame":3},"r":"Azarkeşlər sadiqliyini unutmayacaq."}]},
 {"id":"fut_zede","cat":"career","tone":"dramatic","age":[17,36],"icon":"🩼","cond":{"job":"futbolcu"},"t":"Məşqdə ağır zədə aldın: ön çarpaz bağ qırılıb.","ch":[
  {"t":"Əməliyyat və uzun bərpa","fx":{"health":-10,"fitness":-10,"money":-3000},"r":"8 ay meydandan uzaq qaldın, amma tam sağaldın."},

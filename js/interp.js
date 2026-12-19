@@ -129,6 +129,7 @@ const Interp = (() => {
     promote_role(o, ctx) { const p = person(o.from); if (!p) return; p.role = o.to; p.rel = clamp(p.rel + (o.rel || 0)); ctx.vars.new = p.name; },
     start_job(o) { startJob(o.id, o.lv || 0, o.note); },
     sport_join(id) { sportJoin(id); },
+    team_transfer(kind) { if (!teamOn()) return; const T = P.team, cur = teamClub(T.club); const c = TEAM_CLUBS[T.sport].filter(x => x.id !== T.club && (kind === "foreign" ? !!x.country : !x.country) && x.tier <= Math.max(cur.tier + 1, 3)); if (c.length) teamTransfer(pick(c).id); },
     remember(o) { (P.mem = P.mem || []).push({ tag: o.tag, age: P.age, day: P.day, feel: o.feel || 0, t: o.t || "" }); },
     // the hidden sides of a relationship: {"uşaq": {"t": -10, "m": 20}} (t etibar, y yaxınlıq, m münaqişə, s bağlılıq)
     bond(o) { for (const [r, d] of Object.entries(o)) for (const p of people(r)) bondHit(p, d); },

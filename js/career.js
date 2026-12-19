@@ -60,6 +60,7 @@ function startJob(id, lv, note, opts = {}) {
   P.stats.jobsHad++;
   careerLog(`${note || "İşə başladı"}: ${c.lv[lv]}`, "start");
   log(`${c.icon} ${note || "İşə başladı"}: ${c.lv[lv]} — ${P.job.employer} (${fmtMoney(P.job.sal)}/ay).`);
+  const ts = teamSportOfJob(); if (ts) teamStart(ts); // team sports: a club, a city, teammates (js/team.js)
 }
 function careerLog(text, kind) { (P.careerHist = P.careerHist || []).push({ day: P.day, age: P.age, id: P.job ? P.job.id : null, title: jobTitle(), sal: P.job ? P.job.sal : 0, kind, text }); }
 function endJob(reason) {
@@ -72,6 +73,7 @@ function endJob(reason) {
     P.pol.hist.push({ age: P.age, t: c.lv[P.job.lv] + " vəzifəsini tərk etdi: " + reason }); P.pol.office = null;
   }
   if (P.job.id === "futbolcu") P.flags.exFutbolcu = P.flags.exFutbolcu || P.age;
+  if (P.team && P.team.active) teamEnd(reason);
   P.job = null;
   return c;
 }
