@@ -51,7 +51,7 @@ function npcSprite(p) {
 }
 function avatarArt(p = P, cls = "") { return sprite(p === P ? playerSprite(p) : npcSprite(p), "ava-spr " + cls); }
 
-const JOB_SPR = { hekim: "j_hekim", cerrah: "j_hekim", muellim: "j_muellim", herbci: "j_herbci", polis: "j_polis", pilot: "j_pilot", herbi_pilot: "j_pilot", usta: "j_muhendis", fehle: "j_muhendis", alim: "j_alim", proqramci: "j_it", ofisiant: "j_aspaz", biznes: "j_sahibkar", futbolcu: "j_idman", idmanci: "j_idman", mesqci: "j_idman", aktyor: "j_ressam", mugenni: "j_ressam", ofis: "j_jurnalist", siyasetci: "j_huquq", prezident: "j_prezident" };
+const JOB_SPR = { hekim: "j_hekim", cerrah: "j_hekim", muellim: "j_muellim", herbci: "j_herbci", polis: "j_polis", pilot: "j_pilot", herbi_pilot: "j_pilot", usta: "j_muhendis", fehle: "j_muhendis", alim: "j_alim", proqramci: "j_it", ofisiant: "j_aspaz", biznes: "j_sahibkar", futbolcu: "j_idman", idmanci: "j_idman", mesqci: "j_idman", bedenterbiye: "j_idman", aktyor: "j_ressam", mugenni: "j_ressam", ofis: "j_jurnalist", siyasetci: "j_huquq", prezident: "j_prezident" };
 function jobArt(id, cls = "") { return JOB_SPR[id] ? sprite(JOB_SPR[id], "job-spr " + cls) : ""; }
 const CITY_SPR = { "Bakı": "l_baki", "Gəncə": "l_gence", "Şəki": "l_seki", "Quba": "l_quba", "Qəbələ": "l_qebele", "Lənkəran": "l_lenkeran", "Şamaxı": "l_samaxi", "Naxçıvan": "l_naxcivan", "İsmayıllı": "l_ismayilli", "Lerik": "l_lerik", "Xaçmaz": "l_xacmaz" };
 function cityArt(c, cls = "") { return CITY_SPR[c] ? sprite(CITY_SPR[c], "city-spr " + cls) : ""; }

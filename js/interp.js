@@ -292,7 +292,7 @@ const Interp = (() => {
   const GEN = {
     dream_change: () => [{ t: `Yenə də ${dreamName()}!`, fx: { happy: 2 }, r: "Xəyalın dəyişməyib. Müəllim gülümsədi." },
       ...DREAMS.filter(d => d.id !== P.dream).sort(() => R() - .5).slice(0, 3).map(d => ({ t: `İndi ${d.t.toLowerCase()} olmaq istəyirəm`, r: `Artıq yeni xəyalın var: ${d.t.toLowerCase()}.`, do: [{ dream_set: d.id }] }))],
-    faculties: () => [...Object.entries(FACULTIES).map(([id, f]) => ({ t: `${f.t}${f.opens === P.dream ? " ⭐" : ""}`, r: "{exam}", do: [{ exam: id }] })),
+    faculties: () => [...Object.entries(FACULTIES).map(([id, f]) => ({ t: `${f.t}${f.opens === P.dream || (f.sport && ["futbolcu"].includes(P.dream)) ? " ⭐" : ""}`, r: "{exam}", do: [{ exam: id }] })),
       { t: "Universitetə getmirəm, işləyəcəyəm", r: "Oxumaq əvəzinə iş həyatına başladın. (Fəaliyyət → İş axtar)", do: [{ skip_university: true }] }]
   };
 

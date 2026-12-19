@@ -46,6 +46,7 @@ const FACULTIES = {
   iqtisad:{ t: "İqtisad Universiteti", need: 55, opens: "biznes", years: 4 },
   aviasiya:{ t: "Milli Aviasiya Akademiyası (pilot)", need: 65, opens: "pilot", years: 4, fit: 50, med: true },
   herbi:  { t: "Hərbi Akademiya", need: 50, opens: "herbi", years: 4, fit: 60, med: true },
+  idman:  { t: "İdman Akademiyası (Bədən Tərbiyəsi və İdman)", need: 42, opens: "mesqci", years: 4, fit: 55, sport: true },
   pese:   { t: "Peşə məktəbi (kollec)", need: 15, opens: "usta", years: 2 }
 };
 
@@ -806,7 +807,9 @@ function recordChoice(eventId, choiceIdx, outcome, text) {
 function examTry(fid) {
   const f = FACULTIES[fid];
   P.flags.imtahanVerdi = P.age;
-  const score = P.st.smarts * 0.6 + P.edu.gpa * 0.3 + (P.flags.repetitor ? 8 : 0) + (P.flags.olimpiada ? 6 : 0) + rnd(-10, 10);
+  // the sports academy tests the body as much as the mind: talent, form and medals count
+  const sportBonus = f.sport ? P.tal.sport * 0.2 + P.st.fitness * 0.1 + (P.sport && P.sport.medals ? Math.min(10, P.sport.medals.length * 2) : 0) - P.st.smarts * 0.25 : 0;
+  const score = P.st.smarts * 0.6 + P.edu.gpa * 0.3 + (P.flags.repetitor ? 8 : 0) + (P.flags.olimpiada ? 6 : 0) + sportBonus + rnd(-10, 10);
   const extra = (f.med && !medicalOk()) ? "tibbi komissiyadan keçmədin" : (f.fit && P.st.fitness < f.fit) ? `fiziki hazırlıq yetərli deyil (${P.st.fitness}/${f.fit})` : (f.music && P.tal.music < f.music) ? "musiqi qabiliyyəti imtahanından keçmədin" : null;
   if (score >= f.need && !extra) {
     P.edu.stage = "uni"; P.edu.fac = fid; P.edu.uniYear = 0;

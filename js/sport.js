@@ -66,11 +66,12 @@ function sportTick(msgs) {
   const S = SPORTS[s.id];
   if (inPrison()) { sportEnd("həbs"); return; }
   if (P.army && !P.army.done) { s.skill = clamp(s.skill - 3); s.trained = 0; return; }
-  s.skill = clamp(s.skill + (s.trained ? 1 : -2) + (P.age <= 16 ? 2 : 0)); s.trained = 0;
+  const academy = P.edu.stage === "uni" && P.edu.fac === "idman"; // students of the sports academy train with the best coaches
+  s.skill = clamp(s.skill + (s.trained ? 1 : -2) + (P.age <= 16 ? 2 : 0) + (academy ? 3 : 0)); s.trained = 0;
   if (s.inj) { s.inj = chance(0.6) ? 0 : 1; }
   const pro = P.job && P.job.id === "idmanci";
   // hobbyists drift away as adults; children whose results stall may quit
-  if (!pro && P.age >= 19 && P.flags.idmanPro == null && P.flags.akademiya == null && chance(0.35)) { sportEnd("həvəskar idman kimi qaldı"); return; }
+  if (!pro && !academy && P.age >= 19 && P.flags.idmanPro == null && P.flags.akademiya == null && chance(0.35)) { sportEnd("həvəskar idman kimi qaldı"); return; }
   if (P.age >= S.retire && chance((P.age - S.retire + 1) / 4)) { sportEnd(pro ? "idman karyerasını bitirdi" : "yaş öz sözünü dedi"); if (pro) msgs.push(`${S.icon} Son yarışdan sonra ${sportName()}la vidalaşdın. Zalda hamı ayağa qalxıb alqışladı.`); return; }
   // the competition of the year
   const lvl = sportLevel(), score = lvl + rnd(-10, 10);

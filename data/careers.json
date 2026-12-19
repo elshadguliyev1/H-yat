@@ -303,6 +303,10 @@
     },
     "paths": [
       {
+        "deg": "mesqci",
+        "hire": 0.8
+      },
+      {
         "flag": "exFutbolcu",
         "hire": 0.75
       },
@@ -326,6 +330,55 @@
       "Uşaq-gənclər idman məktəbi"
     ],
     "work": "Taktika üzərində işlə"
+  },
+  "bedenterbiye": {
+    "t": "Bədən tərbiyəsi müəllimi",
+    "icon": "🤸",
+    "track": "education",
+    "lv": [
+      "Bədən tərbiyəsi müəllimi",
+      "Baş müəllim",
+      "Məktəbin idman rəhbəri",
+      "Rayon idman şöbəsinin müdiri"
+    ],
+    "sal": [
+      [
+        480,
+        600
+      ],
+      [
+        600,
+        780
+      ],
+      [
+        780,
+        980
+      ],
+      [
+        1000,
+        1400
+      ]
+    ],
+    "minYears": [
+      3,
+      4,
+      5
+    ],
+    "key": "fitness",
+    "record_ok": false,
+    "paths": [
+      {
+        "deg": "mesqci",
+        "hire": 0.9
+      }
+    ],
+    "employers": [
+      "127 nömrəli məktəb",
+      "Kənd tam orta məktəbi",
+      "Lisey",
+      "Uşaq-gənclər idman məktəbi"
+    ],
+    "work": "Dərsə və yarışlara hazırlaş"
   },
   "mugenni": {
     "t": "Müğənni",

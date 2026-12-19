@@ -251,7 +251,7 @@ let tab = "life";
 function toast(t, ms = 2400) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, ms); }
 
 // ---------- avatar ----------
-const JOB_AVA = { pilot: ["👨‍✈️", "👩‍✈️"], herbi_pilot: ["👨‍✈️", "👩‍✈️"], herbci: ["💂", "💂‍♀️"], xilasedici: ["🧑‍🚒", "🧑‍🚒"], cerrah: ["👨‍⚕️", "👩‍⚕️"], alim: ["👨‍🔬", "👩‍🔬"], mesqci: ["🧢", "🧢"], usta: ["👨‍🔧", "👩‍🔧"], fehle: ["👷", "👷‍♀️"], polis: ["👮‍♂️", "👮‍♀️"], hekim: ["👨‍⚕️", "👩‍⚕️"], mugenni: ["👨‍🎤", "👩‍🎤"], muellim: ["👨‍🏫", "👩‍🏫"], proqramci: ["👨‍💻", "👩‍💻"], biznes: ["👨‍💼", "👩‍💼"], futbolcu: ["⚽", "⚽"], aktyor: ["🎭", "🎭"] };
+const JOB_AVA = { pilot: ["👨‍✈️", "👩‍✈️"], herbi_pilot: ["👨‍✈️", "👩‍✈️"], herbci: ["💂", "💂‍♀️"], xilasedici: ["🧑‍🚒", "🧑‍🚒"], cerrah: ["👨‍⚕️", "👩‍⚕️"], alim: ["👨‍🔬", "👩‍🔬"], bedenterbiye: ["🤸", "🤸‍♀️"], mesqci: ["🧢", "🧢"], usta: ["👨‍🔧", "👩‍🔧"], fehle: ["👷", "👷‍♀️"], polis: ["👮‍♂️", "👮‍♀️"], hekim: ["👨‍⚕️", "👩‍⚕️"], mugenni: ["👨‍🎤", "👩‍🎤"], muellim: ["👨‍🏫", "👩‍🏫"], proqramci: ["👨‍💻", "👩‍💻"], biznes: ["👨‍💼", "👩‍💼"], futbolcu: ["⚽", "⚽"], aktyor: ["🎭", "🎭"] };
 function avatar(p = P) {
   if (!p.alive && p === P) return "🕊️";
   const k = p.g === "k";
