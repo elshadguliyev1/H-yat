@@ -286,6 +286,7 @@ function ageUp() {
   if (P.job) jobTick(msgs);
   sportTick(msgs);
   teamTick(msgs); // club, season statistics, transfers (js/team.js)
+  clubTick(msgs); // a club of your own (js/club.js)
   polTick(msgs);
   itemsTick(msgs);
   fallTick(msgs); // habits and the slide (js/fall.js)

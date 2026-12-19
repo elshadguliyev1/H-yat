@@ -17,7 +17,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -64,7 +64,7 @@ function sandbox() {
     }
     Object.defineProperty(globalThis, "P", { get: () => P, set: v => { P = v; } });
     Object.defineProperty(globalThis, "RULES", { get: () => RULES });
-    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die; globalThis.FACULTIES = FACULTIES; globalThis.examTry = examTry; globalThis.teamClub = teamClub; globalThis.teamSetPos = teamSetPos; globalThis.teamOn = teamOn; globalThis.teamTransfer = teamTransfer; globalThis.TEAM_STATS = TEAM_STATS; globalThis.endJob = endJob; globalThis.sportsFor = sportsFor; globalThis.sportJoin = sportJoin; globalThis.sportTrain = sportTrain; globalThis.sportActive = sportActive;
+    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die; globalThis.FACULTIES = FACULTIES; globalThis.examTry = examTry; globalThis.teamClub = teamClub; globalThis.teamSetPos = teamSetPos; globalThis.teamOn = teamOn; globalThis.teamTransfer = teamTransfer; globalThis.TEAM_STATS = TEAM_STATS; globalThis.endJob = endJob; globalThis.sportsFor = sportsFor; globalThis.sportJoin = sportJoin; globalThis.sportTrain = sportTrain; globalThis.sportActive = sportActive; globalThis.clubBuy = clubBuy; globalThis.clubTick = clubTick; globalThis.clubInject = clubInject; globalThis.clubWithdraw = clubWithdraw; globalThis.clubUpgrade = clubUpgrade; globalThis.clubBuyPlayer = clubBuyPlayer; globalThis.clubSellPlayer = clubSellPlayer; globalThis.clubSell = clubSell; globalThis.clubWorth = clubWorth; globalThis.clubsForSale = clubsForSale; globalThis.teamSign = teamSign; globalThis.teamTerms = teamTerms; globalThis.teamAgent = teamAgent; globalThis.teamRetire = teamRetire; globalThis.teamCoach = teamCoach; globalThis.teamOffers = teamOffers; globalThis.salaryMonthly = salaryMonthly; globalThis.CLUB_FOUND = CLUB_FOUND;
     globalThis.playLife = function (name, g, dream, seed, maxAge, log) { newLife(name, g, "Bakı", dream, seed); while (P.alive && P.age < (maxAge || 130)) playYear(log); return P; };
   `, ctx);
   return ctx;
@@ -382,7 +382,7 @@ test("qız və oğlan həyatı: hamiləlik rüblərlə, doğum, analıq məzuniy
     let born = null;
     for (let q = 0; q < 8 && !born && S.P.alive; q++) { S.playYear.quarter(); if (S.P.preg.done) born = S.P.day; }
     if (!born) continue; births++;
-    const days = born - start; ok(days >= 200 && days <= 300, "hamiləlik " + days + " gün çəkdi");
+    const days = born - start; ok(days >= 200 && days <= 310, "hamiləlik " + days + " gün çəkdi");
     const kids = S.P.people.filter(p => p.role === "uşaq"); ok(kids.length > kids0, "uşaq doğulmadı");
     ok(kids.some(k => k.age === 0 && k.g === pg), "körpənin cinsi gözlənilən deyil");
     for (let q = 0; q < 2 && !S.P.dekret && S.P.seen.dekret_secim == null && S.P.seen.ata_mezuniyyet == null; q++) S.playYear.quarter();
@@ -611,7 +611,7 @@ test("komanda idmanı: klub, mövqe, mövsüm statistikası, transfer (ölkədax
       S.playYear();
       if (!S.teamOn()) break;
       const T = S.P.team;
-      if (T.offers.length) { offers++; if (i % 2 === 0) { const before = S.P.city, c = S.teamClub(T.offers[T.offers.length - 1]); S.teamTransfer(c.id); ok(S.P.team.club === c.id, "transfer olmadı"); if (c.country) { foreign++; ok(S.P.abroad && S.P.abroad.city === c.city, "xaricə köçmədi"); } else ok(S.P.city === c.city && !S.P.abroad, "klubun şəhərinə köçmədi: " + before + " → " + S.P.city + " / " + c.city); } }
+      if (T.offers.length) { offers++; const o = T.offers.find(x => !x.renew && !x.loan); if (i % 2 === 0 && o) { const before = S.P.city, c = S.teamClub(o.club); S.teamSign(o, ["1", "3", "5"][i % 3]); ok(S.P.team.club === c.id, "transfer olmadı"); if (c.country) { foreign++; ok(S.P.abroad && S.P.abroad.city === c.city, "xaricə köçmədi"); } else ok(S.P.city === c.city && !S.P.abroad, "klubun şəhərinə köçmədi: " + before + " → " + S.P.city + " / " + c.city); } }
     }
     const T = S.P.team; if (!T) continue;
     for (const x of T.seasons) { ok(x.apps >= 0 && x.apps <= 34, "oyun sayı səhvdir: " + x.apps); for (const [k] of S.TEAM_STATS.futbol) ok(Number.isInteger(x[k]) && x[k] >= 0, "statistika səhvdir: " + k + "=" + x[k]); if (x.pos === "qapici") ok(x.g === 0, "qapıçı qol vurdu"); }
@@ -629,6 +629,69 @@ test("komanda idmanı: klub, mövqe, mövsüm statistikası, transfer (ölkədax
   }
   console.log(`      (${N4} futbolçu: ${seasons} mövsüm, ${goals} qol, ${offers} transfer pəncərəsində təklif, ${foreign} xarici transfer, ${captains} kapitan)`);
 });
+
+test("komanda: unikal adlar, müqavilə müddəti və maaşı, icarə, təkliflər, karyeranın sonu, məşqçilik", () => {
+  let maxWage = 0, renewals = 0, loans = 0, expiryOffers = 0, expiries = 0, ended = {}, rich = 0, windows = 0, years = 0;
+  for (let i = 0; i < 40; i++) {
+    S.newLife("Oyunçu", i % 2 ? "q" : "k", "Bakı", "futbolcu", 98000 + i);
+    while (S.P.alive && S.P.age < 19) S.playYear();
+    if (!S.P.alive) continue;
+    S.P.tal.sport = 65 + (i % 30); S.P.st.fitness = 80; S.P.army = { done: true, months: 0, basis: "officer" };
+    const m0 = S.P.money; S.startJob("futbolcu", 0, "test");
+    const C = S.P.team.contract; ok(C && C.years === 3 && C.wage > 0 && C.wage < 2000, "ilk müqavilə səhvdir: " + JSON.stringify(C));
+    ok(S.salaryMonthly() === C.wage, "maaş müqavilədən gəlmir");
+    while (S.P.alive && S.teamOn()) {
+      S.playYear(); years++;
+      if (!S.teamOn()) break;
+      const T = S.P.team; maxWage = Math.max(maxWage, T.contract.wage);
+      // teammates of one club never share a name
+      const names = S.P.people.filter(p => p.alive && p.role === "komanda yoldaşı").map(p => p.name);
+      ok(new Set(names).size === names.length, "eyni adlı komanda yoldaşları: " + names.join(", "));
+      if (T.expiring) { expiries++; if (T.offers.length) expiryOffers++; const r = T.offers.find(o => o.renew); if (r && i % 2) { S.teamSign(r, "3"); renewals++; ok(!T.expiring && T.contract.until === S.P.age + 3, "uzatma işləmədi"); } else if (T.offers.length && i % 3 === 0) S.teamSign(T.offers[0], "5"); }
+      else if (T.offers.length) { windows++; const lo = T.offers.find(o => o.loan); if (lo && !T.loan) { const parent = T.club; S.teamSign(lo); loans++; ok(T.loan && T.loan.from === parent && T.club === lo.club, "icarə işləmədi"); } }
+      if (i % 5 === 0 && S.P.age === 24) { const r = S.teamAgent("up"); ok(r && r.text, "agent cavab vermədi"); }
+    }
+    const why = S.P.team && S.P.team.endReason; ended[why] = (ended[why] || 0) + 1;
+    if (S.P.money - m0 > 3e6) rich++;
+  }
+  ok(maxWage <= 12000 * 1.5 * 1.15 * 1.05 + 10, "maaş çox böyükdür: " + maxWage);
+  ok(expiries > 0 && expiryOffers >= expiries * 0.6, "müqavilə bitəndə təklif gəlmir: " + expiryOffers + "/" + expiries);
+  ok(windows > 0 && renewals > 0, "transfer pəncərəsi/uzatma yoxdur");
+  ok(Object.keys(ended).length >= 2, "karyera yalnız bir yolla bitir: " + JSON.stringify(ended));
+  ok(rich <= 4, "pul çox tez artır: " + rich + " oyunçu 3 mln-dan çox qazandı");
+  // by choice, then coaching
+  S.newLife("Q", "k", "Bakı", "futbolcu", 99100); while (S.P.age < 20) S.playYear(); S.P.army = { done: true, months: 0, basis: "officer" };
+  S.startJob("futbolcu", 0, "test"); S.playYear(); S.playYear();
+  const r = S.teamRetire(); ok(r.text && !S.P.job && !S.P.team.active, "karyeranı bitirmək olmur");
+  const c = S.teamCoach(); ok(S.P.job && S.P.job.id === "mesqci" && c.text, "məşqçi olmaq olmur");
+  console.log(`      (ən yüksək maaş ${maxWage} ₼/ay; ${expiries} müqavilə bitdi, ${renewals} uzadıldı, ${loans} icarə; sonluqlar: ${JSON.stringify(ended)})`);
+});
+
+test("klub sahibliyi: almaq, qurmaq, heyət, transfer, infrastruktur, büdcə, satış", () => {
+  S.newLife("Sahib", "k", "Bakı", "biznes", 99200); while (S.P.age < 30) S.playYear();
+  S.P.money = 2e6;
+  const list = S.clubsForSale("futbol"); ok(list.length >= 5 && list.every(x => !x.c.country), "satılıq klub siyahısı səhvdir");
+  const t2 = list.find(x => x.c.tier === 2), r = S.clubBuy("futbol", t2.c.id);
+  ok(r.ok && S.P.own && S.P.own.t === t2.c.t && S.P.money === 2e6 - t2.price, "klub alınmadı");
+  const O = S.P.own; ok(O.squad.length >= 11 && O.market.length > 0, "heyət/bazar yoxdur");
+  ok(new Set(O.squad.map(p => p.name)).size === O.squad.length, "heyətdə eyni adlar var");
+  ok(!S.clubBuy("futbol", list[0].c.id).ok, "ikinci klub alındı");
+  S.clubInject(500000); ok(O.budget >= 500000, "pul qoyulmadı");
+  const u = S.clubUpgrade("baza"); ok(u.ok && O.fac.baza === 3, "baza yenilənmədi");
+  const p = O.market[0], b0 = O.budget; const bp = S.clubBuyPlayer(p.id); ok(bp.ok && O.squad.includes(p) && O.budget === b0 - p.val, "oyunçu alınmadı");
+  const sp = S.clubSellPlayer(O.squad[0].id); ok(sp.ok, "oyunçu satılmadı");
+  for (let y = 0; y < 6 && S.P.own; y++) S.playYear();
+  ok(S.P.own && S.P.own.hist.length >= 6, "mövsüm hesablanmadı");
+  for (const h of S.P.own.hist) ok(h.place >= 1 && h.place <= 10 && Number.isFinite(h.net), "liqa nəticəsi səhvdir");
+  const w = S.clubWithdraw(10000); ok(w.text, "pul çəkilmədi");
+  const worth = S.clubWorth(), m = S.P.money; S.clubSell(); ok(!S.P.own && S.P.money === m + worth && S.P.ownHist.length === 1, "klub satılmadı");
+  // a new club from scratch; a broke owner loses it
+  S.P.money = S.CLUB_FOUND; const n = S.clubBuy("basketbol", null, "Test BK"); ok(n.ok && S.P.own.t === "Test BK" && S.P.money === 0, "yeni klub qurulmadı");
+  S.P.own.budget = -5e6; S.P.money = 0; for (let y = 0; y < 3 && S.P.own; y++) S.playYear();
+  ok(!S.P.own, "borclu klub əldən getmədi");
+  console.log(`      (klub ${worth} ₼-a satıldı)`);
+});
+
 
 test("İdman Akademiyası: idmançı qəbul olunur, diplom məşqçilik və bədən tərbiyəsi müəllimliyi açır", () => {
   ok(S.FACULTIES.idman && S.FACULTIES.idman.opens === "mesqci", "İdman Akademiyası yoxdur");

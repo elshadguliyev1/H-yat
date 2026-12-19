@@ -231,6 +231,7 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 <script src="js/justice.js"></script>
 <script src="js/sport.js"></script>
 <script src="js/team.js"></script>
+<script src="js/club.js"></script>
 <script src="js/politics.js"></script>
 <script src="js/items.js"></script>
 <script src="js/family.js"></script>
@@ -443,20 +444,33 @@ function panelAct() {
   $("#panel").innerHTML = `<p class="small muted" style="margin:0 0 10px">Hər 3 ayda 3 fəaliyyət seçə bilərsən. Sonra <b>+3 ay</b> bas: maaş və xərclər rüblük hesablanır, yaş ad günündə artır.</p>
     <div class="acts">${list.map(a => `<button class="act" data-id="${a.id}" ${P.acts <= 0 || (a.cost && P.age >= 18 && P.money < a.cost) ? "disabled" : ""}><span class="i" aria-hidden="true">${a.icon}</span><span>${typeof a.t === "function" ? a.t() : a.t}${a.cost ? `<small>${P.age >= 18 ? fmtMoney(a.cost) : "valideynlər ödəyir"}</small>` : ""}</span></button>`).join("")}</div>`;
   const work = P.job && !P.job.susp && P.job.id !== "biznes" && CAREERS[P.job.id].track !== "politics" && !(P.army && !P.army.done);
-  const W = [["raise", "💰", "Maaş artımı istə"], ["promo", "📈", "Vəzifə yüksəlişi üçün müraciət et"], ["boss", "🤝", "Rəhbərlə münasibət qur"], ["switch", "🔁", "Başqa iş yerinə keç"], ["own", "🏪", "Öz biznesini qur (5 000 ₼)"]].filter(([id]) => !(teamOn() && id === "switch")); // club players change clubs through transfers
+  const W = [["raise", "💰", "Maaş artımı istə"], ["promo", "📈", "Vəzifə yüksəlişi üçün müraciət et"], ["boss", "🤝", "Rəhbərlə münasibət qur"], ["switch", "🔁", "Başqa iş yerinə keç"], ["own", "🏪", "Öz biznesini qur (5 000 ₼)"]].filter(([id]) => !(teamOn() && ["switch", "raise", "promo"].includes(id))); // club players: transfers and contracts instead
   const extra = [];
   if (P.age >= 18 && P.money >= 500 && !(P.army && !P.army.done)) extra.push(["invest", "📊", "İnvestisiya et"]);
   if (P.age >= 18 && !P.job && !(P.lic && P.lic.cpl) && P.flags.flight_school == null && P.money >= 45000 && medicalOk() && !(P.army && !P.army.done)) extra.push(["flight", "🛫", "Uçuş məktəbinə yazıl (45 000 ₼)"]);
   if (canMove()) extra.push(["move", "🚚", "Başqa şəhərə köç"]);
+  if (canBuyClub()) extra.push(["club", "🏟️", P.team && !P.team.active ? "Öz klubunu al və ya qur" : "İdman klubu al və ya qur"]);
   if (canTrade()) extra.push(["trade", "🔄", P.age < 12 ? "Oyuncaqlarını dəyiş və ya sat" : P.age < 18 ? "Al-sat və dəyiş" : "Al-sat, dəyiş, alverçilik"]);
   if (P.age >= 16 && !P.job && P.flags.pese_kursu == null && P.flags.pese_kurs_basladi == null && !(P.army && !P.army.done)) extra.push(["course", "🧰", "Peşə kursuna yazıl (pulsuz, 1 il)"]);
   $("#panel").insertAdjacentHTML("beforeend", (work ? `<p class="sec-h">İş: ${esc(P.job.employer)}</p><div class="acts">${W.filter(([id]) => id !== "own" || P.money >= 5000).map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : "")
     + (extra.length ? `<p class="sec-h">İmkanlar</p><div class="acts">${extra.map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : ""));
+  if (P.own) {
+    const O = P.own, CA = [["view", "📋", `Klubun vəziyyəti · büdcə ${fmtMoney(O.budget)}`], ["market", "🔁", "Transfer bazarı"], ["fac", "🏗️", "İnfrastruktur"], ["money", "💼", "Maliyyə: pul qoy və ya çək"], ["sell", "🤝", "Klubu sat"]];
+    $("#panel").insertAdjacentHTML("afterbegin", `<p class="sec-h">Klubum: ${SPORTS[O.sport].icon} ${esc(O.t)} · ${esc(O.city)}</p><div class="acts">${CA.map(([id, i, t]) => `<button class="act" data-o="${id}"><span class="i" aria-hidden="true">${i}</span><span>${esc(t)}</span></button>`).join("")}</div>`);
+    $("#panel").querySelectorAll(".act[data-o]").forEach(b => b.onclick = () => clubAction(b.dataset.o));
+  }
+  if (P.team && !P.team.active && !P.job && P.age < 70 && !(P.army && !P.army.done)) {
+    $("#panel").insertAdjacentHTML("afterbegin", `<p class="sec-h">Oyunçu karyerasından sonra</p><div class="acts"><button class="act" data-x="coach" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">🧢</span><span>Məşqçi ol</span></button>${!P.own ? `<button class="act" data-x="club"><span class="i" aria-hidden="true">🏟️</span><span>Klub al və ya qur<small>${P.money >= CLUB_FOUND ? "kapitalın: " + fmtMoney(P.money) : "ən azı " + fmtMoney(CLUB_FOUND) + " lazımdır"}</small></span></button>` : ""}</div>`);
+    $("#panel").querySelectorAll(".act[data-x]").forEach(b => b.onclick = () => {
+      if (b.dataset.x === "club") { if (P.money < CLUB_FOUND) return toast(`Klub üçün ən azı ${fmtMoney(CLUB_FOUND)} lazımdır.`); return clubBuySheet(); }
+      if (!useAct()) return; const r = teamCoach(); save(); const s = sheet(`<div class="big">🧢</div><p class="q">${esc(r.text)}</p><button class="btn close">Yaxşı</button>`); s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); };
+    });
+  }
   if (teamOn()) {
-    const T = P.team, club = teamClub(T.club), pos = teamPos(T.pos);
-    const TA = [["stats", "📊", "Statistika və komanda"], ["pos", pos ? pos.icon : "🎯", pos ? `Mövqe: ${pos.t} (dəyiş)` : "Mövqeyini seç"], ["mates", "🤝", "Komanda yoldaşları ilə vaxt keçir"]];
-    if (T.offers.length) TA.unshift(["offers", "📨", `Klub təklifləri (${T.offers.length})`]);
-    $("#panel").insertAdjacentHTML("afterbegin", `<p class="sec-h">Komanda: ${SPORTS[T.sport].icon} ${esc(club.t)} · ${esc(clubPlace(club))}</p><div class="acts">${TA.map(([id, i, t]) => `<button class="act" data-t="${id}" ${P.acts <= 0 && id === "mates" ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${esc(t)}</span></button>`).join("")}</div>`);
+    const T = P.team, club = teamClub(T.club), pos = teamPos(T.pos), C = T.contract;
+    const TA = [["contract", "📝", T.loan ? `İcarədəsən (${teamClub(T.loan.from).t}) · agent` : C ? `Müqavilə: ${fmtMoney(C.wage)}/ay, ${teamYearsLeft() ? teamYearsLeft() + " il qalıb" : "bu il bitir"} · agent` : "Müqavilə və agent"], ["stats", "📊", "Statistika və komanda"], ["pos", pos ? pos.icon : "🎯", pos ? `Mövqe: ${pos.t} (dəyiş)` : "Mövqeyini seç"], ["mates", "🤝", "Komanda yoldaşları ilə vaxt keçir"], ["retire", "🏁", "Oyunçu karyerasını bitir"]];
+    if (T.offers.length) TA.unshift(["offers", "📨", T.expiring ? `Müqavilən bitdi! Təkliflər (${T.offers.length})` : `Klub təklifləri (${T.offers.length})`]);
+    $("#panel").insertAdjacentHTML("afterbegin", `<p class="sec-h">Komanda: ${SPORTS[T.sport].icon} ${esc(club.t)} · ${esc(clubPlace(club))}</p><div class="acts">${TA.map(([id, i, t]) => `<button class="act" data-t="${id}" ${P.acts <= 0 && (id === "mates" || id === "contract") ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${esc(t)}</span></button>`).join("")}</div>`);
     $("#panel").querySelectorAll(".act[data-t]").forEach(b => b.onclick = () => teamAction(b.dataset.t));
   }
   $("#panel").querySelectorAll(".act[data-id]").forEach(b => b.onclick = () => doAction(ACTIONS.find(a => a.id === b.dataset.id)));
@@ -473,15 +487,29 @@ function teamAction(id) {
     s.el.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { s.close(); const r = teamSetPos(b.dataset.p); done(r.ok ? teamPos(b.dataset.p).icon : "🙅", r.text); });
     return;
   }
-  if (id === "offers") {
-    const cur = teamClub(T.club);
-    const rows = T.offers.map(cid => { const c = teamClub(cid), bonus = Math.round(P.job.sal * 12 * Math.max(0, TEAM_PAY[c.tier] - 1) * 0.5); return `<button data-c="${cid}"><span><b>${esc(c.t)}</b> <span style="color:var(--accent)">${teamStars(c.tier)}</span></span><small class="muted"> · ${c.country ? "🌍 " : "🇦🇿 "}${esc(clubPlace(c))}${bonus ? ` · illik bonus ~${fmtMoney(bonus)}` : ""}${c.tier > cur.tier ? " · daha güclü klub" : ""}</small></button>`; }).join("");
-    const s = sheet(`<div class="big">📨</div><p class="q">Transfer təklifləri</p><p class="small muted" style="text-align:center;margin-top:-6px">İndi: <b>${esc(cur.t)}</b> ${teamStars(cur.tier)} · ${esc(clubPlace(cur))}. Başqa şəhərə və ya ölkəyə keçəndə ailə və dostlardan uzaq düşəcəksən, komanda yoldaşların dəyişəcək.</p><div class="choices">${rows}<button data-c="">Qalıram, klubuma sadiqəm</button></div><button class="btn ghost close">Sonra qərar verərəm</button>`);
+  if (id === "retire") {
+    const s = sheet(`<div class="big">🏁</div><p class="q">Oyunçu karyerasını bitirmək istəyirsən?</p><p class="small muted" style="text-align:center">Müqavilə ləğv olunacaq, maaş dayanacaq. Sonra məşqçi ola və ya öz klubunu ala bilərsən.</p><div class="choices"><button data-y="1">Bəli, son oyunumu oynayıram</button></div><button class="btn ghost close">Xeyr, hələ oynayıram</button>`);
     s.el.querySelector(".close").onclick = s.close;
-    s.el.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+    s.el.querySelector("[data-y]").onclick = () => { s.close(); const r = teamRetire(); done("🏁", r.text, apply({ happy: 3 })); };
+    return;
+  }
+  if (id === "contract") {
+    const C = T.contract, cur = teamClub(T.club), ct = C && CONTRACT_TYPES.find(x => x.id === C.type);
+    const info = T.loan ? `İcarədəsən: ${esc(cur.t)}. Əsas klubun ${esc(teamClub(T.loan.from).t)}, mövsüm bitəndə qayıdırsan.` : C ? `${esc(cur.t)} · ${ct ? ct.t : C.years + " illik"} müqavilə · ${fmtMoney(C.wage)}/ay · ${C.until - P.age > 0 ? `bitməsinə ${C.until - P.age} il qalıb` : "bu il bitir"}` : "Müqavilə yoxdur.";
+    const s = sheet(`<div class="big">📝</div><p class="q">Müqavilə və agent</p><p class="small muted" style="text-align:center;margin-top:-6px">${info}</p><div class="choices"><button data-g="up">🔎 Agent: mənə yeni klub tap</button><button data-g="loan" ${T.loan ? "disabled" : ""}>🔄 Agent: icarəyə getmək istəyirəm (oyun vaxtı üçün)</button><button data-g="renew" ${T.loan ? "disabled" : ""}>✍️ Klubla yeni müqavilə danış</button></div><p class="small muted">Agentlə ildə bir dəfə danışmaq olar. Qısa müqavilə çox maaş, uzun müqavilə isə imza bonusu və əminlik verir.</p><button class="btn ghost close">Bağla</button>`);
+    s.el.querySelector(".close").onclick = s.close;
+    s.el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { if (!useAct()) return; s.close(); const r = teamAgent(b.dataset.g); log("📝 " + r.text); done("📝", r.text); });
+    return;
+  }
+  if (id === "offers") {
+    const cur = teamClub(T.loan ? T.loan.from : T.club);
+    const rows = T.offers.map((o, i) => { const c = teamClub(o.club), best = teamTerms(o).reduce((a, x) => Math.max(a, x.wage), 0); return `<button data-i="${i}"><span><b>${esc(c.t)}</b> <span style="color:var(--accent)">${teamStars(c.tier)}</span>${o.renew ? " · <b>uzatma</b>" : o.loan ? " · <b>icarə</b>" : ""}</span><small class="muted"> · ${c.country ? "🌍 " : "🇦🇿 "}${esc(clubPlace(c))} · ${o.loan ? "maaş əsas klubdan" : "maaş " + fmtMoney(best) + "/ay-a qədər"}${!o.renew && c.tier > cur.tier ? " · daha güclü klub" : ""}</small></button>`; }).join("");
+    const s = sheet(`<div class="big">📨</div><p class="q">${T.expiring ? "Müqavilən bitdi: təkliflər" : "Transfer təklifləri"}</p><p class="small muted" style="text-align:center;margin-top:-6px">İndi: <b>${esc(cur.t)}</b> ${teamStars(cur.tier)} · ${esc(clubPlace(cur))}. ${T.expiring ? "Cavab verməsən, agent 1 illik müqavilə imzalayacaq." : "Başqa şəhərə və ya ölkəyə keçəndə ailə və dostlardan uzaq düşəcəksən, komanda yoldaşların dəyişəcək."}</p><div class="choices">${rows}${T.expiring ? "" : `<button data-i="">Qalıram, klubuma sadiqəm</button>`}</div><button class="btn ghost close">Sonra qərar verərəm</button>`);
+    s.el.querySelector(".close").onclick = s.close;
+    s.el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
       s.close();
-      if (!b.dataset.c) { T.offers = []; const m = P.people.filter(p => p.alive && p.role === "komanda yoldaşı"); for (const x of m) x.rel = clamp(x.rel + 5); return done("💙", "Agentinə “yox” dedin. Azarkeşlər bunu eşidib tribunada adını yazdılar."); }
-      const r = teamTransfer(b.dataset.c); done(teamClub(b.dataset.c).country ? "✈️" : "🔁", r.text, apply({ happy: 8 }));
+      if (b.dataset.i === "") { T.offers = []; const m = P.people.filter(p => p.alive && p.role === "komanda yoldaşı"); for (const x of m) x.rel = clamp(x.rel + 5); return done("💙", "Agentinə “yox” dedin. Azarkeşlər bunu eşidib tribunada adını yazdılar."); }
+      termsSheet(T.offers[+b.dataset.i]);
     });
     return;
   }
@@ -502,9 +530,76 @@ function teamAction(id) {
     <button class="btn close">Bağla</button>`);
   s.el.querySelector(".close").onclick = s.close;
 }
+function termsSheet(o) {
+  const c = teamClub(o.club), terms = teamTerms(o);
+  const rows = terms.map(t => `<button data-k="${t.id}"><span><b>${t.t}</b> · ${fmtMoney(t.wage)}/ay${t.sign ? ` · imza bonusu ${fmtMoney(t.sign)}` : ""}</span><small class="muted"> · ${esc(t.note)}</small></button>`).join("");
+  const s = sheet(`<div class="big">${c.country ? "✈️" : "✍️"}</div><p class="q">${esc(c.t)}: müqavilə şərtləri</p><p class="small muted" style="text-align:center;margin-top:-6px">${teamStars(c.tier)} · ${esc(clubPlace(c))}</p><div class="choices">${rows}</div><button class="btn ghost close">Geri</button>`);
+  s.el.querySelector(".close").onclick = s.close;
+  s.el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { s.close(); const r = teamSign(o, b.dataset.k); save(); const t = sheet(`<div class="big">${c.country && !o.renew ? "✈️" : "✍️"}</div><p class="q">${esc(r.text)}</p><div class="fx">${fxChips(apply({ happy: o.renew ? 4 : 8 }))}</div><button class="btn close">Yaxşı</button>`); t.el.querySelector(".close").onclick = () => { t.close(); renderGame(); }; });
+}
+// ---------- a club of your own (js/club.js) ----------
+function clubDone(icon, text) { save(); const s = sheet(`<div class="big">${icon}</div><p class="q">${esc(text)}</p><button class="btn close">Yaxşı</button>`); s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); }; }
+function clubBuySheet(sport) {
+  sport = sport || (P.team && P.team.sport) || "futbol";
+  const tabs = Object.keys(TEAM_CLUBS).map(k => `<button type="button" class="btn ${k === sport ? "" : "ghost"}" style="padding:6px 12px" data-s="${k}">${SPORTS[k].icon} ${esc(SPORTS[k].t)}</button>`).join("");
+  const rows = clubsForSale(sport).map(({ c, price }) => `<button data-c="${c.id}" ${P.money < price ? "disabled" : ""}><span><b>${esc(c.t)}</b> <span style="color:var(--accent)">${teamStars(c.tier)}</span></span><small class="muted"> · ${esc(c.city)} · ${fmtMoney(price)}${P.team && P.team.hist.some(h => h.club === c.id) ? " · köhnə klubun" : ""}</small></button>`).join("");
+  const s = sheet(`<div class="big">🏟️</div><p class="q">Klub al və ya qur</p><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px">${tabs}</div><p class="small muted" style="text-align:center">Kapitalın: ${fmtMoney(P.money)}. Klubun öz büdcəsi olacaq: bilet, sponsor və mükafat gəliri; maaş və saxlanma xərci.</p><div class="choices">${rows}<button data-c="" ${P.money < CLUB_FOUND ? "disabled" : ""}><span><b>Sıfırdan yeni klub qur</b></span><small class="muted"> · ${esc(P.city)} · ${fmtMoney(CLUB_FOUND)} · həvəskar heyət</small></button></div><button class="btn ghost close">Bağla</button>`);
+  s.el.querySelector(".close").onclick = s.close;
+  s.el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { s.close(); clubBuySheet(b.dataset.s); });
+  s.el.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { s.close(); const r = clubBuy(sport, b.dataset.c || null); clubDone(r.ok ? "🏟️" : "🙅", r.text); });
+}
+function clubAction(id) {
+  const O = P.own; if (!O) return;
+  const posT = p => (teamPos(p.pos, O.sport) || { t: "" }).t;
+  if (id === "view") {
+    const core = new Set(clubCore().map(p => p.id));
+    const sq = O.squad.slice().sort((a, b) => b.r - a.r).map(p => `<tr><td style="text-align:left">${esc(p.name)}${core.has(p.id) ? "" : " <small class='muted'>(ehtiyat)</small>"}<br><small class="muted">${esc(posT(p))} · ${fmtMoney(p.wage)}/ay</small></td><td>${p.age}</td><td>${p.r}</td><td><button class="btn ghost" style="padding:2px 8px" data-sell="${p.id}">Sat</button></td></tr>`).join("");
+    const hist = O.hist.slice().reverse().map(h => `<tr><td>${h.age}</td><td>${h.place === 1 ? "🏆 1" : h.place}</td><td>${fmtMoney(h.net)}</td><td>${fmtNum(h.fans)}</td></tr>`).join("");
+    const s = sheet(`<div class="big">${SPORTS[O.sport].icon}</div><p class="q">${esc(O.t)}</p>
+      <p class="small muted" style="text-align:center;margin-top:-6px">${teamStars(Math.min(5, O.tier))} · ${esc(O.city)} · güc ${clubStrength()}/100 · azarkeş ${fmtNum(O.fans)} · büdcə <b>${fmtMoney(O.budget)}</b></p>
+      <p class="small">İllik xərc: maaşlar ${fmtMoney(clubWages() * 12)}, saxlanma ${fmtMoney(clubUpkeep())}. Klubun dəyəri ~${fmtMoney(clubWorth())}.</p>
+      <p class="sec-h">Heyət (${O.squad.length})</p><div style="overflow-x:auto"><table class="stats"><tr><th>Oyunçu</th><th>Yaş</th><th>Güc</th><th></th></tr>${sq}</table></div>
+      ${hist ? `<p class="sec-h">Mövsümlər</p><div style="overflow-x:auto"><table class="stats"><tr><th>Yaşın</th><th>Yer</th><th>Nəticə</th><th>Azarkeş</th></tr>${hist}</table></div>` : `<p class="small muted">İlk mövsüm hələ bitməyib.</p>`}
+      <button class="btn close">Bağla</button>`);
+    s.el.querySelector(".close").onclick = s.close;
+    s.el.querySelectorAll("[data-sell]").forEach(b => b.onclick = () => { s.close(); const r = clubSellPlayer(b.dataset.sell); clubDone(r.ok ? "💰" : "🙅", r.text); });
+    return;
+  }
+  if (id === "market") {
+    const rows = O.market.map(p => `<button data-b="${p.id}" ${O.budget < p.val ? "disabled" : ""}><span><b>${esc(p.name)}</b> · ${esc(posT(p))}, ${p.age} yaş · güc ${p.r}</span><small class="muted"> · qiymət ${fmtMoney(p.val)} · maaş ${fmtMoney(p.wage)}/ay</small></button>`).join("");
+    const s = sheet(`<div class="big">🔁</div><p class="q">Transfer bazarı</p><p class="small muted" style="text-align:center;margin-top:-6px">Büdcə: ${fmtMoney(O.budget)} · heyətin gücü ${clubStrength()}. Bazar hər mövsüm yenilənir.</p><div class="choices">${rows || "<p class='small muted'>Bazar boşdur.</p>"}</div><button class="btn ghost close">Bağla</button>`);
+    s.el.querySelector(".close").onclick = s.close;
+    s.el.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { s.close(); const r = clubBuyPlayer(b.dataset.b); clubDone(r.ok ? "✍️" : "🙅", r.text); });
+    return;
+  }
+  if (id === "fac") {
+    const rows = Object.entries(CLUB_FAC).map(([k, f]) => { const lv = O.fac[k], cost = f.cost[lv + 1]; return `<button data-f="${k}" ${lv >= 5 || O.budget < cost ? "disabled" : ""}><span>${f.icon} <b>${f.t}</b> · səviyyə ${lv}/5</span><small class="muted"> · ${lv >= 5 ? "ən yüksək səviyyə" : `yeniləmə ${fmtMoney(cost)}`} · ${esc(f.what)} · saxlanma ${fmtMoney(f.up)}/il hər səviyyəyə</small></button>`; }).join("");
+    const s = sheet(`<div class="big">🏗️</div><p class="q">İnfrastruktur</p><p class="small muted" style="text-align:center;margin-top:-6px">Pul klubun büdcəsindən çıxır: ${fmtMoney(O.budget)}.</p><div class="choices">${rows}</div><button class="btn ghost close">Bağla</button>`);
+    s.el.querySelector(".close").onclick = s.close;
+    s.el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { s.close(); const r = clubUpgrade(b.dataset.f); clubDone(r.ok ? CLUB_FAC[b.dataset.f].icon : "🙅", r.text); });
+    return;
+  }
+  if (id === "money") {
+    const ins = [10000, 50000, 250000, 1000000].filter(v => v <= P.money), outs = [10000, 50000, 250000].filter(v => v <= O.budget);
+    const s = sheet(`<div class="big">💼</div><p class="q">Maliyyə</p><p class="small muted" style="text-align:center;margin-top:-6px">Sənin pulun: ${fmtMoney(P.money)} · klubun büdcəsi: ${fmtMoney(O.budget)}. İndiyədək qoymusan ${fmtMoney(O.invested)}, götürmüsən ${fmtMoney(O.dividends)}.</p>
+      <p class="sec-h">Kluba pul qoy</p><div class="choices">${ins.map(v => `<button data-in="${v}">+ ${fmtMoney(v)}</button>`).join("") || "<p class='small muted'>Cibində kifayət qədər pul yoxdur.</p>"}</div>
+      <p class="sec-h">Klubdan pul çək</p><div class="choices">${outs.map(v => `<button data-out="${v}">− ${fmtMoney(v)}</button>`).join("") || "<p class='small muted'>Büdcədə çəkiləcək pul yoxdur.</p>"}</div>
+      <button class="btn ghost close">Bağla</button>`);
+    s.el.querySelector(".close").onclick = s.close;
+    s.el.querySelectorAll("[data-in]").forEach(b => b.onclick = () => { s.close(); clubDone("💼", clubInject(+b.dataset.in).text); });
+    s.el.querySelectorAll("[data-out]").forEach(b => b.onclick = () => { s.close(); const r = clubWithdraw(+b.dataset.out); if (r.fans) O.fans = Math.round(O.fans * 0.97); clubDone("💼", r.text); });
+    return;
+  }
+  if (id === "sell") {
+    const s = sheet(`<div class="big">🤝</div><p class="q">${esc(O.t)} klubunu satmaq?</p><p class="small muted" style="text-align:center">Alıcı ${fmtMoney(clubWorth())} təklif edir (azarkeşlər, infrastruktur, heyət və borclar nəzərə alınıb).</p><div class="choices"><button data-y="1">Satıram</button></div><button class="btn ghost close">Xeyr</button>`);
+    s.el.querySelector(".close").onclick = s.close;
+    s.el.querySelector("[data-y]").onclick = () => { s.close(); clubDone("🤝", clubSell().text); };
+  }
+}
 function workAction(id) {
   if (id === "invest") return investPicker();
   if (id === "move") return movePicker();
+  if (id === "club") return clubBuySheet();
   if (id === "trade") return tradeSheet();
   if (!useAct()) return;
   let r;
@@ -880,7 +975,8 @@ function panelMe() {
       ${P.pol ? `<dt>Siyasət</dt><dd>${esc(PARTIES[P.pol.party].t)}${P.pol.office ? " · <b>" + esc(OFFICES[P.pol.office].t) + "</b>" : ""} · nüfuz ${P.pol.rep}/100${(P.pol.ran || []).length ? `<br><small>Seçkilər: ${P.pol.ran.slice(-5).map(x => `${x.age} yaş, ${OFFICES[x.office].t.toLowerCase().replace("üzvü", "").replace("millət vəkili", "Məclis").trim()}: ${x.pct}% ${x.win ? "✅" : "❌"}`).join("; ")}</small>` : ""}${P.pres && P.pres.ended ? `<br><small>Prezident olub: ${P.pres.years} il (${esc(P.pres.reason)})</small>` : ""}</dd>` : ""}
       ${(P.mem || []).length ? `<dt>Xatirələr</dt><dd>${P.mem.slice(-8).reverse().map(m => `<div>${m.feel > 0 ? "🌤️" : m.feel < 0 ? "🌧️" : "☁️"} <small>${m.age} yaş:</small> ${esc(m.t)}</div>`).join("")}</dd>` : ""}
       ${P.age >= 3 ? `<dt>Əşyaların</dt><dd>${Object.keys(P.owned || {}).map(k => { const it = ITEMS.find(x => x.own === k); return it ? `${it.icon} ${esc(it.t)}` : ""; }).filter(Boolean).join(" · ") || "—"}${ITEMS.filter(it => it.need && P.age >= it.age[0] && !owns(it.own)).map(it => `<br><small style="color:var(--bad)">${it.icon} ${esc(it.need)}</small>`).join("")}</dd>` : ""}
-      ${P.team && P.team.seasons.length ? (() => { const tt = teamTotals(), c = teamClub(P.team.club); return `<dt>Komanda</dt><dd>${P.team.active ? `${esc(c.t)} (${esc(clubPlace(c))})${P.team.pos ? " · " + esc(teamPos(P.team.pos).t) : ""}${P.team.captain ? " · kapitan" : ""}` : "karyera bitib"} · ${tt.apps} oyun, ${TEAM_STATS[P.team.sport].slice(0, 2).map(([k, n]) => tt[k] + " " + n).join(", ")}</dd>`; })() : ""}
+      ${P.team && P.team.seasons.length ? (() => { const tt = teamTotals(), c = teamClub(P.team.club); return `<dt>Komanda</dt><dd>${P.team.active ? `${esc(c.t)} (${esc(clubPlace(c))})${P.team.pos ? " · " + esc(teamPos(P.team.pos).t) : ""}${P.team.captain ? " · kapitan" : ""}${P.team.contract ? ` · müqavilə ${P.team.contract.until - P.age > 0 ? P.team.contract.until - P.age + " il" : "bu il bitir"}` : ""}${P.team.loan ? " · icarədə" : ""}` : "karyera bitib"} · ${tt.apps} oyun, ${TEAM_STATS[P.team.sport].slice(0, 2).map(([k, n]) => tt[k] + " " + n).join(", ")}</dd>`; })() : ""}
+      ${P.own ? `<dt>Klubum</dt><dd>${SPORTS[P.own.sport].icon} ${esc(P.own.t)} · büdcə ${fmtMoney(P.own.budget)} · ${P.own.hist.filter(h => h.place === 1).length} çempionluq</dd>` : ""}
       ${P.sport ? `<dt>İdman</dt><dd>${SPORTS[P.sport.id].icon} ${SPORTS[P.sport.id].t} · ${P.sport.start} yaşdan${P.sport.active ? ` · səviyyə ${sportLevel()}/100${P.sport.inj ? " · 🩹 zədəli" : ""}` : ` · ${P.sport.ended} yaşda bitirdi (${esc(P.sport.reason || "")})`}${P.sport.medals.length ? `<br><small>Medallar: ${["🥇", "🥈", "🥉"].map((m, i) => { const n = P.sport.medals.filter(x => x.place === i).length; return n ? m + "×" + n : ""; }).filter(Boolean).join(" ")} · ən yaxşı nəticə: ${P.sport.best >= 0 ? SPORT_COMP[P.sport.best][0] : "—"}</small>` : ""}</dd>` : ""}
       ${P.lic && (P.lic.cpl || P.lic.atpl || P.lic.surucu) ? `<dt>Lisenziyalar</dt><dd>${[P.lic.surucu ? "Sürücülük" : "", P.lic.ppl ? "PPL" : "", P.lic.cpl ? "CPL" : "", P.lic.atpl ? "ATPL" : ""].filter(Boolean).join(" · ")}</dd>` : ""}
       ${P.hours ? `<dt>Uçuş saatı</dt><dd>${P.hours.toLocaleString("az")}</dd>` : ""}

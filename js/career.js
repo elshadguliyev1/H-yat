@@ -92,6 +92,7 @@ function promote(force) {
 function salaryMonthly() {
   if (!P.job || P.job.susp) return 0;
   if (P.job.id === "biznes") return P.job.income || 0;
+  if (P.team && P.team.contract && teamOn()) return P.team.contract.wage; // a club player lives on the contract (js/team.js)
   const s = P.job.sal || 0;
   const w = Math.round(s * wageFactor(P.job.id)); // local wage level (js/place.js)
   return P.age < 18 && CAREERS[P.job.id].plain ? Math.round(w / 2) : w; // under 18: part-time only
@@ -130,6 +131,7 @@ function jobTick() {
   if (c.track === "aviation") P.hours = (P.hours || 0) + rnd(600, 850);
   if (c.unstable) { const months = rnd(5, 11); j.monthsWorked = months; }
   if (j.id === "biznes") { const base = [800, 3000, 9000, 25000, 80000][j.lv]; j.income = Math.round(base * (0.3 + R() * 1.4) * (P.st.smarts / 70)); if (chance(0.12)) { j.income = -Math.round(base * 0.8); log("📉 Biznes bu il ziyana düşdü."); } }
+  if (teamOn()) return; // a club player: the contract, the season and the end of the career live in js/team.js
   if (j.id === "futbolcu" && P.age >= 33 && chance((P.age - 32) / 5)) { endJob("təqaüdə çıxdı"); log("⚽ Futbol karyerasını bitirdi. Stadion ayaq üstə alqışladı."); return; }
   // company in crisis → layoffs
   if (j.company < 18 && c.track === "business" && chance(0.35)) { j.income = -Math.round(Math.abs(j.income || 0) * 0.6 + 1000); log("📉 Bazar çökdü: biznes bu il ziyana işlədi."); apply({ happy: -8 }); }
