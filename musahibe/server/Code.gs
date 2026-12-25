@@ -57,8 +57,8 @@ function route_(q) {
       if (!admin) rs = rs.filter(r => r.rest === me.rest);
       return { records: rs, user: pub_(me), rests: RESTORANLAR };
     }
-    case "save": need(); return { record: lock_(() => saveRec_(q.record, me)) };
-    case "delete": need(); lock_(() => delRow_(R_SHEET, R_COLS, "id", String(q.id))); return {};
+    case "save": return { record: lock_(() => saveRec_(q.record, me)) };
+    case "delete": lock_(() => delRec_(String(q.id), me)); return {};
     case "bulk": need(); return { added: lock_(() => bulk_(q.records, me)) };
     case "users": need(); return { users: users_().map(pub_) };
     case "userSave": need(); lock_(() => saveUser_(q.user || {})); return { users: users_().map(pub_) };
@@ -135,13 +135,23 @@ function checkRec_(r) {
   if (RESTORANLAR.indexOf(r.rest) < 0) throw new Error("Restoran yanlışdır: " + r.rest);
   if (STAGES.indexOf(r.stage) < 0) throw new Error("Status yanlışdır");
 }
+// Restoran istifadəçisi yalnız öz restoranının qeydlərini əlavə edə, dəyişə və silə bilər.
+function own_(me, rest) { if (me.role !== "admin" && rest !== me.rest) throw new Error("Bu qeyd sizin restorana aid deyil"); }
 function saveRec_(rec, me) {
   checkRec_(rec);
+  own_(me, rec.rest);
   const sh = sheet_(ss_(), R_SHEET, R_COLS);
   const ex = rows_(R_SHEET, R_COLS).find(r => r.id === String(rec.id));
+  if (ex) own_(me, ex.rest);
   const o = Object.assign({}, rec, { id: String(rec.id), updated: Date.now(), by: me.username, created: ex ? ex.created : (rec.created || Date.now()) });
   writeRow_(sh, ex ? ex._row : 0, R_COLS, o);
   return recOut_(o);
+}
+function delRec_(id, me) {
+  const r = rows_(R_SHEET, R_COLS).find(o => String(o.id) === id);
+  if (!r) throw new Error("Qeyd tapılmadı");
+  own_(me, r.rest);
+  sheet_(ss_(), R_SHEET, R_COLS).deleteRow(r._row);
 }
 function bulk_(list, me) {
   if (!Array.isArray(list)) return 0;

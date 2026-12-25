@@ -75,7 +75,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--or)}
 .flow button small{display:block;font-weight:600;font-size:11.5px;opacity:.8}
 .flow button.ok{background:var(--ok);border-color:var(--ok);color:#fff} .flow button.no{color:var(--err)} .flow button.done{background:var(--tl);border-color:var(--tl);color:#fff}
 .flow .undo{flex:0 0 auto;min-width:0;border:0;background:none;color:var(--mut);font-size:12.5px;text-decoration:underline}
-.ro .flow button{cursor:default}
+
 .empty{text-align:center;color:var(--mut);padding:40px 10px;font-size:15px;line-height:1.5}
 .note{font-size:12.5px;color:var(--mut);line-height:1.45;margin-top:4px}
 .dock{position:fixed;left:0;right:0;bottom:0;background:rgba(255,248,237,.96);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:9}
@@ -128,7 +128,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
   </div>
   <div class="tabs">
     <button class="tab on" data-tab="inv">Çağırılanlar<span class="badge" id="cntI">0</span></button>
-    <button class="tab adm" data-tab="form">＋ Qeydiyyat</button>
+    <button class="tab" data-tab="form">＋ Qeydiyyat</button>
     <button class="tab" data-tab="list">Siyahı<span class="badge" id="cnt">0</span></button>
   </div>
 </header>
@@ -136,7 +136,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
 <main>
 <!-- INVITES -->
 <section id="v-inv">
-  <div class="card adm">
+  <div class="card">
     <h2 id="invTitle">Müsahibəyə çağır</h2>
     <form id="fi" novalidate autocomplete="off">
       <label class="f" data-k="iname"><span>Ad Soyad <i class="req">*</i></span><input type="text" id="iname" placeholder="Məs: Aysel Məmmədova" autocapitalize="words"><div class="err-msg">Ad və soyadı yazın</div></label>
@@ -145,7 +145,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
         <div class="seg" id="ishift"><button type="button" data-v="Full-time">Full-time</button><button type="button" data-v="Part-time">Part-time</button></div>
         <div class="err-msg">Full-time və ya Part-time seçin</div></div>
       <label class="f part" id="ipartBox" data-k="ipart"><span>Hansı saatlarda işləyə bilər? <i class="req">*</i></span><input type="text" id="ipart" placeholder="Məs: həftəiçi 16:00–23:00"><div class="err-msg">Part-time üçün saatı yazın</div></label>
-      <label class="f" data-k="irest"><span>Hansı restoran üçün <i class="req">*</i></span><select id="irest" class="rsel"></select><div class="err-msg">Restoranı seçin</div></label>
+      <label class="f adm" data-k="irest"><span>Hansı restoran üçün <i class="req">*</i></span><select id="irest" class="rsel"></select><div class="err-msg">Restoranı seçin</div></label>
       <div class="grid2">
         <label class="f" data-k="idt"><span>Müsahibə tarixi <i class="req">*</i></span><input type="date" id="idt"><div class="err-msg">Tarixi seçin</div></label>
         <label class="f"><span>Saat</span><input type="time" id="itm" step="900"></label>
@@ -186,7 +186,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
     </div>
     <div class="card">
       <h2>Müsahibə</h2>
-      <label class="f" data-k="rest"><span>Hansı restoran üçün <i class="req">*</i></span><select id="rest" class="rsel"></select><div class="err-msg">Restoranı seçin</div></label>
+      <label class="f adm" data-k="rest"><span>Hansı restoran üçün <i class="req">*</i></span><select id="rest" class="rsel"></select><div class="err-msg">Restoranı seçin</div></label>
       <div class="grid2">
         <label class="f" data-k="idate"><span>Müsahibə tarixi <i class="req">*</i></span><input type="date" id="idate"><div class="err-msg">Tarixi seçin</div></label>
         <label class="f"><span>Qeyd</span><input type="text" id="note" placeholder="İstəyə bağlı"></label>
@@ -229,7 +229,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
 
 <dialog id="users">
   <h3>İstifadəçilər</h3>
-  <p>Hər restoran üçün giriş yaradın. Restoran yalnız öz məlumatını görür, dəyişiklik edə bilmir.</p>
+  <p>Hər restoran üçün giriş yaradın. Restoran istifadəçisi yalnız öz restoranının məlumatlarını görür və idarə edir: çağırır, qeydiyyata alır, tibb/sənəd qeyd edir.</p>
   <div class="ulist" id="ulist"></div>
   <form id="uf" novalidate autocomplete="off">
     <h3 style="font-size:15px" id="ufTitle">Yeni istifadəçi</h3>
@@ -308,7 +308,7 @@ function showApp() {
   document.body.classList.remove("login"); $("#v-login").classList.add("hidden"); $("#app").classList.remove("hidden");
   document.body.classList.toggle("ro", !isAdmin());
   $("#who").textContent = isAdmin() ? `Admin · ${me.username}` : `${me.rest} · ${me.username}`;
-  $("#menuWho").textContent = isAdmin() ? `Siz admin kimi daxil olmusunuz (${me.username}). Bütün restoranları görürsünüz.` : `${me.rest} restoranı kimi daxil olmusunuz (${me.username}). Yalnız bu restoranın məlumatlarını görürsünüz.`;
+  $("#menuWho").textContent = isAdmin() ? `Siz admin kimi daxil olmusunuz (${me.username}). Bütün restoranları görürsünüz.` : `${me.rest} restoranı kimi daxil olmusunuz (${me.username}). Bu restoranın müsahibə və qeydiyyatlarını aparırsınız.`;
   fillRests(); resetForm(); resetInv(); tab("inv"); render();
   const old = oldLocal(); $("#migBtn").classList.toggle("hidden", !(isAdmin() && old.length)); $("#migBtn").textContent = `⬆ Köhnə qeydləri serverə köçür (${old.length})`;
 }
@@ -335,7 +335,7 @@ $$(".rfilter").forEach(s => s.onchange = render);
 
 // ── tabs ──
 $$(".tab").forEach(b => b.onclick = () => tab(b.dataset.tab));
-function tab(t) { if (t === "form" && !isAdmin()) t = "inv"; $$(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); ["inv", "form", "list"].forEach(v => $("#v-" + v).classList.toggle("hidden", v !== t)); scrollTo(0, 0); }
+function tab(t) { $$(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); ["inv", "form", "list"].forEach(v => $("#v-" + v).classList.toggle("hidden", v !== t)); scrollTo(0, 0); }
 
 // ── segmented ──
 function setSeg(id, v) { $$(`#${id} button`).forEach(x => x.classList.toggle("on", x.dataset.v === v));
@@ -369,7 +369,7 @@ async function withBtn(btn, fn) { if (btn.disabled) return; const t = btn.textCo
 // ── registration form ──
 function resetForm() { $("#f").reset(); setSeg("shift", ""); $("#slots").innerHTML = ""; addSlot(); $("#idate").value = today(); fillRestVal("#rest");
   $$("#f [data-k]").forEach(w => w.classList.remove("bad")); editId = null; regFrom = null; $("#editLbl").textContent = "✏️ Redaktə:"; $("#editBar").classList.remove("show"); $("#saveBtn").textContent = "✓ Qeydiyyata al"; }
-function fillRestVal(sel) { const last = localStorage.getItem("musahibe_lastRest") || ""; $(sel).value = RESTS.includes(last) ? last : ""; }
+function fillRestVal(sel) { if (me && !isAdmin()) { $(sel).value = me.rest; return; } const last = localStorage.getItem("musahibe_lastRest") || ""; $(sel).value = RESTS.includes(last) ? last : ""; }
 $("#f").onsubmit = e => { e.preventDefault(); withBtn($("#saveBtn"), async () => {
   const r = { name: $("#name").value.trim().replace(/\s+/g, " "), dob: $("#dob").value, phone: normPhone($("#phone").value), shift: segVal("shift"), rest: $("#rest").value, idate: $("#idate").value, note: $("#note").value.trim(), slots: [], partNote: "", medDate: $("#medDate").value, docsDate: $("#docsDate").value };
   const bad = [];
@@ -403,10 +403,9 @@ function startReg(x) { tab("form"); resetForm(); regFrom = x.id; $("#name").valu
 $("#cancelEdit").onclick = () => { const back = regFrom ? "inv" : "list"; resetForm(); tab(back); };
 
 // ── status flow (hired) ──
-function flow(x) { const b = (a, cls, html) => `<button class="${cls}" data-id="${x.id}" data-act="${a}" ${isAdmin() ? "" : "disabled"}>${html}</button>`;
-  const ro = !isAdmin();
-  return `<div class="flow">${b("med", x.medDate ? "done" : "", x.medDate ? `🩺 Tibbə göndərildi<small>${fmtD(x.medDate)}</small>` : (ro ? "🩺 Tibbə göndərilməyib" : "🩺 Tibbə göndərildi?"))}${b("docs", x.docsDate ? "done" : "", x.docsDate ? `📄 Sənəd təhvil verdi<small>${fmtD(x.docsDate)}</small>` : (ro ? "📄 Sənəd təhvil verilməyib" : "📄 Sənədləri təhvil verdi?"))}</div>`; }
-async function act(id, a) { if (!isAdmin()) return; const x = data.find(r => r.id === id); if (!x) return;
+function flow(x) { const b = (a, cls, html) => `<button class="${cls}" data-id="${x.id}" data-act="${a}">${html}</button>`;
+  return `<div class="flow">${b("med", x.medDate ? "done" : "", x.medDate ? `🩺 Tibbə göndərildi<small>${fmtD(x.medDate)}</small>` : "🩺 Tibbə göndərildi?")}${b("docs", x.docsDate ? "done" : "", x.docsDate ? `📄 Sənəd təhvil verdi<small>${fmtD(x.docsDate)}</small>` : "📄 Sənədləri təhvil verdi?")}</div>`; }
+async function act(id, a) { const x = data.find(r => r.id === id); if (!x) return;
   const k = a === "med" ? "medDate" : "docsDate", nm = a === "med" ? "Tibbə göndərilmə" : "Sənəd təhvili", rec = { ...x };
   if (x[k]) { if (!(await ask(`${nm} qeydi silinsin?`, `${x.name} üçün ${fmtD(x[k])} tarixli qeyd silinəcək.`, "Bəli, sil"))) return; rec[k] = ""; await persist(rec, `${nm} qeydi silindi`); }
   else { rec[k] = today(); await persist(rec, `${x.name}: ${a === "med" ? "tibbə göndərildi" : "sənədləri təhvil verdi"} ✓`); } }
@@ -443,27 +442,26 @@ function renderInv() {
   const b = (x, a, cls, html) => `<button class="${cls}" data-id="${x.id}" data-ia="${a}">${html}</button>`;
   $("#iitems").innerHTML = list.length ? list.map(x => {
     let pill;
-    if (x.stage === "invited") pill = x.inviteDate === t ? `<span class="pill p-med">Bu gün</span>` : x.inviteDate < t ? `<span class="pill p-fail">Tarixi keçib${isAdmin() ? " — nəticəni qeyd edin" : ""}</span>` : `<span class="pill p-wait">Gözlənilir</span>`;
+    if (x.stage === "invited") pill = x.inviteDate === t ? `<span class="pill p-med">Bu gün</span>` : x.inviteDate < t ? `<span class="pill p-fail">Tarixi keçib — nəticəni qeyd edin</span>` : `<span class="pill p-wait">Gözlənilir</span>`;
     else pill = `<span class="pill ${PC[OUT[x.stage]]}">${OUT[x.stage]}</span>`;
     let acts = "";
-    if (isAdmin()) {
+    {
       if (x.stage === "invited") acts = `<div class="flow">${b(x, "came", "ok", "✓ Gəldi — qeydiyyata al")}${b(x, "noshow", "no", "✗ Gəlmədi")}${b(x, "failed", "no", "Keçmədi")}</div><div class="ibtn">${b(x, "edit", "", "✏️ Redaktə")}${b(x, "del", "del", "🗑 Sil")}</div>`;
       else if (x.stage === "hired") acts = `<div class="ibtn">${b(x, "view", "", "Siyahıda bax →")}</div>`;
       else acts = `<div class="flow">${b(x, "re", "", "🔁 Yenidən çağır")}${b(x, "undo", "undo", "Geri al")}</div><div class="ibtn">${b(x, "del", "del", "🗑 Sil")}</div>`;
-    } else if (x.stage === "hired") acts = `<div class="ibtn">${b(x, "view", "", "Siyahıda bax →")}</div>`;
+    }
     const sh = x.stage === "hired" ? (x.shift === "Part-time" ? "Part-time — " + slotText(x.slots, x.partNote) : x.shift) : x.shift + (x.partText ? " — " + x.partText : "");
     return `<div class="item inv ${x.stage}">
       <div class="ih"><div class="iname">${esc(x.name)}</div><span class="itag">${esc(x.rest)}</span></div>
       <div class="imeta">📞 <a href="tel:${esc(String(x.phone).replace(/\s/g, ""))}"><b>${esc(x.phone)}</b></a><br>🕒 ${esc(sh)}<br>📅 Müsahibə: <b>${fmtD(x.inviteDate)}</b>${x.inviteTime ? " · " + esc(x.inviteTime) : ""}</div>
       ${pill}${acts}</div>`; }).join("")
-    : `<div class="empty">${ifilter === "Gözlənilir" ? (isAdmin() ? "Gözlənilən müsahibə yoxdur.<br>Yuxarıdakı formadan namizəd əlavə edin." : "Hazırda bu restoran üçün gözlənilən müsahibə yoxdur.") : "Bu bölmədə qeyd yoxdur"}</div>`;
+    : `<div class="empty">${ifilter === "Gözlənilir" ? "Gözlənilən müsahibə yoxdur.<br>Yuxarıdakı formadan namizəd əlavə edin." : "Bu bölmədə qeyd yoxdur"}</div>`;
   $$("[data-ia]").forEach(el => el.onclick = () => iact(el.dataset.id, el.dataset.ia));
 }
 function loadInv(x, title) { tab("inv"); resetInv(); invEdit = x.id; const re = title.startsWith("🔁"); $("#iname").value = x.name; $("#iphone").value = x.phone; setSeg("ishift", x.shift); $("#ipart").value = x.partText || ""; $("#irest").value = x.rest;
   $("#idt").value = re ? "" : x.inviteDate; $("#itm").value = re ? "" : (x.inviteTime || ""); $("#invTitle").textContent = title + " " + x.name; $("#invSave").textContent = "✓ Yadda saxla"; $("#invCancel").classList.remove("hidden"); scrollTo(0, 0); if (re) $("#idt").focus(); }
 async function iact(id, a) { const x = data.find(r => r.id === id); if (!x) return;
   if (a === "view") { tab("list"); sfilter = "Bütün statuslar"; $("#frest").value = ""; $("#q").value = x.name; render(); return; }
-  if (!isAdmin()) return;
   if (a === "came") return startReg(x);
   if (a === "edit") return loadInv(x, "✏️ Redaktə:");
   if (a === "re") return loadInv(x, "🔁 Yenidən çağır:");
@@ -489,8 +487,8 @@ function render() {
     <div class="ih"><div class="iname">${esc(x.name)}</div><span class="itag">${esc(x.rest)}</span></div>
     <div class="imeta">📞 <a href="tel:${esc(String(x.phone).replace(/\s/g, ""))}"><b>${esc(x.phone)}</b></a> · 🎂 ${fmtD(x.dob)} (${age(x.dob)} yaş)<br>🕒 <b>${esc(x.shift)}</b>${x.shift === "Part-time" ? " — " + esc(slotText(x.slots, x.partNote)) : ""}<br>📅 Müsahibə: ${fmtD(x.idate)}${x.note ? "<br>📝 " + esc(x.note) : ""}</div>
     <span class="pill ${PC[status(x)]}">${status(x)}</span>${flow(x)}
-    <div class="ibtn adm"><button data-e="${x.id}">✏️ Redaktə</button><button class="del" data-d="${x.id}">🗑 Sil</button></div></div>`).join("")
-    : `<div class="empty">${H.length ? "Axtarışa uyğun qeyd yoxdur" : isAdmin() ? "Hələ qeydiyyatda heç kim yoxdur.<br>“Çağırılanlar”dan “Gəldi — qeydiyyata al” basın və ya “＋ Qeydiyyat”dan əlavə edin." : "Hələ bu restoran üçün qeydiyyata alınan yoxdur."}</div>`;
+    <div class="ibtn"><button data-e="${x.id}">✏️ Redaktə</button><button class="del" data-d="${x.id}">🗑 Sil</button></div></div>`).join("")
+    : `<div class="empty">${H.length ? "Axtarışa uyğun qeyd yoxdur" : "Hələ qeydiyyatda heç kim yoxdur.<br>“Çağırılanlar”dan “Gəldi — qeydiyyata al” basın və ya “＋ Qeydiyyat”dan əlavə edin."}</div>`;
   $$("[data-act]").forEach(b => b.onclick = () => act(b.dataset.id, b.dataset.act));
   $$("[data-e]").forEach(b => b.onclick = () => edit(b.dataset.e)); $$("[data-d]").forEach(b => b.onclick = () => del(b.dataset.d));
 }
