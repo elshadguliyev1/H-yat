@@ -16,7 +16,7 @@ const RESTORANLAR = ["Ağ Şəhər", "Əhmədli", "Fəvvarələr Meydanı", "Gə
 const SESSIYA_GUN = 30;
 
 const R_SHEET = "Namizədlər", U_SHEET = "İstifadəçilər";
-const R_COLS = ["id", "stage", "name", "phone", "dob", "shift", "slots", "partNote", "partText", "rest", "inviteDate", "inviteTime", "idate", "medDate", "docsDate", "note", "created", "updated", "by", "hiredAt"];
+const R_COLS = ["id", "stage", "name", "phone", "dob", "shift", "slots", "partNote", "partText", "rest", "inviteDate", "inviteTime", "idate", "medDate", "docsDate", "note", "created", "updated", "by", "hiredAt", "src"];
 const U_COLS = ["username", "salt", "hash", "role", "rest", "created"];
 const STAGES = ["invited", "noshow", "failed", "hired"];
 
@@ -54,7 +54,7 @@ function route_(q) {
   switch (a) {
     case "list": {
       let rs = rows_(R_SHEET, R_COLS).map(recOut_);
-      if (!admin) rs = rs.filter(r => r.rest === me.rest);
+      if (!admin) rs = rs.filter(r => sees_(me, r));
       return { records: rs, user: pub_(me), rests: RESTORANLAR };
     }
     case "save": return { record: lock_(() => saveRec_(q.record, me)) };
@@ -135,22 +135,24 @@ function checkRec_(r) {
   if (RESTORANLAR.indexOf(r.rest) < 0) throw new Error("Restoran yanlışdır: " + r.rest);
   if (STAGES.indexOf(r.stage) < 0) throw new Error("Status yanlışdır");
 }
-// Restoran istifadəçisi yalnız öz restoranının qeydlərini əlavə edə, dəyişə və silə bilər.
-function own_(me, rest) { if (me.role !== "admin" && rest !== me.rest) throw new Error("Bu qeyd sizin restorana aid deyil"); }
+// rest = işçinin götürüldüyü restoran, src = müsahibəni aparan restoran.
+// Restoran istifadəçisi istənilən restoran üçün müsahibə edə bilər; öz restoranına aid
+// və ya özünün apardığı qeydləri görür və dəyişir.
+function sees_(me, r) { return me.role === "admin" || r.rest === me.rest || r.src === me.rest; }
 function saveRec_(rec, me) {
   checkRec_(rec);
-  own_(me, rec.rest);
   const sh = sheet_(ss_(), R_SHEET, R_COLS);
   const ex = rows_(R_SHEET, R_COLS).find(r => r.id === String(rec.id));
-  if (ex) own_(me, ex.rest);
-  const o = Object.assign({}, rec, { id: String(rec.id), updated: Date.now(), by: me.username, created: ex ? ex.created : (rec.created || Date.now()) });
+  if (ex && !sees_(me, ex)) throw new Error("Bu qeyd sizin restorana aid deyil");
+  const src = ex ? (ex.src || "") : (me.role === "admin" ? "" : me.rest);
+  const o = Object.assign({}, rec, { id: String(rec.id), src: src, updated: Date.now(), by: me.username, created: ex ? ex.created : (rec.created || Date.now()) });
   writeRow_(sh, ex ? ex._row : 0, R_COLS, o);
   return recOut_(o);
 }
 function delRec_(id, me) {
   const r = rows_(R_SHEET, R_COLS).find(o => String(o.id) === id);
   if (!r) throw new Error("Qeyd tapılmadı");
-  own_(me, r.rest);
+  if (!sees_(me, r)) throw new Error("Bu qeyd sizin restorana aid deyil");
   sheet_(ss_(), R_SHEET, R_COLS).deleteRow(r._row);
 }
 function bulk_(list, me) {
@@ -179,6 +181,7 @@ function sheet_(ss, name, cols) {
   let sh = ss.getSheetByName(name);
   if (!sh) sh = ss.insertSheet(name);
   if (sh.getLastRow() === 0) { sh.appendRow(cols); sh.setFrozenRows(1); sh.getRange(1, 1, 1, cols.length).setFontWeight("bold"); }
+  else if (sh.getLastColumn() < cols.length) sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight("bold");
   return sh;
 }
 function norm_(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), "yyyy-MM-dd") : v; }

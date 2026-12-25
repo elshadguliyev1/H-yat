@@ -1,5 +1,5 @@
 // Müsahibə qeydiyyatı: offline işləsin (network-first, fallback cache)
-const CACHE = "musahibe-v5";
+const CACHE = "musahibe-v6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("musahibe-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

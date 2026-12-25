@@ -145,7 +145,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
         <div class="seg" id="ishift"><button type="button" data-v="Full-time">Full-time</button><button type="button" data-v="Part-time">Part-time</button></div>
         <div class="err-msg">Full-time və ya Part-time seçin</div></div>
       <label class="f part" id="ipartBox" data-k="ipart"><span>Hansı saatlarda işləyə bilər? <i class="req">*</i></span><input type="text" id="ipart" placeholder="Məs: həftəiçi 16:00–23:00"><div class="err-msg">Part-time üçün saatı yazın</div></label>
-      <label class="f adm" data-k="irest"><span>Hansı restoran üçün <i class="req">*</i></span><select id="irest" class="rsel"></select><div class="err-msg">Restoranı seçin</div></label>
+      <label class="f" data-k="irest"><span>Hansı restoran üçün <i class="req">*</i></span><select id="irest" class="rsel"></select><div class="err-msg">Restoranı seçin</div></label>
       <div class="grid2">
         <label class="f" data-k="idt"><span>Müsahibə tarixi <i class="req">*</i></span><input type="date" id="idt"><div class="err-msg">Tarixi seçin</div></label>
         <label class="f"><span>Saat</span><input type="time" id="itm" step="900"></label>
@@ -154,7 +154,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
       <button class="btn ghost hidden" type="button" id="invCancel" style="width:100%">Ləğv et</button>
     </form>
   </div>
-  <div class="toolbar adm"><select id="firest" class="rfilter"></select></div>
+  <div class="toolbar"><select id="firest" class="rfilter"></select></div>
   <div class="filters" id="ifilters"></div>
   <div id="iitems"></div>
 </section>
@@ -186,7 +186,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
     </div>
     <div class="card">
       <h2>Müsahibə</h2>
-      <label class="f adm" data-k="rest"><span>Hansı restoran üçün <i class="req">*</i></span><select id="rest" class="rsel"></select><div class="err-msg">Restoranı seçin</div></label>
+      <label class="f" data-k="rest"><span>Hansı restoran üçün <i class="req">*</i></span><select id="rest" class="rsel"></select><div class="err-msg">Restoranı seçin</div></label>
       <div class="grid2">
         <label class="f" data-k="idate"><span>Müsahibə tarixi <i class="req">*</i></span><input type="date" id="idate"><div class="err-msg">Tarixi seçin</div></label>
         <label class="f"><span>Qeyd</span><input type="text" id="note" placeholder="İstəyə bağlı"></label>
@@ -206,7 +206,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
 
 <!-- LIST -->
 <section id="v-list" class="hidden">
-  <div class="toolbar"><input type="search" id="q" placeholder="🔍 Ad və ya nömrə ilə axtar"><select id="frest" class="rfilter adm"></select></div>
+  <div class="toolbar"><input type="search" id="q" placeholder="🔍 Ad və ya nömrə ilə axtar"><select id="frest" class="rfilter"></select></div>
   <div class="filters st" id="sfilters"></div>
   <div id="items"></div>
 </section>
@@ -229,7 +229,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
 
 <dialog id="users">
   <h3>İstifadəçilər</h3>
-  <p>Hər restoran üçün giriş yaradın. Restoran istifadəçisi yalnız öz restoranının məlumatlarını görür və idarə edir: çağırır, qeydiyyata alır, tibb/sənəd qeyd edir.</p>
+  <p>Hər restoran üçün giriş yaradın. Restoran istifadəçisi istənilən restoran üçün müsahibə edə bilər; öz restoranına aid və özünün apardığı qeydləri görür və idarə edir.</p>
   <div class="ulist" id="ulist"></div>
   <form id="uf" novalidate autocomplete="off">
     <h3 style="font-size:15px" id="ufTitle">Yeni istifadəçi</h3>
@@ -281,6 +281,8 @@ function normPhone(s) { let d = String(s).replace(/\D/g, ""); if (d.startsWith("
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function slotText(slots, note) { const t = (slots || []).map(s => `${s.days.join(", ")}: ${s.from}–${s.to}`).join("; "); return note ? (t ? t + " (" + note + ")" : note) : t; }
+const srcText = x => x.src || "Admin";
+const srcLine = x => x.src && x.src !== x.rest ? `<br>🏢 Müsahibəni aparan: <b>${esc(x.src)}</b> filialı` : "";
 function status(x) { if (x.docsDate) return "Sənəd təhvil verdi"; if (x.medDate) return "Tibbdə"; return "Qeydiyyatda"; }
 function ask(t, p, yes = "Bəli") { return new Promise(res => { $("#cT").textContent = t; $("#cP").textContent = p; $("#cYes").textContent = yes; const d = $("#confirm"); d.showModal(); $("#cYes").onclick = () => { d.close(); res(true); }; $("#cNo").onclick = () => { d.close(); res(false); }; }); }
 $$("dialog [data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
@@ -308,7 +310,7 @@ function showApp() {
   document.body.classList.remove("login"); $("#v-login").classList.add("hidden"); $("#app").classList.remove("hidden");
   document.body.classList.toggle("ro", !isAdmin());
   $("#who").textContent = isAdmin() ? `Admin · ${me.username}` : `${me.rest} · ${me.username}`;
-  $("#menuWho").textContent = isAdmin() ? `Siz admin kimi daxil olmusunuz (${me.username}). Bütün restoranları görürsünüz.` : `${me.rest} restoranı kimi daxil olmusunuz (${me.username}). Bu restoranın müsahibə və qeydiyyatlarını aparırsınız.`;
+  $("#menuWho").textContent = isAdmin() ? `Siz admin kimi daxil olmusunuz (${me.username}). Bütün restoranları görürsünüz.` : `${me.rest} restoranı kimi daxil olmusunuz (${me.username}). İstənilən restoran üçün müsahibə edə bilərsiniz; öz restoranınıza aid və özünüzün apardığınız qeydləri görürsünüz.`;
   fillRests(); resetForm(); resetInv(); tab("inv"); render();
   const old = oldLocal(); $("#migBtn").classList.toggle("hidden", !(isAdmin() && old.length)); $("#migBtn").textContent = `⬆ Köhnə qeydləri serverə köçür (${old.length})`;
 }
@@ -369,7 +371,7 @@ async function withBtn(btn, fn) { if (btn.disabled) return; const t = btn.textCo
 // ── registration form ──
 function resetForm() { $("#f").reset(); setSeg("shift", ""); $("#slots").innerHTML = ""; addSlot(); $("#idate").value = today(); fillRestVal("#rest");
   $$("#f [data-k]").forEach(w => w.classList.remove("bad")); editId = null; regFrom = null; $("#editLbl").textContent = "✏️ Redaktə:"; $("#editBar").classList.remove("show"); $("#saveBtn").textContent = "✓ Qeydiyyata al"; }
-function fillRestVal(sel) { if (me && !isAdmin()) { $(sel).value = me.rest; return; } const last = localStorage.getItem("musahibe_lastRest") || ""; $(sel).value = RESTS.includes(last) ? last : ""; }
+function fillRestVal(sel) { const last = localStorage.getItem("musahibe_lastRest") || ""; $(sel).value = RESTS.includes(last) ? last : (me && !isAdmin() ? me.rest : ""); }
 $("#f").onsubmit = e => { e.preventDefault(); withBtn($("#saveBtn"), async () => {
   const r = { name: $("#name").value.trim().replace(/\s+/g, " "), dob: $("#dob").value, phone: normPhone($("#phone").value), shift: segVal("shift"), rest: $("#rest").value, idate: $("#idate").value, note: $("#note").value.trim(), slots: [], partNote: "", medDate: $("#medDate").value, docsDate: $("#docsDate").value };
   const bad = [];
@@ -430,7 +432,7 @@ $("#fi").onsubmit = e => { e.preventDefault(); withBtn($("#invSave"), async () =
 }); };
 const IF = { "Gözlənilir": x => x.stage === "invited", "Gəlmədi": x => x.stage === "noshow", "Keçmədi": x => x.stage === "failed", "Qeydiyyata alındı": x => x.stage === "hired" && x.inviteDate, "Hamısı": x => x.stage !== "hired" || x.inviteDate };
 function renderInv() {
-  const fr = isAdmin() ? $("#firest").value : "";
+  const fr = $("#firest").value;
   const scope = data.filter(x => !fr || x.rest === fr);
   const cnt = Object.fromEntries(Object.entries(IF).map(([k, f]) => [k, scope.filter(f).length]));
   $("#cntI").textContent = data.filter(IF["Gözlənilir"]).length;
@@ -453,7 +455,7 @@ function renderInv() {
     const sh = x.stage === "hired" ? (x.shift === "Part-time" ? "Part-time — " + slotText(x.slots, x.partNote) : x.shift) : x.shift + (x.partText ? " — " + x.partText : "");
     return `<div class="item inv ${x.stage}">
       <div class="ih"><div class="iname">${esc(x.name)}</div><span class="itag">${esc(x.rest)}</span></div>
-      <div class="imeta">📞 <a href="tel:${esc(String(x.phone).replace(/\s/g, ""))}"><b>${esc(x.phone)}</b></a><br>🕒 ${esc(sh)}<br>📅 Müsahibə: <b>${fmtD(x.inviteDate)}</b>${x.inviteTime ? " · " + esc(x.inviteTime) : ""}</div>
+      <div class="imeta">📞 <a href="tel:${esc(String(x.phone).replace(/\s/g, ""))}"><b>${esc(x.phone)}</b></a><br>🕒 ${esc(sh)}<br>📅 Müsahibə: <b>${fmtD(x.inviteDate)}</b>${x.inviteTime ? " · " + esc(x.inviteTime) : ""}${srcLine(x)}</div>
       ${pill}${acts}</div>`; }).join("")
     : `<div class="empty">${ifilter === "Gözlənilir" ? "Gözlənilən müsahibə yoxdur.<br>Yuxarıdakı formadan namizəd əlavə edin." : "Bu bölmədə qeyd yoxdur"}</div>`;
   $$("[data-ia]").forEach(el => el.onclick = () => iact(el.dataset.id, el.dataset.ia));
@@ -476,7 +478,7 @@ function render() {
   renderInv();
   const H = data.filter(x => x.stage === "hired");
   $("#cnt").textContent = H.length;
-  const fr = isAdmin() ? $("#frest").value : "";
+  const fr = $("#frest").value;
   const scope = H.filter(x => !fr || x.rest === fr);
   const sc = Object.fromEntries(ST.map(t => [t, scope.filter(x => status(x) === t).length]));
   $("#sfilters").innerHTML = ["Bütün statuslar", ...ST].map(t => `<button class="${sfilter === t ? "on" : ""}" data-s="${t}">${t}<i>${t === "Bütün statuslar" ? scope.length : sc[t]}</i></button>`).join("");
@@ -485,7 +487,7 @@ function render() {
   const list = scope.filter(x => (sfilter === "Bütün statuslar" || status(x) === sfilter) && (!q || x.name.toLocaleLowerCase("az").includes(q) || (qd.length >= 3 && String(x.phone).replace(/\D/g, "").includes(qd))));
   $("#items").innerHTML = list.length ? list.map(x => `<div class="item hiredc">
     <div class="ih"><div class="iname">${esc(x.name)}</div><span class="itag">${esc(x.rest)}</span></div>
-    <div class="imeta">📞 <a href="tel:${esc(String(x.phone).replace(/\s/g, ""))}"><b>${esc(x.phone)}</b></a> · 🎂 ${fmtD(x.dob)} (${age(x.dob)} yaş)<br>🕒 <b>${esc(x.shift)}</b>${x.shift === "Part-time" ? " — " + esc(slotText(x.slots, x.partNote)) : ""}<br>📅 Müsahibə: ${fmtD(x.idate)}${x.note ? "<br>📝 " + esc(x.note) : ""}</div>
+    <div class="imeta">📞 <a href="tel:${esc(String(x.phone).replace(/\s/g, ""))}"><b>${esc(x.phone)}</b></a> · 🎂 ${fmtD(x.dob)} (${age(x.dob)} yaş)<br>🕒 <b>${esc(x.shift)}</b>${x.shift === "Part-time" ? " — " + esc(slotText(x.slots, x.partNote)) : ""}<br>📅 Müsahibə: ${fmtD(x.idate)}${srcLine(x)}${x.note ? "<br>📝 " + esc(x.note) : ""}</div>
     <span class="pill ${PC[status(x)]}">${status(x)}</span>${flow(x)}
     <div class="ibtn"><button data-e="${x.id}">✏️ Redaktə</button><button class="del" data-d="${x.id}">🗑 Sil</button></div></div>`).join("")
     : `<div class="empty">${H.length ? "Axtarışa uyğun qeyd yoxdur" : "Hələ qeydiyyatda heç kim yoxdur.<br>“Çağırılanlar”dan “Gəldi — qeydiyyata al” basın və ya “＋ Qeydiyyat”dan əlavə edin."}</div>`;
@@ -543,11 +545,11 @@ function zip(files) {
 const X = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
 const colL = i => String.fromCharCode(65 + i);
 const serial = iso => { const [y, m, d] = String(iso).split("-").map(Number); return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5; };
-const HCOLS = [["№", 6], ["Ad Soyad", 28], ["Doğum tarixi", 14], ["Yaş", 7], ["Əlaqə nömrəsi", 17], ["İş imkanı", 12], ["Part-time saatları", 44], ["Restoran", 21], ["Müsahibə tarixi", 16], ["Tibbə göndərilmə tarixi", 17], ["Sənəd təhvil tarixi", 16], ["Status", 22], ["Qeyd", 30]];
-const ICOLS = [["№", 6], ["Ad Soyad", 28], ["Əlaqə nömrəsi", 17], ["İş saatı", 36], ["Restoran", 21], ["Müsahibə tarixi", 16], ["Saat", 9], ["Nəticə", 20]];
-const hiredRow = (r, k) => [[k + 1, 4], [r.name, 2], [r.dob ? serial(r.dob) : "", 3], [r.dob ? age(r.dob, r.idate) : "", 4], [r.phone, 2], [r.shift, 4], [r.shift === "Part-time" ? slotText(r.slots, r.partNote) : "—", 2], [r.rest, 2],
+const HCOLS = [["№", 6], ["Ad Soyad", 28], ["Doğum tarixi", 14], ["Yaş", 7], ["Əlaqə nömrəsi", 17], ["İş imkanı", 12], ["Part-time saatları", 44], ["Restoran", 21], ["Müsahibəni aparan", 18], ["Müsahibə tarixi", 16], ["Tibbə göndərilmə tarixi", 17], ["Sənəd təhvil tarixi", 16], ["Status", 22], ["Qeyd", 30]];
+const ICOLS = [["№", 6], ["Ad Soyad", 28], ["Əlaqə nömrəsi", 17], ["İş saatı", 36], ["Restoran", 21], ["Müsahibəni aparan", 18], ["Müsahibə tarixi", 16], ["Saat", 9], ["Nəticə", 20]];
+const hiredRow = (r, k) => [[k + 1, 4], [r.name, 2], [r.dob ? serial(r.dob) : "", 3], [r.dob ? age(r.dob, r.idate) : "", 4], [r.phone, 2], [r.shift, 4], [r.shift === "Part-time" ? slotText(r.slots, r.partNote) : "—", 2], [r.rest, 2], [srcText(r), 2],
   [r.idate ? serial(r.idate) : "", 3], [r.medDate ? serial(r.medDate) : "", 3], [r.docsDate ? serial(r.docsDate) : "", 3], [status(r), { "Sənəd təhvil verdi": 5, "Tibbdə": 7 }[status(r)] || 4], [r.note || "", 2]];
-const invRow = (r, k) => { const o = OUT[r.stage]; return [[k + 1, 4], [r.name, 2], [r.phone, 2], [r.shift + (r.partText ? " — " + r.partText : ""), 2], [r.rest, 2], [r.inviteDate ? serial(r.inviteDate) : "", 3], [r.inviteTime || "", 4], [o, { "Qeydiyyata alındı": 5, "Gəlmədi": 6, "Keçmədi": 6, "Gözlənilir": 7 }[o]]]; };
+const invRow = (r, k) => { const o = OUT[r.stage]; return [[k + 1, 4], [r.name, 2], [r.phone, 2], [r.shift + (r.partText ? " — " + r.partText : ""), 2], [r.rest, 2], [srcText(r), 2], [r.inviteDate ? serial(r.inviteDate) : "", 3], [r.inviteTime || "", 4], [o, { "Qeydiyyata alındı": 5, "Gəlmədi": 6, "Keçmədi": 6, "Gözlənilir": 7 }[o]]]; };
 function sheetXML(cols, rows) {
   const cell = (c, r, v, s) => v === "" || v == null ? `<c r="${c}${r}" s="${s}"/>` : typeof v === "number" ? `<c r="${c}${r}" s="${s}"><v>${v}</v></c>` : `<c r="${c}${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
   let x = `<row r="1" ht="30" customHeight="1">${cols.map((c, i) => cell(colL(i), 1, c[0], 1)).join("")}</row>`;
@@ -562,8 +564,8 @@ function sheetXML(cols, rows) {
 function buildXLSX() {
   const H = data.filter(x => x.stage === "hired").sort((a, b) => (a.idate || "").localeCompare(b.idate || "") || a.created - b.created);
   const I = data.filter(x => x.stage !== "hired" || x.inviteDate).sort((a, b) => ((a.inviteDate || "") + (a.inviteTime || "")).localeCompare((b.inviteDate || "") + (b.inviteTime || "")));
-  const per = isAdmin() ? RESTS.filter(r => data.some(x => x.rest === r)).map(r => [r.slice(0, 31), HCOLS, H.filter(x => x.rest === r)]) : [];
-  const sheets = [[isAdmin() ? "Hamısı" : "Qeydiyyatdakılar", HCOLS, H], ...per, ["Sənəd təhvil verənlər", HCOLS, H.filter(x => x.docsDate)], ["Müsahibəyə çağırılanlar", ICOLS, I]]
+  const per = RESTS.filter(r => H.some(x => x.rest === r)).map(r => [r.slice(0, 31), HCOLS, H.filter(x => x.rest === r)]);
+  const sheets = [["Hamısı", HCOLS, H], ...per, ["Sənəd təhvil verənlər", HCOLS, H.filter(x => x.docsDate)], ["Müsahibəyə çağırılanlar", ICOLS, I]]
     .map(([n, cols, rows]) => [n, cols, rows.map(cols === HCOLS ? hiredRow : invRow)]);
   const files = [];
   files.push(["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`]);
