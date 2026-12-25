@@ -330,7 +330,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function fillRests() {
   const last = localStorage.getItem("musahibe_lastRest") || "";
   $$(".rsel").forEach(s => { s.innerHTML = `<option value="">— Restoran seçin —</option>` + RESTS.map(r => `<option>${esc(r)}</option>`).join(""); });
-  $$(".rfilter").forEach(s => { const v = s.value; s.innerHTML = `<option value="">Bütün restoranlar</option>` + RESTS.map(r => `<option>${esc(r)}</option>`).join(""); s.value = v; });
+  $$(".rfilter").forEach(s => { const v = s.value; s.innerHTML = `<option value="">🔍 Siyahıda göstər: bütün restoranlar</option>` + RESTS.map(r => `<option value="${esc(r)}">🔍 Siyahıda göstər: ${esc(r)}</option>`).join(""); s.value = v; });
   $("#irest").value = RESTS.includes(last) ? last : ""; $("#rest").value = RESTS.includes(last) ? last : "";
 }
 $$(".rfilter").forEach(s => s.onchange = render);
