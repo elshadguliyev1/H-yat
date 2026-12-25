@@ -90,6 +90,13 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
 .menu-list{display:flex;flex-direction:column;gap:10px} .menu-list .btn{width:100%;justify-content:flex-start}
 .today{border:0;background:var(--cr2);color:var(--nv);font:700 13px inherit;font-family:inherit;padding:0 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .drow{display:flex;gap:8px} .drow input{flex:1}
+.hd{position:relative}.nb{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#E53935;color:#fff;font-size:11.5px;font-weight:800;line-height:19px;display:none}.nb.on{display:block}
+#notif{max-width:520px}.ngrp{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--or);margin:14px 0 6px}
+.nitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:var(--cr);border-radius:12px;padding:11px 12px;margin-bottom:7px;font:inherit;color:var(--nv);cursor:pointer}
+.nitem .ic{font-size:20px;line-height:1.1}.nitem b{display:block;font-size:15px}.nitem small{color:var(--mut);font-size:13px;line-height:1.35;display:block}.nitem .go{margin-left:auto;color:var(--or);font-weight:800;align-self:center}
+.nitem.new{background:#FFF1E6;box-shadow:inset 3px 0 0 var(--or)}.nnew{display:inline-block;background:var(--or);color:#fff;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:8px;margin-left:6px;vertical-align:2px}
+.nlist{max-height:62vh;overflow:auto;margin:0 -4px;padding:0 4px}
+@keyframes flash{0%,100%{box-shadow:0 4px 16px rgba(28,40,65,.05)}30%,70%{box-shadow:0 0 0 4px var(--or2)}}.item.flash{animation:flash 1s ease 2}
 .urow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)} .urow b{display:block} .urow small{color:var(--mut)}
 .urow .ibtn{margin:0}
 .ulist{max-height:40vh;overflow:auto;margin-bottom:14px}
@@ -124,7 +131,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
 <header>
   <div class="hrow">
     <div><h1>Müsahibə <span>qeydiyyatı</span></h1><div class="sub" id="who"></div></div>
-    <div class="hbtns"><button class="btn hd" id="refBtn" title="Yenilə">⟳</button><button class="btn hd" id="menuBtn">☰</button></div>
+    <div class="hbtns"><button class="btn hd" id="bellBtn" title="Bildirişlər">🔔<span class="nb" id="nb"></span></button><button class="btn hd" id="refBtn" title="Yenilə">⟳</button><button class="btn hd" id="menuBtn">☰</button></div>
   </div>
   <div class="tabs">
     <button class="tab on" data-tab="inv">Çağırılanlar<span class="badge" id="cntI">0</span></button>
@@ -250,6 +257,12 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
   </form>
 </dialog>
 
+<dialog id="notif">
+  <h3>🔔 Bildirişlər</h3>
+  <div class="nlist" id="nlist"></div>
+  <div class="actions" style="margin-top:12px"><button class="btn sec" data-close>Bağla</button></div>
+</dialog>
+
 <dialog id="confirm"><h3 id="cT"></h3><p id="cP"></p><div class="actions"><button class="btn sec" id="cNo">Xeyr</button><button class="btn pri" id="cYes" style="background:var(--err)">Bəli</button></div></dialog>
 <div class="toast" id="toast"></div>
 
@@ -321,7 +334,7 @@ $("#lf").onsubmit = async e => { e.preventDefault(); const b = $("#lbtn"); b.dis
 async function load(first) {
   const j = await api("list"); me = j.user; if (j.rests) RESTS = j.rests;
   data = (j.records || []).sort((a, b) => (b.created || 0) - (a.created || 0)); lastLoad = Date.now();
-  if (first) showApp(); else render();
+  if (first) { showApp(); autoNotif(); } else render();
 }
 $("#refBtn").onclick = () => load().then(() => toast("Yeniləndi ✓")).catch(e => toast(e.message, true));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && me && Date.now() - lastLoad > 30000) load().catch(() => {}); });
@@ -453,7 +466,7 @@ function renderInv() {
       else acts = `<div class="flow">${b(x, "re", "", "🔁 Yenidən çağır")}${b(x, "undo", "undo", "Geri al")}</div><div class="ibtn">${b(x, "del", "del", "🗑 Sil")}</div>`;
     }
     const sh = x.stage === "hired" ? (x.shift === "Part-time" ? "Part-time — " + slotText(x.slots, x.partNote) : x.shift) : x.shift + (x.partText ? " — " + x.partText : "");
-    return `<div class="item inv ${x.stage}">
+    return `<div class="item inv ${x.stage}" data-rid="${x.id}">
       <div class="ih"><div class="iname">${esc(x.name)}</div><span class="itag">${esc(x.rest)}</span></div>
       <div class="imeta">📞 <a href="tel:${esc(String(x.phone).replace(/\s/g, ""))}"><b>${esc(x.phone)}</b></a><br>🕒 ${esc(sh)}<br>📅 Müsahibə: <b>${fmtD(x.inviteDate)}</b>${x.inviteTime ? " · " + esc(x.inviteTime) : ""}${srcLine(x)}</div>
       ${pill}${acts}</div>`; }).join("")
@@ -475,6 +488,7 @@ async function iact(id, a) { const x = data.find(r => r.id === id); if (!x) retu
 $("#q").oninput = render;
 function render() {
   if (!me) return;
+  updBell();
   renderInv();
   const H = data.filter(x => x.stage === "hired");
   $("#cnt").textContent = H.length;
@@ -485,7 +499,7 @@ function render() {
   $$("#sfilters button").forEach(b => b.onclick = () => { sfilter = b.dataset.s; render(); });
   const q = $("#q").value.trim().toLocaleLowerCase("az"), qd = q.replace(/\D/g, "");
   const list = scope.filter(x => (sfilter === "Bütün statuslar" || status(x) === sfilter) && (!q || x.name.toLocaleLowerCase("az").includes(q) || (qd.length >= 3 && String(x.phone).replace(/\D/g, "").includes(qd))));
-  $("#items").innerHTML = list.length ? list.map(x => `<div class="item hiredc">
+  $("#items").innerHTML = list.length ? list.map(x => `<div class="item hiredc" data-rid="${x.id}">
     <div class="ih"><div class="iname">${esc(x.name)}</div><span class="itag">${esc(x.rest)}</span></div>
     <div class="imeta">📞 <a href="tel:${esc(String(x.phone).replace(/\s/g, ""))}"><b>${esc(x.phone)}</b></a> · 🎂 ${fmtD(x.dob)} (${age(x.dob)} yaş)<br>🕒 <b>${esc(x.shift)}</b>${x.shift === "Part-time" ? " — " + esc(slotText(x.slots, x.partNote)) : ""}<br>📅 Müsahibə: ${fmtD(x.idate)}${srcLine(x)}${x.note ? "<br>📝 " + esc(x.note) : ""}</div>
     <span class="pill ${PC[status(x)]}">${status(x)}</span>${flow(x)}
@@ -494,6 +508,50 @@ function render() {
   $$("[data-act]").forEach(b => b.onclick = () => act(b.dataset.id, b.dataset.act));
   $$("[data-e]").forEach(b => b.onclick = () => edit(b.dataset.e)); $$("[data-d]").forEach(b => b.onclick = () => del(b.dataset.d));
 }
+
+// ── bildirişlər (proqramın içində) ──
+const seenKey = () => "musahibe_seen_" + (me ? me.username : "");
+const getSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(seenKey())) || []); } catch (e) { return new Set(); } };
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function notifs() {
+  if (!me) return [];
+  const t = today(), seen = getSeen(), out = [];
+  const tm = x => x.inviteTime ? " · " + x.inviteTime : "";
+  data.filter(x => x.stage === "invited" && x.inviteDate === t).sort((a, b) => (a.inviteTime || "99").localeCompare(b.inviteTime || "99"))
+    .forEach(x => out.push({ g: "Bu günün müsahibələri", ic: "📅", t: x.name, s: `${x.rest}${tm(x)} · ${x.phone}`, x, go: "inv" }));
+  data.filter(x => x.stage === "invited" && x.inviteDate && x.inviteDate < t).sort((a, b) => a.inviteDate.localeCompare(b.inviteDate))
+    .forEach(x => out.push({ g: "Nəticəsi yazılmayanlar", ic: "⏰", t: x.name, s: `Müsahibə ${fmtD(x.inviteDate)} idi · ${x.rest} — Gəldi/Gəlmədi qeyd edin`, x, go: "inv" }));
+  if (!isAdmin()) data.filter(x => x.rest === me.rest && x.src && x.src !== me.rest && x.stage === "invited")
+    .forEach(x => { const k = "x:" + x.id; out.push({ g: "Başqa filial sizə namizəd yazdı", ic: "🏢", t: x.name, s: `${x.src} filialı çağırıb · müsahibə ${fmtD(x.inviteDate)}${tm(x)}`, x, go: "inv", k, nw: !seen.has(k) }); });
+  data.filter(x => x.stage === "hired" && x.docsDate && x.docsDate >= daysAgo(7)).sort((a, b) => b.docsDate.localeCompare(a.docsDate))
+    .forEach(x => { const k = "d:" + x.id + ":" + x.docsDate; out.push({ g: "Sənədləri təhvil verdi", ic: "📄", t: x.name, s: `${x.rest} · ${fmtD(x.docsDate)}`, x, go: "docs", k, nw: !seen.has(k) }); });
+  return out;
+}
+// Nişandakı rəqəm: bu günün müsahibələri + nəticəsi yazılmayanlar + baxılmamış yeniliklər
+const bellCount = ns => ns.filter(n => !n.k || n.nw).length;
+function updBell() { const c = bellCount(notifs()), e = $("#nb"); e.textContent = c > 99 ? "99+" : c; e.classList.toggle("on", c > 0); }
+function openNotif() {
+  const ns = notifs(), groups = [...new Set(ns.map(n => n.g))];
+  $("#nlist").innerHTML = ns.length ? groups.map(g => `<div class="ngrp">${g} (${ns.filter(n => n.g === g).length})</div>` + ns.map((n, i) => n.g !== g ? "" :
+    `<button class="nitem ${n.nw ? "new" : ""}" data-n="${i}"><span class="ic">${n.ic}</span><span><b>${esc(n.t)}${n.nw ? '<span class="nnew">YENİ</span>' : ""}</b><small>${esc(n.s)}</small></span><span class="go">›</span></button>`).join("")).join("")
+    : `<div class="empty">Hazırda bildiriş yoxdur ✓</div>`;
+  $$("#nlist [data-n]").forEach(b => b.onclick = () => { const n = ns[+b.dataset.n]; markSeen(ns); $("#notif").close(); goTo(n); });
+  $("#notif").onclose = () => { markSeen(ns); updBell(); };
+  if (!$("#notif").open) $("#notif").showModal();
+}
+function markSeen(ns) { const s = getSeen(); ns.forEach(n => n.k && s.add(n.k)); localStorage.setItem(seenKey(), JSON.stringify([...s].slice(-500))); }
+function goTo(n) {
+  const x = n.x;
+  if (n.go === "docs") { tab("list"); sfilter = "Sənəd təhvil verdi"; $("#frest").value = ""; $("#q").value = ""; }
+  else { tab("inv"); ifilter = { invited: "Gözlənilir", noshow: "Gəlmədi", failed: "Keçmədi", hired: "Qeydiyyata alındı" }[x.stage] || "Hamısı"; $("#firest").value = ""; }
+  render();
+  setTimeout(() => { const el = document.querySelector(`#${n.go === "docs" ? "items" : "iitems"} [data-rid="${x.id}"]`); if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }, 80);
+}
+// Proqram açılanda: yenilik varsa və ya bu gün hələ göstərilməyibsə, bildirişləri avtomatik aç
+function autoNotif() { const ns = notifs(); if (!ns.length) return; const k = "musahibe_autoN_" + me.username;
+  if (ns.some(n => n.nw) || (localStorage.getItem(k) !== today() && bellCount(ns) > 0)) { localStorage.setItem(k, today()); openNotif(); } }
+$("#bellBtn").onclick = openNotif;
 
 // ── menu / users / password ──
 $("#menuBtn").onclick = () => $("#menu").showModal();
