@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1C2841">
+<meta name="robots" content="noindex,nofollow">
+<title>Müsahibə qeydiyyatı</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--or:#E35205;--or2:#F2793A;--nv:#1C2841;--nv2:#24335A;--cr:#FFF8ED;--cr2:#F6EBDA;--tl:#3FA9A1;--mut:#6B7386;--bd:#E6DCCB;--err:#C62828;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cr);color:var(--nv);min-height:100vh;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+header{background:var(--nv);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 0;position:sticky;top:0;z-index:10;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:900px;margin:0 auto}
+h1{font-size:20px;font-weight:800;letter-spacing:-.01em} h1 span{color:var(--or2)}
+.sub{font-size:12.5px;color:#b9c2d8;margin-top:2px}
+.tabs{display:flex;gap:6px;max-width:900px;margin:14px auto 0}
+.tab{flex:1;border:0;background:transparent;color:#b9c2d8;font:700 15px inherit;font-family:inherit;padding:12px 6px;border-bottom:3px solid transparent;cursor:pointer}
+.tab.on{color:#fff;border-color:var(--or)}
+.badge{display:inline-block;min-width:22px;padding:1px 7px;border-radius:20px;background:var(--or);color:#fff;font-size:12px;margin-left:6px}
+main{max-width:900px;margin:0 auto;padding:18px 14px}
+.card{background:#fff;border-radius:var(--r);padding:18px;box-shadow:0 6px 24px rgba(28,40,65,.06);margin-bottom:14px}
+.card h2{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--or);margin-bottom:14px}
+label.f{display:block;margin-bottom:14px} label.f>span,.lbl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.req{color:var(--or)}
+input[type=text],input[type=tel],input[type=date],input[type=time],input[type=search],textarea,select{width:100%;font:16px inherit;font-family:inherit;color:var(--nv);border:1.5px solid var(--bd);border-radius:10px;padding:12px;background:#fff;outline:none;transition:border .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--or)}
+textarea{resize:vertical;min-height:70px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.chip{border:1.5px solid var(--bd);background:#fff;color:var(--nv);font:700 15px inherit;font-family:inherit;padding:11px 16px;border-radius:12px;cursor:pointer;flex:1;min-width:120px;transition:.15s}
+.seg button.on{background:var(--nv);border-color:var(--nv);color:#fff}
+.seg.rest button.on{background:var(--or);border-color:var(--or)}
+.err-msg{color:var(--err);font-size:13px;font-weight:600;margin-top:6px;display:none}
+.bad .err-msg{display:block} .bad input,.bad textarea,.bad .seg button{border-color:var(--err)}
+.part{background:var(--cr);border:1.5px dashed var(--or2);border-radius:12px;padding:14px;margin-bottom:14px;display:none}
+.part.show{display:block}
+.slot{background:#fff;border:1.5px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.days button{border:1.5px solid var(--bd);background:#fff;font:700 13px inherit;font-family:inherit;color:var(--nv);padding:8px 0;width:calc((100% - 36px)/7);min-width:0;border-radius:9px;cursor:pointer}
+.days button.on{background:var(--tl);border-color:var(--tl);color:#fff}
+.times{display:flex;align-items:center;gap:8px} .times input{flex:1} .times b{color:var(--mut)}
+.slot .x{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;line-height:1}
+.btn{border:0;border-radius:12px;font:800 16px inherit;font-family:inherit;padding:15px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--or);color:#fff;width:100%} .btn.pri:active{transform:scale(.99)}
+.btn.sec{background:var(--cr2);color:var(--nv)} .btn.ghost{background:transparent;color:var(--or);padding:10px 4px;font-size:14px}
+.btn.xl{background:#1D6F42;color:#fff}
+.btn.sm{padding:9px 12px;font-size:14px;border-radius:10px}
+.actions{display:flex;gap:10px} .actions .btn{flex:1}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input{flex:1;min-width:180px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{border:1.5px solid var(--bd);background:#fff;color:var(--nv);font:700 13.5px inherit;font-family:inherit;padding:8px 12px;border-radius:30px;cursor:pointer}
+.filters button.on{background:var(--nv);color:#fff;border-color:var(--nv)}
+.filters button i{font-style:normal;opacity:.7;margin-left:4px}
+.item{background:#fff;border-radius:var(--r);padding:14px 16px;margin-bottom:10px;box-shadow:0 4px 16px rgba(28,40,65,.05);border-left:5px solid var(--or)}
+.item.r1{border-color:var(--or)} .item.r2{border-color:var(--tl)} .item.r3{border-color:var(--nv)}
+.ih{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.iname{font-weight:800;font-size:17px} .itag{font-size:12px;font-weight:800;padding:4px 9px;border-radius:20px;background:var(--cr2);white-space:nowrap}
+.imeta{font-size:14px;color:var(--mut);margin-top:6px;line-height:1.55}
+.imeta b{color:var(--nv);font-weight:700}
+.ibtn{display:flex;gap:6px;margin-top:10px}
+.ibtn button{border:0;background:var(--cr);color:var(--nv);font:700 13px inherit;font-family:inherit;padding:8px 12px;border-radius:9px;cursor:pointer}
+.ibtn button.del{color:var(--err)}
+.empty{text-align:center;color:var(--mut);padding:40px 10px;font-size:15px}
+.note{font-size:12.5px;color:var(--mut);display:flex;gap:8px;align-items:flex-start;line-height:1.45;margin-top:4px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:rgba(255,248,237,.96);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:9}
+.dock .in{max-width:900px;margin:0 auto;display:flex;gap:10px}
+.dock .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--nv);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:14.5px;opacity:0;transition:.3s;z-index:20;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.editing{background:#FFF1E6;border:1.5px solid var(--or2);color:var(--nv);padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;gap:8px}
+.editing.show{display:flex}
+dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(28,40,65,.5)}
+dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:14.5px;line-height:1.5;margin-bottom:16px}
+.menu-list{display:flex;flex-direction:column;gap:10px}
+.menu-list .btn{width:100%;justify-content:flex-start}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 4px 14px rgba(28,40,65,.05)}
+.stat b{display:block;font-size:22px;color:var(--or)} .stat span{font-size:11.5px;color:var(--mut);font-weight:700}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div><h1>Müsahibə <span>qeydiyyatı</span></h1><div class="sub">Ağ Şəhər · Əhmədli · Fəvvarələr Meydanı</div></div>
+    <button class="btn sec sm" id="menuBtn" aria-label="Menyu">☰ Menyu</button>
+  </div>
+  <div class="tabs">
+    <button class="tab on" data-tab="form">＋ Yeni müsahibə</button>
+    <button class="tab" data-tab="list">Siyahı<span class="badge" id="cnt">0</span></button>
+  </div>
+</header>
+
+<main>
+<!-- FORM -->
+<section id="v-form">
+  <div class="editing" id="editBar"><span>✏️ Redaktə: <b id="editName"></b></span><button class="btn ghost" id="cancelEdit">Ləğv et</button></div>
+  <form id="f" novalidate autocomplete="off">
+    <div class="card">
+      <h2>Namizəd</h2>
+      <label class="f" data-k="name"><span>Ad Soyad <i class="req">*</i></span><input type="text" id="name" placeholder="Məs: Aysel Məmmədova" autocapitalize="words"><div class="err-msg">Ad və soyadı yazın</div></label>
+      <div class="grid2">
+        <label class="f" data-k="dob"><span>Doğum tarixi <i class="req">*</i></span><input type="date" id="dob" min="1940-01-01"><div class="err-msg">Doğum tarixini seçin</div></label>
+        <label class="f" data-k="phone"><span>Əlaqə nömrəsi <i class="req">*</i></span><input type="tel" id="phone" placeholder="050 123 45 67" inputmode="tel"><div class="err-msg">Nömrəni düzgün yazın, məs: 050 123 45 67</div></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>İş imkanları</h2>
+      <div class="f" data-k="shift"><span class="lbl">Növbə <i class="req">*</i></span>
+        <div class="seg" id="shift"><button type="button" data-v="Full-time">Full-time</button><button type="button" data-v="Part-time">Part-time</button></div>
+        <div class="err-msg">Full-time və ya Part-time seçin</div>
+      </div>
+      <div class="part" id="partBox" data-k="slots">
+        <span class="lbl">İşləyə bildiyi günlər və saatlar <i class="req">*</i></span>
+        <div id="slots"></div>
+        <button type="button" class="btn ghost" id="addSlot">＋ Başqa gün/saat əlavə et</button>
+        <div class="err-msg">Hər sətirdə ən azı bir gün və başlanğıc–son saatı seçin</div>
+        <label class="f" style="margin:10px 0 0"><span>Əlavə qeyd (saatlar üzrə)</span><input type="text" id="partNote" placeholder="Məs: imtahan dövründə yalnız həftəsonu"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Müsahibə</h2>
+      <div class="f" data-k="rest"><span class="lbl">Hansı restoran üçün <i class="req">*</i></span>
+        <div class="seg rest" id="rest"><button type="button" data-v="Ağ Şəhər">Ağ Şəhər</button><button type="button" data-v="Əhmədli">Əhmədli</button><button type="button" data-v="Fəvvarələr Meydanı">Fəvvarələr Meydanı</button></div>
+        <div class="err-msg">Restoranı seçin</div>
+      </div>
+      <div class="grid2">
+        <label class="f" data-k="idate"><span>Müsahibə tarixi <i class="req">*</i></span><input type="date" id="idate"><div class="err-msg">Tarixi seçin</div></label>
+        <label class="f"><span>Qeyd</span><input type="text" id="note" placeholder="İstəyə bağlı"></label>
+      </div>
+    </div>
+    <button class="btn pri" type="submit" id="saveBtn">✓ Yadda saxla</button>
+    <p class="note" style="margin-top:12px">🔒 Məlumatlar yalnız bu cihazda, bu brauzerdə saxlanılır və heç yerə göndərilmir. Mütəmadi Excel və ya ehtiyat nüsxə yükləyin.</p>
+  </form>
+</section>
+
+<!-- LIST -->
+<section id="v-list" class="hidden">
+  <div class="stats" id="stats"></div>
+  <div class="toolbar"><input type="search" id="q" placeholder="🔍 Ad və ya nömrə ilə axtar"></div>
+  <div class="filters" id="filters"></div>
+  <div id="items"></div>
+</section>
+</main>
+
+<div class="dock"><div class="in">
+  <button class="btn xl" id="xlsBtn">⬇ Excel yüklə</button>
+</div></div>
+
+<dialog id="menu">
+  <h3>Menyu</h3>
+  <p>Məlumatlar yalnız bu cihazdadır. Başqa cihaza keçmək və ya itirməmək üçün ehtiyat nüsxə yükləyin.</p>
+  <div class="menu-list">
+    <button class="btn sec" id="bkOut">💾 Ehtiyat nüsxə yüklə (.json)</button>
+    <button class="btn sec" id="bkIn">📂 Ehtiyat nüsxəni bərpa et</button>
+    <button class="btn sec" id="wipe" style="color:var(--err)">🗑 Bütün qeydləri sil</button>
+    <button class="btn ghost" id="closeMenu">Bağla</button>
+  </div>
+  <input type="file" id="bkFile" accept=".json,application/json" hidden>
+</dialog>
+
+<dialog id="confirm"><h3 id="cT"></h3><p id="cP"></p><div class="actions"><button class="btn sec" id="cNo">Xeyr</button><button class="btn pri" id="cYes" style="background:var(--err)">Bəli, sil</button></div></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+const KEY = "popeyes_musahibe_v1";
+const RESTS = ["Ağ Şəhər", "Əhmədli", "Fəvvarələr Meydanı"];
+const DAYS = ["B.e", "Ç.a", "Ç", "C.a", "C", "Ş", "B"];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let data = load(), editId = null, filter = "Hamısı";
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); render(); }
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2400); }
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const fmtD = iso => iso ? iso.split("-").reverse().join(".") : "";
+function age(iso, at) { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); const t = at ? at.split("-").map(Number) : [new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate()];
+  let a = t[0] - y; if (t[1] < m || (t[1] === m && t[2] < d)) a--; return a; }
+function normPhone(s) { let d = String(s).replace(/\D/g, ""); if (d.startsWith("994")) d = d.slice(3); if (d.length === 10 && d[0] === "0") d = d.slice(1);
+  if (d.length !== 9) return null; return `0${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 7)} ${d.slice(7)}`; }
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function slotText(slots, note) { const t = (slots || []).map(s => `${s.days.join(", ")}: ${s.from}–${s.to}`).join("; "); return note ? (t ? t + " (" + note + ")" : note) : t; }
+
+// tabs
+$$(".tab").forEach(b => b.onclick = () => tab(b.dataset.tab));
+function tab(t) { $$(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); $("#v-form").classList.toggle("hidden", t !== "form"); $("#v-list").classList.toggle("hidden", t !== "list"); scrollTo(0, 0); }
+
+// segmented
+function seg(id) { $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(x => x.classList.toggle("on", x === b)); if (id === "shift") $("#partBox").classList.toggle("show", b.dataset.v === "Part-time"); clearBad(b); }); }
+seg("shift"); seg("rest");
+const segVal = id => ($(`#${id} button.on`) || {}).dataset?.v || "";
+function setSeg(id, v) { $$(`#${id} button`).forEach(x => x.classList.toggle("on", x.dataset.v === v)); if (id === "shift") $("#partBox").classList.toggle("show", v === "Part-time"); }
+
+// part-time slots
+function addSlot(s = { days: [], from: "", to: "" }) {
+  const el = document.createElement("div"); el.className = "slot";
+  el.innerHTML = `<button type="button" class="x" title="Sil">×</button><div class="days">${DAYS.map(d => `<button type="button" class="${s.days.includes(d) ? "on" : ""}">${d}</button>`).join("")}</div>
+    <div class="times"><input type="time" class="from" value="${s.from}" step="900"><b>–</b><input type="time" class="to" value="${s.to}" step="900"></div>`;
+  el.querySelectorAll(".days button").forEach(b => b.onclick = () => { b.classList.toggle("on"); clearBad(b); });
+  el.querySelectorAll("input").forEach(i => i.oninput = () => clearBad(i));
+  el.querySelector(".x").onclick = () => { el.remove(); if (!$("#slots").children.length) addSlot(); };
+  $("#slots").appendChild(el);
+}
+$("#addSlot").onclick = () => addSlot();
+function getSlots() { return $$("#slots .slot").map(el => ({ days: [...el.querySelectorAll(".days button.on")].map(b => b.textContent), from: el.querySelector(".from").value, to: el.querySelector(".to").value })); }
+
+function clearBad(el) { const w = el.closest("[data-k]"); if (w) w.classList.remove("bad"); }
+$$("#f input").forEach(i => i.addEventListener("input", () => clearBad(i)));
+
+function resetForm() { $("#f").reset(); setSeg("shift", ""); setSeg("rest", localStorage.getItem(KEY + "_lastRest") || ""); $("#slots").innerHTML = ""; addSlot(); $("#idate").value = today();
+  $$("[data-k]").forEach(w => w.classList.remove("bad")); editId = null; $("#editBar").classList.remove("show"); $("#saveBtn").textContent = "✓ Yadda saxla"; }
+
+$("#f").onsubmit = e => {
+  e.preventDefault();
+  const r = { name: $("#name").value.trim().replace(/\s+/g, " "), dob: $("#dob").value, phone: normPhone($("#phone").value), shift: segVal("shift"), rest: segVal("rest"), idate: $("#idate").value, note: $("#note").value.trim(), slots: [], partNote: "" };
+  const bad = [];
+  if (r.name.length < 3) bad.push("name");
+  if (!r.dob || age(r.dob) < 14 || age(r.dob) > 80) bad.push("dob");
+  if (!r.phone) bad.push("phone");
+  if (!r.shift) bad.push("shift");
+  if (r.shift === "Part-time") { r.slots = getSlots(); r.partNote = $("#partNote").value.trim();
+    if (!r.slots.length || r.slots.some(s => !s.days.length || !s.from || !s.to || s.from === s.to)) bad.push("slots"); }
+  if (!r.rest) bad.push("rest");
+  if (!r.idate) bad.push("idate");
+  $$("[data-k]").forEach(w => w.classList.toggle("bad", bad.includes(w.dataset.k)));
+  if (bad.length) { const f = $(`[data-k="${bad[0]}"]`); f.scrollIntoView({ behavior: "smooth", block: "center" }); toast("Qırmızı xanaları doldurun"); return; }
+  const dupe = data.find(x => x.phone === r.phone && x.id !== editId && x.rest === r.rest);
+  if (editId) { const i = data.findIndex(x => x.id === editId); data[i] = { ...data[i], ...r, updated: Date.now() }; toast("Dəyişikliklər yadda saxlanıldı ✓"); }
+  else { data.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), created: Date.now(), ...r }); toast(dupe ? "Saxlanıldı ✓ (diqqət: bu nömrə artıq siyahıda var)" : `${r.name} saxlanıldı ✓`); }
+  localStorage.setItem(KEY + "_lastRest", r.rest);
+  save(); resetForm(); scrollTo(0, 0);
+};
+
+function edit(id) { const r = data.find(x => x.id === id); if (!r) return; tab("form"); resetForm(); editId = id;
+  $("#name").value = r.name; $("#dob").value = r.dob; $("#phone").value = r.phone; setSeg("shift", r.shift); setSeg("rest", r.rest); $("#idate").value = r.idate; $("#note").value = r.note || "";
+  $("#slots").innerHTML = ""; (r.slots && r.slots.length ? r.slots : [{ days: [], from: "", to: "" }]).forEach(addSlot); $("#partNote").value = r.partNote || "";
+  $("#editBar").classList.add("show"); $("#editName").textContent = r.name; $("#saveBtn").textContent = "✓ Dəyişiklikləri saxla"; }
+$("#cancelEdit").onclick = () => { resetForm(); tab("list"); };
+
+function ask(t, p) { return new Promise(res => { $("#cT").textContent = t; $("#cP").textContent = p; const d = $("#confirm"); d.showModal(); $("#cYes").onclick = () => { d.close(); res(true); }; $("#cNo").onclick = () => { d.close(); res(false); }; }); }
+async function del(id) { const r = data.find(x => x.id === id); if (await ask("Silinsin?", `${r.name} siyahıdan silinəcək.`)) { data = data.filter(x => x.id !== id); save(); toast("Silindi"); } }
+
+// list
+$("#q").oninput = render;
+function render() {
+  $("#cnt").textContent = data.length;
+  const counts = Object.fromEntries(RESTS.map(r => [r, data.filter(x => x.rest === r).length]));
+  $("#stats").innerHTML = `<div class="stat"><b>${data.length}</b><span>Hamısı</span></div>` + RESTS.map(r => `<div class="stat"><b>${counts[r]}</b><span>${r}</span></div>`).join("");
+  $("#filters").innerHTML = ["Hamısı", ...RESTS].map(r => `<button class="${filter === r ? "on" : ""}" data-r="${r}">${r}<i>${r === "Hamısı" ? data.length : counts[r]}</i></button>`).join("");
+  $$("#filters button").forEach(b => b.onclick = () => { filter = b.dataset.r; render(); });
+  const q = $("#q").value.trim().toLocaleLowerCase("az"), qd = q.replace(/\D/g, "");
+  const list = data.filter(x => (filter === "Hamısı" || x.rest === filter) && (!q || x.name.toLocaleLowerCase("az").includes(q) || (qd.length >= 3 && x.phone.replace(/\D/g, "").includes(qd))));
+  $("#items").innerHTML = list.length ? list.map(x => `<div class="item r${RESTS.indexOf(x.rest) + 1}">
+    <div class="ih"><div class="iname">${esc(x.name)}</div><span class="itag">${esc(x.rest)}</span></div>
+    <div class="imeta">📞 <b>${esc(x.phone)}</b> · 🎂 ${fmtD(x.dob)} (${age(x.dob)} yaş)<br>🕒 <b>${esc(x.shift)}</b>${x.shift === "Part-time" ? " — " + esc(slotText(x.slots, x.partNote)) : ""}<br>📅 Müsahibə: ${fmtD(x.idate)}${x.note ? "<br>📝 " + esc(x.note) : ""}</div>
+    <div class="ibtn"><button data-e="${x.id}">✏️ Redaktə</button><button class="del" data-d="${x.id}">🗑 Sil</button></div></div>`).join("")
+    : `<div class="empty">${data.length ? "Axtarışa uyğun qeyd yoxdur" : "Hələ qeyd yoxdur.<br>“Yeni müsahibə” bölməsindən əlavə edin."}</div>`;
+  $$("[data-e]").forEach(b => b.onclick = () => edit(b.dataset.e)); $$("[data-d]").forEach(b => b.onclick = () => del(b.dataset.d));
+}
+
+// ── XLSX writer (dependency-free) ──
+const enc = new TextEncoder();
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files) { // STORE
+  const parts = [], cen = []; let off = 0; const d = new Date();
+  const dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  for (const [name, str] of files) {
+    const n = enc.encode(name), data = enc.encode(str), c = crc32(data);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+    h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, n.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), n, data);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, dt, true); ch.setUint16(14, dd, true);
+    ch.setUint32(16, c, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, n.length, true); ch.setUint32(42, off, true);
+    cen.push(new Uint8Array(ch.buffer), n); off += 30 + n.length + data.length;
+  }
+  const cs = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+const X = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+const colL = i => String.fromCharCode(65 + i);
+const serial = iso => { const [y, m, d] = iso.split("-").map(Number); return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5; };
+const COLS = [["№", 6], ["Ad Soyad", 28], ["Doğum tarixi", 14], ["Yaş", 7], ["Əlaqə nömrəsi", 17], ["İş imkanı", 12], ["Part-time saatları", 44], ["Restoran", 21], ["Müsahibə tarixi", 16], ["Qeyd", 30]];
+function sheetXML(rows) {
+  const cell = (c, r, v, s) => v === "" || v == null ? `<c r="${c}${r}" s="${s}"/>` : typeof v === "number" ? `<c r="${c}${r}" s="${s}"><v>${v}</v></c>` : `<c r="${c}${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+  let x = `<row r="1" ht="24" customHeight="1">${COLS.map((c, i) => cell(colL(i), 1, c[0], 1)).join("")}</row>`;
+  rows.forEach((r, k) => { const n = k + 2;
+    const vals = [k + 1, r.name, r.dob ? serial(r.dob) : "", r.dob ? age(r.dob, r.idate) : "", r.phone, r.shift, r.shift === "Part-time" ? slotText(r.slots, r.partNote) : "—", r.rest, r.idate ? serial(r.idate) : "", r.note || ""];
+    const st = [4, 2, 3, 4, 2, 4, 2, 2, 3, 2];
+    x += `<row r="${n}">${vals.map((v, i) => cell(colL(i), n, v, st[i])).join("")}</row>`; });
+  const last = Math.max(rows.length + 1, 1);
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="18"/><cols>${COLS.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c[1]}" customWidth="1"/>`).join("")}</cols>
+<sheetData>${x}</sheetData><autoFilter ref="A1:J${last}"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" paperSize="9" fitToHeight="0"/></worksheet>`;
+}
+function buildXLSX() {
+  const sheets = [["Hamısı", data], ...RESTS.map(r => [r, data.filter(x => x.rest === r)])].map(([n, rows]) => [n, [...rows].sort((a, b) => (a.idate || "").localeCompare(b.idate || "") || a.created - b.created)]);
+  const files = [];
+  files.push(["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`]);
+  files.push(["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`]);
+  files.push(["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheets.map(([n], i) => `<sheet name="${X(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets><definedNames>${sheets.map(([n, rows], i) => `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${X(n)}'!$A$1:$J$${Math.max(rows.length + 1, 1)}</definedName>`).join("")}</definedNames></workbook>`]);
+  files.push(["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`]);
+  files.push(["xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/></numFmts>
+<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE35205"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD9D2C5"/></left><right style="thin"><color rgb="FFD9D2C5"/></right><top style="thin"><color rgb="FFD9D2C5"/></top><bottom style="thin"><color rgb="FFD9D2C5"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]);
+  sheets.forEach(([, rows], i) => files.push([`xl/worksheets/sheet${i + 1}.xml`, sheetXML(rows)]));
+  return zip(files);
+}
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+$("#xlsBtn").onclick = () => { if (!data.length) { toast("Hələ qeyd yoxdur"); return; } download(buildXLSX(), `Musahibeler_${today()}.xlsx`); toast(`Excel yükləndi · ${data.length} namizəd`); };
+window.__buildXLSX = buildXLSX;
+
+// menu / backup
+$("#menuBtn").onclick = () => $("#menu").showModal(); $("#closeMenu").onclick = () => $("#menu").close();
+$("#bkOut").onclick = () => { download(new Blob([JSON.stringify({ app: "musahibe", v: 1, at: new Date().toISOString(), data }, null, 1)], { type: "application/json" }), `Musahibe_ehtiyat_${today()}.json`); toast("Ehtiyat nüsxə yükləndi"); };
+$("#bkIn").onclick = () => $("#bkFile").click();
+$("#bkFile").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); const arr = Array.isArray(j) ? j : j.data; if (!Array.isArray(arr)) throw 0;
+  const ids = new Set(data.map(x => x.id)); const add = arr.filter(x => x && x.id && x.name && !ids.has(x.id)); data = [...add, ...data]; save(); $("#menu").close(); toast(`${add.length} qeyd bərpa olundu`); }
+  catch (err) { toast("Fayl oxunmadı"); } e.target.value = ""; };
+$("#wipe").onclick = async () => { $("#menu").close(); if (await ask("Bütün qeydlər silinsin?", `${data.length} qeyd bu cihazdan silinəcək. Əvvəlcə Excel və ya ehtiyat nüsxə yükləməyi unutmayın.`)) { data = []; save(); toast("Hamısı silindi"); } };
+
+resetForm(); render();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
+})();
+</script>
+</body>
+</html>
