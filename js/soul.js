@@ -232,3 +232,18 @@ function bookMemories() {
   const gone = P.people.filter(p => !p.alive && ["ana", "ata", "nənə", "baba", "həyat yoldaşı", "dost", "qardaş", "bacı", "uşaq"].includes(p.role)).slice(0, 8);
   return { mem: m, gone };
 }
+
+// "Başqa cür yaşasaydım?" — 2–3 roads not taken, read from the actual life (dream, traits, family); not predictions
+function whatIf() {
+  const tr = P.tr || {}, v = k => tr[k] ?? 50, out = [];
+  const dream = typeof DREAMS !== "undefined" && DREAMS.find(d => d.id === P.dream), s = lifeSummary();
+  if (dream && s.becameId !== P.dream) out.push({ t: "Xəyalının arxasınca getsəydin…", d: `Uşaqlıqda «${dream.t}» demişdin. Bir az daha inad, bir az daha risk, və bu kitabın başqa fəsilləri olardı. Amma onda bu fəsillərdəki insanların bəziləri də olmazdı.` });
+  if (v("risk") < 40) out.push({ t: "Daha cəsarətli olsaydın…", d: "Çox vaxt təhlükəsiz yolu seçdin. Riskə getsəydin, bəlkə daha çox qazanardın, bəlkə də hər şeyi itirərdin. Bunu heç vaxt bilməyəcəksən." });
+  else if (v("risk") > 70) out.push({ t: "Bir az ehtiyatlı olsaydın…", d: "Cəsarətin səni uzağa apardı, amma bəzi itkiləri də o gətirdi. Bir az səbir bəzi qapıları açıq saxlayardı." });
+  if (v("family") < 40) out.push({ t: "Ailənə daha çox vaxt ayırsaydın…", d: "İş, dostlar, planlar həmişə növbədə öndə idi. Bəlkə süfrə başında daha çox gülüş olardı, daha az «sonra»." });
+  else if (v("family") > 70 && v("independence") < 45) out.push({ t: "Bir az da özün üçün yaşasaydın…", d: "Hamıya vaxt tapdın, özündən başqa. Bəlkə yarımçıq qalan bir arzunu da tamamlayardın." });
+  if (!s.married && P.age >= 40) out.push({ t: "Sevgiyə bir şans versəydin…", d: "Ömrünün çoxunu tək keçirdin. Bəlkə bir qapını vaxtında döysəydin, axşamlar başqa cür keçərdi." });
+  if (v("forgiveness") < 35) out.push({ t: "Bağışlamağı bacarsaydın…", d: "Küsdüyün insanlarla barışsaydın, bəlkə son illərdə yanında daha çox adam olardı." });
+  if (out.length < 2) out.push({ t: "Eyni həyatı yenidən yaşasaydın…", d: "Bəlkə hər şeyi yenə eyni edərdin. Bu da bir cavabdır: deməli, seçimlərin həqiqətən sənin idi." });
+  return out.slice(0, 3);
+}

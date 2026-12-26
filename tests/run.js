@@ -824,7 +824,8 @@ test("Expansion 3.0: dram zəncirləri, yumor, dilemmalar, nostalji, final və '
     for (const k of Object.keys(P.seen)) if (/^x3_/.test(k)) seen.add(k);
     fun += Object.keys(P.seen).filter(k => /^x3_kom_/.test(k)).length; chains += Object.keys(P.seen).filter(k => /_[23]$/.test(k) && /^x3_/.test(k)).length;
     const R = S.soulReport(); archs[R.archetype.n] = (archs[R.archetype.n] || 0) + 1;
-    const all = [R.archetype.n, R.archetype.t, R.relTxt, R.hardTxt, R.repeated, R.contradiction, R.regret, R.remembered, ...R.turns, ...R.strengths.map(x => x.txt), ...R.weak.map(x => x.txt), ...S.finalScene()].join(" ");
+    const all = [R.archetype.n, R.archetype.t, R.relTxt, R.hardTxt, R.repeated, R.contradiction, R.regret, R.remembered, ...R.turns, ...R.strengths.map(x => x.txt), ...R.weak.map(x => x.txt), ...S.finalScene(), ...S.whatIf().map(w => w.t + " " + w.d)].join(" ");
+    ok(S.whatIf().length >= 2, "alternativ həyat ssenarisi azdır");
     ok(!/undefined|NaN|null|\{[^}]*\}/.test(all), "portretdə pis mətn: " + all.slice(0, 300));
     ok(/klinik diaqnoz/.test(R.note) && R.scores.every(([, v]) => v >= 0 && v <= 100), "qeyd və ya hüdud");
   }

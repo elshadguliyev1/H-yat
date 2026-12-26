@@ -5,221 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Həyat, sən nə qəribəsən</title>
 <meta name="description" content="Mətn əsaslı həyat simulyatoru: 5 yaşdan qocalığa qədər seçimlər, peşələr, ailə və xəyali sosial şəbəkə.">
-<meta name="theme-color" content="#f6efe6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16120f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#110f0d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Həyat">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@500;600;700;800&display=swap">
-<style>
-:root {
-  --bg: #f6efe6; --surface: #fffaf4; --surface-2: #efe5d8; --line: #e3d6c5;
-  --fg: #2a1f17; --muted: #7b6a5b; --accent: #e2553b; --accent-ink: #fff; --accent-soft: #fbe1d9;
-  --good: #2f9e5a; --bad: #d23f31; --gold: #c58a12; --blue: #3b6fd8; --pink: #d94f8b;
-  --shadow: 0 1px 2px rgba(60,30,10,.06), 0 6px 18px rgba(60,30,10,.07);
-  --f-display: "Fraunces", Georgia, serif; --f-body: "Nunito", system-ui, -apple-system, sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #16120f; --surface: #201a16; --surface-2: #2b241e; --line: #3a3029;
-  --fg: #f4ebe1; --muted: #b1a090; --accent: #ff7656; --accent-ink: #1b0d08; --accent-soft: #3e2219;
-  --good: #5fcf88; --bad: #ff7466; --gold: #f0b94a; --blue: #7ea4f5; --pink: #f285b3;
-  --shadow: 0 1px 2px rgba(0,0,0,.4); color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #16120f; --surface: #201a16; --surface-2: #2b241e; --line: #3a3029;
-  --fg: #f4ebe1; --muted: #b1a090; --accent: #ff7656; --accent-ink: #1b0d08; --accent-soft: #3e2219;
-  --good: #5fcf88; --bad: #ff7466; --gold: #f0b94a; --blue: #7ea4f5; --pink: #f285b3;
-  --shadow: 0 1px 2px rgba(0,0,0,.4); color-scheme: dark }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
-html { -webkit-text-size-adjust: 100% }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 600 15.5px/1.45 var(--f-body); min-height: 100dvh }
-button { font: inherit; color: inherit; cursor: pointer }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
-.wrap { max-width: 620px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)) }
-h1, h2, h3 { font-family: var(--f-display); font-weight: 800; margin: 0; letter-spacing: -.01em; text-wrap: balance }
-.muted { color: var(--muted) }
-.small { font-size: 13px }
-.btn { border: 0; border-radius: 14px; padding: 13px 18px; font-weight: 800; background: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 60%, #000) }
-.btn:active { transform: translateY(2px); box-shadow: none }
-.btn.ghost { background: var(--surface); color: var(--fg); border: 2px solid var(--line); box-shadow: none }
-.btn:disabled { opacity: .45; cursor: default; transform: none }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: var(--shadow) }
-
-/* ---- start ---- */
-#start { min-height: 100dvh; display: grid; place-items: center; padding-block: calc(24px + env(safe-area-inset-top)) 24px }
-.logo { text-align: center }
-.logo .sun { font-size: 64px; display: block; animation: bob 3s ease-in-out infinite }
-.logo h1 { font-size: clamp(30px, 8vw, 44px); line-height: 1.05; margin-top: 8px }
-.logo h1 em { color: var(--accent); font-style: italic }
-.logo p { margin: 10px auto 0; max-width: 30ch }
-@keyframes bob { 50% { transform: translateY(-6px) rotate(-4deg) } }
-@media (prefers-reduced-motion: reduce) { .logo .sun { animation: none } }
-.start-btns { display: grid; gap: 10px; margin-top: 26px }
-.lives { margin-top: 22px }
-.life-row { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px }
-.life-row:last-child { border-bottom: 0 }
-.life-row .e { font-size: 24px }
-
-/* ---- create ---- */
-.form { display: grid; gap: 16px; padding-block: calc(18px + env(safe-area-inset-top)) 40px }
-.form label.h { display: block; font-weight: 800; margin-bottom: 6px }
-.form input[type=text], .form select { width: 100%; border: 2px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 14px; padding: 12px 14px; font: 700 16px var(--f-body) }
-.toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
-.toggle button, .dreams button { border: 2px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px; font-weight: 800 }
-.toggle button[aria-pressed="true"], .dreams button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft) }
-.dreams { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
-.bdate { display: grid; grid-template-columns: 1fr 1.6fr 1.2fr; gap: 8px }
-.dreams button { display: grid; gap: 2px; justify-items: center; padding: 10px 4px; font-size: 12.5px }
-.dreams button span { font-size: 26px }
-
-/* ---- game ---- */
-#game { padding-bottom: calc(96px + env(safe-area-inset-bottom)) }
-.top { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 8px; display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; gap: 10px; align-items: center }
-.help { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-weight: 800; font-size: 16px; display: grid; place-items: center; padding: 0 }
-.legend { display: grid; gap: 8px; margin: 0 0 14px }
-.legend div { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; font-size: 14px }
-.legend b { display: block } .legend span.e { font-size: 22px; text-align: center }
-.legend small { color: var(--muted); font-weight: 600 }
-.ava { width: 58px; height: 58px; border-radius: 18px; background: var(--surface); border: 2px solid var(--line); display: grid; place-items: center; font-size: 34px; box-shadow: var(--shadow) }
-.who h2 { font-size: 20px; line-height: 1.15 }
-.who .sub { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.money { text-align: right; font-weight: 800; font-size: 15px; white-space: nowrap }
-.money small { display: block; color: var(--muted); font-weight: 700; font-size: 11.5px }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 6px 0 12px }
-.stat { display: grid; grid-template-columns: 22px minmax(0,1fr) 30px; gap: 6px; align-items: center; font-size: 12.5px }
-.stat .bar { height: 9px; border-radius: 99px; background: var(--surface-2); overflow: hidden }
-.stat .bar i { display: block; height: 100%; border-radius: 99px; transition: width .4s }
-.stat .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted) }
-nav.tabs { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-top: env(safe-area-inset-top); border-bottom: 1px solid var(--line) }
-nav.tabs .wrap { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding-block: 6px }
-nav.tabs button { flex: 1 0 auto; border: 0; background: none; padding: 8px 10px; border-radius: 12px; color: var(--muted); font-weight: 800; font-size: 13.5px; white-space: nowrap }
-.ctry-row .bar { height: 9px; border-radius: 9px; background: var(--line); overflow: hidden } .ctry-row .bar i { display: block; height: 100%; border-radius: 9px }
-.ctry-row { display: grid; grid-template-columns: 11em 1fr 2.2em; gap: 8px; align-items: center; margin: 6px 0; font-size: 13.5px }
-.ctry-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .ctry-row b { text-align: right; font-variant-numeric: tabular-nums }
-nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) }
-.panel { padding-top: 12px }
-.yr { margin-bottom: 14px }
-.yr h3 { font-family: var(--f-body); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 6px }
-.yr p { margin: 0 0 6px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; font-weight: 600 }
-.agebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: linear-gradient(transparent, var(--bg) 30%); padding: 18px 0 calc(12px + env(safe-area-inset-bottom)) }
-.agebar .wrap { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center }
-.agebar .btn { font-size: 18px; padding: 15px; font-family: var(--f-display) }
-.energy { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--muted); font-weight: 800 }
-.energy i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); display: inline-block }
-.energy i.off { background: var(--surface-2); border: 2px solid var(--line) }
-.waits { margin-bottom: 12px } .waits h3 { margin: 0 0 6px; font-size: 15px } .waits div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-top: 1px dashed var(--line); font-size: 14px } .waits div:first-of-type { border-top: 0 } .waits b { white-space: nowrap; color: var(--accent) }
-.next { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--surface-2, rgba(0,0,0,.05)); font-size: 14px; text-align: left }
-.qinfo { display: grid; line-height: 1.15; min-width: 0 } .qinfo b { font-size: 14px; white-space: nowrap } .qinfo span { font-size: 11.5px; color: var(--muted); white-space: nowrap }
-.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
-.act { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 8px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; font-weight: 700; font-size: 13.5px; line-height: 1.25; box-shadow: var(--shadow) }
-.act span.i { font-size: 24px; text-align: center }
-.act small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 700 }
-.act:disabled { opacity: .45; cursor: default }
-.sec-h { font-family: var(--f-body); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 8px }
-.ppl { display: grid; gap: 8px }
-.pp { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: left; width: 100% }
-.pp .e { font-size: 28px; text-align: center }
-.art { display: block; width: calc(100% + 0px); height: auto; aspect-ratio: 320 / 140; border-radius: 14px; margin: -4px 0 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06) }
-.spr { display: inline-block; background-repeat: no-repeat; vertical-align: middle; flex: none }
-.ava .spr { width: 100%; border-radius: 16px }
-.pp .e .spr { width: 42px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line) }
-.big-ava { width: 92px; border-radius: 50%; display: block; margin: 0 auto; box-shadow: 0 0 0 3px var(--surface), var(--shadow) }
-.job-spr { width: 34px; border-radius: 50%; margin-right: 6px }
-.city-spr { width: 100%; border-radius: 12px; display: block }
-.cities { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px }
-.cities button { display: grid; gap: 4px; text-align: left; padding: 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit }
-.cities button small { color: var(--muted); font-size: 11px; line-height: 1.25 }
-.art.r { display: block; width: min(100%, 300px); margin: 0 auto 8px; border-radius: 14px; box-shadow: var(--shadow) }
-.emo { width: 78px; border-radius: 50%; display: block; margin: 0 auto 6px; box-shadow: 0 0 0 3px var(--surface) }
-.book { text-align: left; font-size: 16px; line-height: 1.6; --paper: #f8f0df; --ink: #3b2f2a; --mut: #7d6b5d }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .book { --paper: #2b2520; --ink: #efe4d2; --mut: #b6a48f } }
-:root[data-theme="dark"] .book { --paper: #2b2520; --ink: #efe4d2; --mut: #b6a48f }
-.book section, .book .bk-title { background: var(--paper); color: var(--ink); border-radius: 16px; padding: 18px 18px 14px; margin-bottom: 12px; box-shadow: inset 0 0 0 1px rgba(120,90,60,.18) }
-.book h2, .book h3 { font-family: var(--f-display); color: var(--ink) }
-.book h3 { font-size: 21px; margin-bottom: 2px } .book h4 { font-size: 15px; margin: 14px 0 4px; color: var(--ink) }
-.bk-title { text-align: center } .bk-title h2 { font-size: 26px; margin: 6px 0 10px } .bk-orn { font-size: 28px; color: #b8862f }
-.bk-epi { font-style: italic; color: var(--mut); margin: 0 0 12px }
-.bk-ages { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #b8862f; margin-bottom: 8px }
-.book p { margin: 0 0 8px } .book p.dc::first-letter { font-family: var(--f-display); font-size: 2.6em; float: left; line-height: .9; padding: 4px 6px 0 0; color: #b8862f }
-.bk-poem { text-align: center; font-family: var(--f-display); font-style: italic; font-size: 17px; line-height: 1.7 }
-.bk-an p, .bk-an li { font-size: 15px } .bk-an ul { padding-left: 18px; margin: 4px 0 }
-.bk-bal { display: grid; grid-template-columns: auto 1fr 28px; gap: 5px 8px; align-items: center; font-size: 13px }
-.bk-bal i { height: 7px; border-radius: 4px; background: rgba(120,90,60,.2) } .bk-bal i b { display: block; height: 100%; border-radius: 4px; background: #b8862f }
-.bk-lesson { font-family: var(--f-display); font-size: 17px; border-left: 3px solid #b8862f; padding-left: 10px; margin-top: 14px !important }
-.art + .big { font-size: 30px; margin-top: -26px; position: relative; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)) }
-.tree { display: grid; gap: 10px; text-align: left; max-height: 60vh; overflow: auto }
-.tree .tl { font-size: 12px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em }
-.tree .tr { display: flex; flex-wrap: wrap; gap: 6px }
-.tree .tc { display: flex; gap: 4px; flex-wrap: wrap; border-left: 2px solid var(--line); padding-left: 6px }
-.tree .tl2 { width: 100%; font-size: 11px; color: var(--muted) }
-.tn { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; display: grid; min-width: 0 }
-.tn b { font-size: 14px } .tn small { font-size: 11px; color: var(--muted) }
-.tn.me { border-color: var(--accent, #c58b3a); border-width: 2px } .tn.dead { opacity: .55 }
-.bond { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; font-size: 12px; text-align: left; margin: 8px 0 4px }
-.bond i { display: block; height: 6px; border-radius: 3px; background: var(--line) } .bond i b { display: block; height: 100%; border-radius: 3px; background: var(--good) } .bond i b.m { background: var(--bad) }
-.pp .nm { font-weight: 800 }
-.pp .rl { font-size: 12.5px; color: var(--muted) }
-.pp .relbar { width: 70px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden }
-.pp .relbar i { display: block; height: 100%; background: var(--pink) }
-.pp.dead { opacity: .55 }
-.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px }
-.kv dt { color: var(--muted) } .kv dd { margin: 0; font-weight: 800 }
-.tal { display: grid; gap: 6px }
-.tal div { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; font-size: 13px }
-.stars { letter-spacing: 2px; color: var(--gold) }
-.tbar { display: block; height: 9px; border-radius: 99px; background: var(--surface-2); overflow: hidden }
-.tbar i { display: block; height: 100%; border-radius: 99px; background: var(--accent) }
-/* social */
-.prof { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center }
-.prof .pic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; background: linear-gradient(135deg, #ff9a7a, #d94f8b, #7c5cff); }
-.prof .h { font-weight: 800 } .prof .h b { color: var(--blue) }
-.prof .nums { display: flex; gap: 16px; font-size: 13px; color: var(--muted) } .prof .nums b { color: var(--fg); font-size: 16px }
-.post { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 10px }
-.post .ph { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted) }
-.post .ph b { color: var(--fg) }
-.post .tx { font-size: 16px; margin: 8px 0; font-weight: 700 }
-.post .img { font-size: 54px; text-align: center; background: var(--surface-2); border-radius: 12px; padding: 14px 0; margin-bottom: 8px }
-.post .meta { display: flex; gap: 14px; font-size: 13px; color: var(--muted); font-weight: 800 }
-.post .cm { font-size: 13px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line) }
-.post .cm p { margin: 3px 0 } .post .cm b { font-weight: 800 } .post .cm .neg { color: var(--bad) }
-.post .ex { font-size: 13px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft) }
-.feed-it { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px } .feed-it:last-child { border: 0 }
-/* modal */
-.modal { position: fixed; inset: 0; z-index: 20; background: rgba(20,10,5,.55); display: grid; align-items: end; justify-items: center; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)) }
-.sheet { width: 100%; max-width: 560px; max-height: calc(100dvh - 24px - env(safe-area-inset-top)); overflow: auto; background: var(--surface); border-radius: 24px; padding: 20px 18px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.35); animation: up .25s ease-out }
-@keyframes up { from { transform: translateY(30px); opacity: 0 } }
-@media (prefers-reduced-motion: reduce) { .sheet { animation: none } }
-.sheet .big { font-size: 56px; text-align: center; line-height: 1 }
-.sheet .age-tag { text-align: center; font-size: 12px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin: 8px 0 4px }
-.sheet .q { font: 600 19px/1.4 var(--f-display); text-align: center; margin: 4px 0 16px; text-wrap: pretty }
-.choices { display: grid; gap: 8px }
-.choices button { text-align: left; background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 13px 14px; font-weight: 800 }
-.choices button:hover { border-color: var(--accent) }
-.fx { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: -6px 0 16px }
-.fx span { font-size: 12.5px; font-weight: 800; border-radius: 99px; padding: 4px 10px; background: var(--surface-2) }
-.fx .up { color: var(--good) } .fx .dn { color: var(--bad) }
-.sheet .close { width: 100%; margin-top: 10px }
-.toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 30; background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 800; max-width: calc(100% - 32px); text-align: center }
-.end { text-align: center }
-.end .big { font-size: 64px }
-.end h2 { font-size: 26px; margin: 8px 0 4px }
-.end .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin: 18px 0; text-align: center }
-.end .vs div { background: var(--surface-2); border-radius: 14px; padding: 12px 8px; font-weight: 800 }
-.end .vs small { display: block; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em }
-.end .motto { font: italic 800 22px var(--f-display); color: var(--accent); margin: 8px 0 16px }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; margin-bottom: 16px }
-.grid2 div { background: var(--surface-2); border-radius: 12px; padding: 10px }
-.grid2 b { display: block; font-size: 18px }
-@media (max-width: 380px) { .dreams { grid-template-columns: repeat(2, 1fr) } .acts { grid-template-columns: 1fr } }
-.stats { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0 8px; }
-.stats th, .stats td { padding: 4px 6px; text-align: center; border-bottom: 1px solid var(--line, rgba(127,127,127,.2)); white-space: nowrap; }
-.stats th { font-weight: 600; color: var(--muted, #888); }
-.tmrow { display: flex; align-items: center; margin: 6px 0; font-size: 14px; }
-</style>
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <div id="app"></div>
@@ -318,7 +113,22 @@ function renderCreate() {
 }
 
 // ---------- main game ----------
-const STAT_COLORS = { health: "var(--bad)", happy: "var(--gold)", smarts: "var(--blue)", fitness: "var(--good)", looks: "var(--pink)" };
+const STAT_COLORS = { health: "var(--st-health)", happy: "var(--st-happy)", smarts: "var(--st-smarts)", fitness: "var(--st-fitness)", looks: "var(--st-looks)", fame: "var(--st-fame)" };
+const NAV_ICONS = { life: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>', act: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',
+  gov: '<path d="M3 21h18M5 21V10M19 21V10M9.5 21V10M14.5 21V10M2 10l10-6 10 6z"/>', soc: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+  ppl: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.2a5 5 0 0 1 5 5"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' };
+const lifeStage = (a = P.age) => a < 6 ? "Erkən uşaqlıq" : a < 13 ? "Uşaqlıq" : a < 18 ? "Yeniyetməlik" : a < 30 ? "Gənclik" : a < 60 ? "Yetkinlik" : "Ahıllıq";
+let lastSnap = null; // previous stats, to flash +/- on the tiles once
+function statTile(k, v, d) {
+  return `<button class="stat${k !== "fame" && v < 25 ? " low" : ""}" style="--c:${STAT_COLORS[k]}" data-k="${k}" aria-label="${STAT_NAMES[k]}: ${v}"><div class="top"><span aria-hidden="true">${STAT_ICONS[k]}</span><span>${STAT_NAMES[k]}</span><span class="n">${v}</span></div><div class="bar" role="meter" aria-label="${STAT_NAMES[k]}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%"></i></div>${d ? `<em class="dl ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : ""}${d}</em>` : ""}</button>`;
+}
+function sparkle(n = 22) { // small celebration; uses Math.random so the seeded game randomness is untouched
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const b = $("#ageBtn"), r = b ? b.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
+  for (let i = 0; i < n; i++) { const e = document.createElement("span"); e.className = "spark"; e.textContent = ["✦", "✨", "🎉", "⭐", "🎊"][i % 5];
+    e.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top}px;--x:${(Math.random() - .5) * 280}px;--y:${-80 - Math.random() * 260}px;--r:${(Math.random() - .5) * 540}deg`;
+    document.body.append(e); setTimeout(() => e.remove(), 1400); }
+}
 function statusLine() {
   if (!P.alive) return "Həyatını başa vurdu";
   if (inPrison()) return `Həbsdə · çıxışa ~${Math.max(0, Math.ceil((P.legal.prison.end - P.day) / 365))} il`;
@@ -336,29 +146,49 @@ function statusLine() {
 function renderGame() {
   if (!P) return renderStart();
   if (!P.alive) return renderEnd();
-  app.innerHTML = `<div id="game">
-    <header class="wrap top"><div class="ava" aria-hidden="true">${P.alive ? avatarArt() : avatar()}</div>
-      <div class="who"><h2>${esc(P.name)}, ${P.age}</h2><div class="sub">${esc(statusLine())} · ${esc(P.abroad ? P.abroad.city : P.city)}</div></div>
-      <div class="money">${P.age >= 10 || P.money ? fmtMoney(P.money) : ""}<small>${Math.round(P.fame) ? "⭐ " + Math.round(P.fame) : ""}${P.soc ? " · 👥 " + fmtNum(P.soc.followers) : ""}</small></div>
-      <button class="help" id="helpBtn" aria-label="İkonların izahı">?</button></header>
-    <div class="wrap stats">${STAT_KEYS.map(k => `<div class="stat"><span aria-hidden="true">${STAT_ICONS[k]}</span><div class="bar" role="meter" aria-label="${STAT_NAMES[k]}" aria-valuenow="${P.st[k]}" aria-valuemin="0" aria-valuemax="100"><i style="width:${P.st[k]}%;background:${STAT_COLORS[k]}"></i></div><span class="n">${P.st[k]}</span></div>`).join("")}
-      <div class="stat"><span aria-hidden="true">⭐</span><div class="bar"><i style="width:${P.fame}%;background:var(--accent)"></i></div><span class="n">${Math.round(P.fame)}</span></div></div>
-    <nav class="tabs"><div class="wrap" role="tablist">${[["life", "Həyat"], ["act", "Fəaliyyət"], ...(isPres() ? [["gov", "🏛️ Ölkə"]] : []), ["soc", "Pıçıltı"], ["ppl", "İnsanlar"], ["me", "Mən"]].map(([id, t]) => `<button role="tab" data-t="${id}" aria-selected="${tab === id}">${t}</button>`).join("")}</div></nav>
+  const same = lastSnap && lastSnap.id === P.id, dlt = k => same ? Math.round((k === "fame" ? P.fame : P.st[k]) - lastSnap[k]) : 0;
+  const tiles = [...STAT_KEYS, "fame"].map(k => statTile(k, Math.round(k === "fame" ? P.fame : P.st[k]), dlt(k))).join("");
+  const dm = same ? Math.round(P.money - lastSnap.money) : 0;
+  lastSnap = { id: P.id, money: P.money, fame: P.fame, ...P.st };
+  const ring = `<div class="ring" style="--p:${Math.min(100, P.age / 0.9)}" title="Ömür yolu"><div class="ava" aria-hidden="true">${avatarArt()}</div></div>`;
+  const partner = P.people.find(p => p.alive && p.role === "həyat yoldaşı") ? "💍 Evli" : P.people.find(p => p.alive && p.role === "sevgili") ? "💕 Sevgilisi var" : "";
+  const money = P.age >= 10 || P.money ? fmtMoney(P.money) : "—", due = dueEvents().length, bday = (P.q || 0) >= 3;
+  const head = tab === "life" ? `<header class="wrap"><div class="hero">
+      <div class="hero-top">${ring}<div class="who"><h2>${esc(P.name)}</h2><div class="sub">${esc(statusLine())}</div></div><div class="age-big"><b>${P.age}</b><small>yaş</small></div></div>
+      <div class="hero-chips"><span class="chip">📍 ${esc(P.abroad ? P.abroad.city : P.city)}</span><span class="chip acc">${lifeStage()}</span><span class="chip">📅 ${Cal.fmtMonth(P.day)}</span>${partner ? `<span class="chip">${partner}</span>` : ""}<button class="help" id="helpBtn" aria-label="İkonların izahı" style="margin-left:auto">?</button></div>
+      <div class="wealth"><div><div class="lbl">Hesabında</div><div class="val" style="position:relative">${money}${dm ? `<em class="dl ${dm > 0 ? "up" : "dn"}" style="top:-14px;right:auto;left:0">${dm > 0 ? "+" : ""}${fmtMoney(dm)}</em>` : ""}</div></div>
+        <div class="side">${P.job && !P.job.susp ? `<span>💼 ${fmtMoney(salaryMonthly())}/ay</span>` : ""}${Math.round(P.fame) ? `<span>⭐ Şöhrət ${Math.round(P.fame)}</span>` : ""}${P.soc ? `<span>👥 ${fmtNum(P.soc.followers)}</span>` : ""}</div></div>
+</div>
+      <div class="vitals">${tiles}</div></header>`
+    : `<header class="wrap"><div class="mini">${ring}<div class="who"><h2>${esc(P.name)}, ${P.age}</h2><div class="sub" style="-webkit-line-clamp:1">${esc(statusLine())}</div></div><div class="money">${money}</div><button class="help" id="helpBtn" aria-label="İkonların izahı">?</button></div><div class="vitals">${tiles}</div></header>`;
+  const nav = [["life", "Həyat"], ["act", "Fəaliyyət"], ...(isPres() ? [["gov", "Ölkə"]] : []), ["soc", "Pıçıltı"], ["ppl", "İnsanlar"], ["me", "Mən"]];
+  app.innerHTML = `<div id="game">${head}
     <main class="wrap panel" id="panel"></main>
-    <div class="agebar"><div class="wrap"><div class="qinfo" title="Bu rüb qalan fəaliyyət"><b>${Cal.fmtMonth(P.day)}</b><span>${["I", "II", "III", "IV"][P.q || 0]} rüb · ${P.acts > 0 ? P.acts + " fəaliyyət qalıb" : "fəaliyyətlər bitdi"}</span></div><button class="btn" id="ageBtn">${(P.q || 0) >= 3 ? `🎂 +3 ay → ${P.age + 1} yaş` : "+3 ay →"}</button></div></div></div>`;
-  app.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; renderGame(); window.scrollTo({ top: 0 }); });
+    <div class="agebar"><div class="wrap"><div class="inner"><div class="qinfo" title="Bu rüb qalan fəaliyyət"><b>${Cal.fmtMonth(P.day)}</b><span><span class="energy" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < P.acts ? "" : "off"}"></i>`).join("")}</span>${["I", "II", "III", "IV"][P.q || 0]} rüb · ${P.acts > 0 ? P.acts + " fəaliyyət qalıb" : "fəaliyyətlər bitdi"}</span></div>
+      <button class="btn${bday ? " bday" : ""}${due ? " pending" : ""}" id="ageBtn">${due ? "Hadisə gözləyir" : bday ? `🎂 +3 ay · ${P.age + 1} yaş` : "+3 ay"} <span class="arr" aria-hidden="true">→</span></button></div></div></div>
+    <nav class="bnav" aria-label="Bölmələr"><div class="wrap" role="tablist">${nav.map(([id, t]) => `<button role="tab" data-t="${id}" aria-selected="${tab === id}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[id]}</svg><span>${t}</span>${id === "act" && P.acts > 0 && tab !== "act" ? '<i class="dot"></i>' : ""}</button>`).join("")}</div></nav></div>`;
+  app.querySelectorAll("nav.bnav button").forEach(b => b.onclick = () => { tab = b.dataset.t; renderGame(); window.scrollTo({ top: 0 }); });
   $("#ageBtn").onclick = nextYear;
   $("#helpBtn").onclick = showLegend;
-  app.querySelectorAll(".stat").forEach((el, i) => { el.onclick = () => toast(i < STAT_KEYS.length ? `${STAT_ICONS[STAT_KEYS[i]]} ${STAT_NAMES[STAT_KEYS[i]]}` : "⭐ Şöhrət", 1400); });
+  app.querySelectorAll(".stat").forEach(el => { el.onclick = () => toast(`${STAT_ICONS[el.dataset.k]} ${STAT_NAMES[el.dataset.k]}: ${el.querySelector(".n").textContent}/100`, 1500); });
   if (tab === "gov" && !isPres()) tab = "life";
   ({ life: panelLife, act: panelAct, gov: panelGov, soc: panelSoc, ppl: panelPpl, me: panelMe })[tab]();
   if (dueEvents().length && !$(".modal")) showNextEvent();
 }
+const MAJOR_RX = /evlən|toy|doğuldu|dünyaya gəl|vəfat|rəhmət|dünyasını dəyiş|öldü|diplom|qəbul olun|məzun|həbs|azadlığa|çempion|medal|boşan|nişan|işə qəbul|vəzifə|təqaüdə|prezident|seçildi|💍|👶|🎓|🏆|⚰️|🕯️/i;
+const BAD_RX = /xəstə|itir|ağla|mübahisə|kədər|qəza|zədə|borc|cərimə|həbs|ayrıl|boşan|vəfat|öldü|rəhmət|xəyanət|😢|💔/i;
+const GOOD_RX = /sevin|uğur|qazan|mükafat|təbrik|xoşbəxt|gülüm|sevgi|bayram|artdı|qalib|😊|🎉|❤️|🏆/i;
 function panelLife() {
   const th = openThreads();
   const wait = th.length ? `<div class="card waits"><h3>⏳ Gözlənilənlər</h3>${th.map(t => `<div><span>${t.icon} ${esc(t.text)}</span><b>${t.months <= 0 ? "bu rüb" : t.months < 12 ? "~" + t.months + " ay" : "~" + Math.round(t.months / 12) + " il"}</b></div>`).join("")}</div>` : "";
-  const html = [...P.log].sort((a, b) => b.age - a.age).slice(0, 40).map(y => `<div class="yr"><h3>${y.age} yaş</h3>${y.items.map(t => `<p>${esc(t)}</p>`).join("")}</div>`).join("");
-  $("#panel").innerHTML = wait + (html || '<p class="muted">Həyat hələ yazılmayıb.</p>');
+  const close = P.people.filter(p => p.alive && !p.role.startsWith("keçmiş") && !["müəllim", "məşqçi"].includes(p.role)).sort((a, b) => b.rel - a.rel).slice(0, 10);
+  const strip = close.length ? `<p class="sec-h">Yaxın insanlar</p><div class="strip">${close.map(p => `<button data-id="${p.id}"><span class="ring" style="--p:${p.rel}"><span class="ava" aria-hidden="true">${avatarArt(p)}</span></span><span><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span></button>`).join("")}</div>` : "";
+  const by = +((Cal.fmt(P.birth).match(/\d{4}/) || [0])[0]);
+  const cls = t => (MAJOR_RX.test(t) ? "major " : "") + (BAD_RX.test(t) ? "bad" : GOOD_RX.test(t) ? "good" : "");
+  const years = [...P.log].sort((a, b) => b.age - a.age).slice(0, 40);
+  const html = years.map((y, i) => `<div class="yr${i === 0 ? " now" : ""}" style="animation-delay:${Math.min(i, 8) * 40}ms"><h3>${y.age} yaş${by ? `<small>${by + y.age}</small>` : ""}</h3>${y.items.map(t => `<p class="${cls(t)}">${esc(t)}</p>`).join("")}</div>`).join("");
+  $("#panel").innerHTML = wait + strip + `<p class="sec-h">Həyat jurnalı</p>` + (html ? `<div class="tl">${html}</div>` : '<p class="muted">Həyat hələ yazılmayıb.</p>');
+  $("#panel").querySelectorAll(".strip button").forEach(b => b.onclick = () => personSheet(P.people.find(p => p.id === b.dataset.id)));
 }
 // +3 months: first the events of this quarter, then time moves on (the 4th quarter ends on the birthday)
 function nextYear() {
@@ -366,6 +196,7 @@ function nextYear() {
   const r = advanceQuarter();
   if (!P.alive) { renderEnd(); return; }
   tab = "life"; renderGame(); window.scrollTo({ top: 0 });
+  if (r.birthday) sparkle();
   if (!dueEvents().length) toast(r.birthday ? `🎂 ${P.age} yaş! Ad günün mübarək.` : `${Cal.fmtMonth(P.day)}: sakit üç ay.`);
   else if (r.birthday) toast(`🎂 ${P.age} yaş!`);
 }
@@ -374,8 +205,8 @@ function nextYear() {
 function fxChips(changes) {
   return changes.filter(([k, d]) => d).map(([k, d]) => { const v = k === "money" ? fmtMoney(d) : k === "followers" ? (d > 0 ? "+" : "") + fmtNum(d) : (d > 0 ? "+" : "") + d; return `<span class="${d > 0 ? "up" : "dn"}">${STAT_ICONS[k]} ${k === "money" && d > 0 ? "+" : ""}${v}</span>`; }).join("");
 }
-function sheet(html) {
-  const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+function sheet(html, cls = "") {
+  const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="sheet ${cls}" role="dialog" aria-modal="true">${html}</div>`;
   document.body.append(m); document.body.style.overflow = "hidden";
   const close = () => { m.remove(); document.body.style.overflow = ""; };
   return { el: m.firstChild, close };
@@ -387,7 +218,8 @@ function showNextEvent() {
   P.day = Math.max(P.day, ev.day); // the calendar moves to the event's date (never backwards)
   const text = Interp.text(e.t);
   const choices = Interp.choicesOf(e);
-  const s = sheet(`${eventArt(e)}<div class="big" aria-hidden="true">${e.icon || "✨"}</div><div class="age-tag">${Cal.fmtMonth(P.day)} · ${P.age} yaş</div><p class="q">${esc(text)}</p><div class="choices">${choices.map((c, i) => `<button data-i="${i}">${esc(Interp.text(c.t))}</button>`).join("")}</div>`);
+  const tone = /kom_|yumor/.test(e.id) || e.cat === "yumor" ? "joy" : e.tone === "rare" ? "rare" : e.tone === "dramatic" ? "dramatic" : "everyday";
+  const s = sheet(`<div class="ribbon"><span>${{ joy: "Gülməli an", rare: "Nadir an", dramatic: "Taleyüklü an", everyday: "Həyatdan bir an" }[tone]}</span></div>${eventArt(e)}<div class="big" aria-hidden="true">${e.icon || "✨"}</div><div class="age-tag">${Cal.fmtMonth(P.day)} · ${P.age} yaş</div><p class="q">${esc(text)}</p><div class="choices">${choices.map((c, i) => `<button data-i="${i}">${esc(Interp.text(c.t))}</button>`).join("")}</div>`, "t-" + tone);
   s.el.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, c = choices[i];
     P.seen[e.id] = P.age; P.yearEvents.splice(P.yearEvents.indexOf(ev), 1);
@@ -434,6 +266,25 @@ function showLegend() {
 
 // ---------- activities ----------
 function useAct() { if (P.acts <= 0) { toast("Bu üç ay üçün vaxtın bitdi. +3 ay bas."); return false; } P.acts--; return true; }
+let actTab = "all";
+const ACT_CATS = [["fam", "Ailə və sevgi", "💞"], ["fun", "Dostlar və əyləncə", "🎉"], ["health", "Sağlamlıq", "🌿"], ["mind", "İnkişaf", "📚"], ["soul", "Xeyir və yaddaş", "🕊️"], ["money", "Pul və iş", "💼"], ["other", "Digər", "✦"]];
+function actCat(a) {
+  const id = a.id;
+  if (/valideyn|nene|surpriz|qohum|s_park|aile|sevgi|yoldas|usaq|neve|s_gece|tanis|istek|s_toy|adgunu|piknik/.test(id)) return "fam";
+  if (/idman|sport|futbol|zal|hekim|muayine|kurort|s_dag|reqs|yaris|gezinti|meditasiya|gorunus/.test(id)) return "health";
+  if (/oxu|s_dil|kurs|sahmat|muellim|kod|musiqi|aktyor|hobbi|mentor|nerd/.test(id)) return "mind";
+  if (/xeyriyye|agac|qonsu|heyvan|gundelik|album|xatire|q_bag|ders_ver/.test(id)) return "soul";
+  if (/lotereya|biznes|^is$|^isde$|bank|elave|al_kicik|^al$|taksi|kuryer|repet|usta|freel|satis|partiya|pol_|temir/.test(id)) return "money";
+  if (/dost|karaoke|restoran|konsert|deniz|seyahet|balig|yemek|qonaq|post|kohne/.test(id)) return "fun";
+  return "other";
+}
+// effect hint read from the activity's own formula text (never calls it: no randomness, no side effects)
+function fxHint(a) {
+  if (typeof a.fx !== "function") return [];
+  const src = a.fx.toString(), out = [];
+  for (const k of STAT_KEYS) { const m = src.match(new RegExp("\\b" + k + "\\s*:\\s*(-?)\\s*(?:rnd\\(\\s*(-?))?")); if (m) out.push([k, m[1] || m[2] ? -1 : 1]); }
+  return out.slice(0, 3);
+}
 function panelAct() {
   if (inPrison()) {
     $("#panel").innerHTML = `<div class="note">🔒 Həbsdəsən. Davranışın şərti azadlığa təsir edir. Çıxışa təxminən ${Math.max(0, Math.ceil((P.legal.prison.end - P.day) / 365))} il qalıb.</div>
@@ -442,8 +293,12 @@ function panelAct() {
     return;
   }
   const list = ACTIONS.filter(a => P.age >= a.min && (!a.max || P.age <= a.max) && (!a.if || a.if()) && !(a.id === "post" && !P.soc) && (P.army && !P.army.done ? !!a.army : !a.army));
-  $("#panel").innerHTML = `<p class="small muted" style="margin:0 0 10px">Hər 3 ayda 3 fəaliyyət seçə bilərsən. Sonra <b>+3 ay</b> bas: maaş və xərclər rüblük hesablanır, yaş ad günündə artır.</p>
-    <div class="acts">${list.map(a => `<button class="act" data-id="${a.id}" ${P.acts <= 0 || (a.cost && P.age >= 18 && P.money < a.cost) ? "disabled" : ""}><span class="i" aria-hidden="true">${a.icon}</span><span>${typeof a.t === "function" ? a.t() : a.t}${a.cost ? `<small>${P.age >= 18 ? fmtMoney(a.cost) : "valideynlər ödəyir"}</small>` : ""}</span></button>`).join("")}</div>`;
+  const cats = ACT_CATS.filter(([id]) => list.some(a => actCat(a) === id)); if (actTab !== "all" && !cats.some(([id]) => id === actTab)) actTab = "all";
+  const shown = list.filter(a => actTab === "all" || actCat(a) === actTab);
+  $("#panel").innerHTML = `<div class="cats" role="group" aria-label="Kateqoriyalar"><button data-c="all" aria-pressed="${actTab === "all"}">Hamısı <small>${list.length}</small></button>${cats.map(([id, t, i]) => `<button data-c="${id}" aria-pressed="${actTab === id}">${i} ${t} <small>${list.filter(a => actCat(a) === id).length}</small></button>`).join("")}</div>
+    <div class="act-head"><div><b>${P.acts > 0 ? `${P.acts} fəaliyyət seçə bilərsən` : "Bu rübün vaxtı bitdi"}</b><p>Hər 3 ayda 3 fəaliyyət. Sonra <b>+3 ay</b>: maaş və xərclər hesablanır.</p></div><span class="energy" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < P.acts ? "" : "off"}"></i>`).join("")}</span></div>
+    <div class="acts">${shown.map((a, n) => { const poor = a.cost && P.age >= 18 && P.money < a.cost, fx = fxHint(a); return `<button class="act c-${actCat(a)}${a.cost ? " has-cost" : ""}" style="animation-delay:${Math.min(n, 12) * 25}ms" data-id="${a.id}" ${P.acts <= 0 || poor ? "disabled" : ""}><span class="i" aria-hidden="true">${a.icon}</span><span>${typeof a.t === "function" ? a.t() : a.t}${fx.length ? `<span class="fxs">${fx.map(([k, d]) => `<em class="${d > 0 ? "up" : "dn"}">${STAT_ICONS[k]} ${d > 0 ? "▲" : "▼"}</em>`).join("")}</span>` : ""}${poor ? '<span class="why">Pul çatmır</span>' : ""}</span>${a.cost ? `<span class="cost">${P.age >= 18 ? fmtMoney(a.cost) : "valideynlər"}</span>` : ""}</button>`; }).join("") || '<p class="muted">Bu kateqoriyada indi fəaliyyət yoxdur.</p>'}</div>`;
+  $("#panel").querySelectorAll(".cats button").forEach(b => b.onclick = () => { actTab = b.dataset.c; panelAct(); });
   const work = P.job && !P.job.susp && P.job.id !== "biznes" && CAREERS[P.job.id].track !== "politics" && !(P.army && !P.army.done);
   const W = [["raise", "💰", "Maaş artımı istə"], ["promo", "📈", "Vəzifə yüksəlişi üçün müraciət et"], ["boss", "🤝", "Rəhbərlə münasibət qur"], ["switch", "🔁", "Başqa iş yerinə keç"], ["own", "🏪", "Öz biznesini qur (5 000 ₼)"]].filter(([id]) => !(teamOn() && ["switch", "raise", "promo"].includes(id))); // club players: transfers and contracts instead
   const extra = [];
@@ -725,9 +580,9 @@ function postPicker() {
   });
 }
 function postHtml(p, fresh) {
-  return `<article class="post"><div class="ph"><span style="font-size:22px">${avatar()}</span><b>${esc(P.soc.handle)}</b>${P.soc.verified ? " ✔️" : ""}<span>· ${p.age} yaş</span></div>
+  return `<article class="post${p.viral ? " hot" : ""}"><div class="ph"><span class="av" aria-hidden="true">${avatar()}</span><span><b>${esc(P.soc.handle)}${P.soc.verified ? ' <span style="color:var(--blue)">✔︎</span>' : ""}</b>${p.age} yaşında paylaşdı</span>${p.viral ? '<span class="tag">🔥 viral</span>' : ""}</div>
     <div class="tx">${esc(p.text)}</div><div class="img" aria-hidden="true">${p.icon}</div>
-    <div class="meta"><span>❤️ ${fmtNum(p.likes)}</span><span>💬 ${p.comments.length}</span><span>${p.gain >= 0 ? "+" : ""}${fmtNum(p.gain)} izləyici</span>${p.viral ? "<span>🔥 viral</span>" : ""}</div>
+    <div class="meta"><span>❤️ ${fmtNum(p.likes)}</span><span>💬 ${p.comments.length}</span><span>${p.gain >= 0 ? "+" : ""}${fmtNum(p.gain)} izləyici</span></div>
     ${p.comments.length ? `<div class="cm">${p.comments.map(c => `<p><b>${esc(c.a)}:</b> <span class="${c.neg ? "neg" : ""}">${esc(c.t)}</span></p>`).join("")}</div>` : ""}
     ${fresh && p.extra && p.extra.length ? `<div class="ex">${p.extra.map(esc).join("<br>")}</div>` : ""}</article>`;
 }
@@ -899,18 +754,21 @@ function panelSoc() {
   $("#panel").innerHTML = `<div class="card prof"><div class="pic" aria-hidden="true">${avatar()}</div><div><div class="h">${esc(s.handle)} ${s.verified ? "<b>✔︎</b>" : ""}</div>
       <div class="nums"><span><b>${fmtNum(s.followers)}</b> izləyici</span><span><b>${P.stats.posts}</b> paylaşım</span></div>
       <button class="btn" id="newPost" style="margin-top:8px;padding:9px 14px" ${P.acts <= 0 ? "disabled" : ""}>+ Paylaş</button></div></div>
-    ${s.feed && s.feed.length ? `<p class="sec-h">Dostların nə paylaşır</p><div class="card">${s.feed.map(f => `<div class="feed-it"><span style="font-size:22px">${ROLE_ICON[f.role] || "🙂"}</span><div><b>${esc(f.who)}</b> <span class="muted small">(${esc(f.role)})</span><br>${esc(f.t)} <span class="muted small">❤️ ${f.likes}</span></div></div>`).join("")}</div>` : ""}
+    ${s.feed && s.feed.length ? `<p class="sec-h">🔔 Bildirişlər</p><div class="card">${s.feed.map(f => `<div class="feed-it"><span style="font-size:22px">${ROLE_ICON[f.role] || "🙂"}</span><div><b>${esc(f.who)}</b> <span class="muted small">(${esc(f.role)})</span><br>${esc(f.t)} <span class="muted small">❤️ ${f.likes}</span></div></div>`).join("")}</div>` : ""}
     <p class="sec-h">Paylaşımların</p>${s.posts.length ? s.posts.slice(0, 15).map(p => postHtml(p)).join("") : '<p class="muted">Hələ paylaşım yoxdur.</p>'}`;
   $("#newPost").onclick = postPicker;
 }
 
 // ---------- people tab ----------
+const FAMILY_ROLES = ["həyat yoldaşı", "uşaq", "gəlin", "kürəkən", "nəvə", "ana", "ata", "qardaş", "bacı", "nənə", "baba"];
 const ORDER = ["həyat yoldaşı", "sevgili", "uşaq", "gəlin", "kürəkən", "nəvə", "ana", "ata", "qardaş", "bacı", "dost", "müəllim", "məşqçi"];
 function panelPpl() {
   const live = P.people.filter(p => !p.role.startsWith("keçmiş")).sort((a, b) => (ORDER.indexOf(a.role) + 99 * !a.alive) - (ORDER.indexOf(b.role) + 99 * !b.alive));
   const past = P.people.filter(p => p.role.startsWith("keçmiş") && p.alive && ["keçmiş sevgili", "keçmiş dost"].includes(p.role));
-  const row = p => `<button class="pp ${p.alive ? "" : "dead"}" data-id="${p.id}"><span class="e" aria-hidden="true">${p.alive ? avatarArt(p) : "🕯️"}</span><span><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)} · ${p.alive ? p.age + " yaş" : "rəhmətə gedib"}${p.job ? " · " + esc(p.job) : ""}${p.note ? " · " + esc(p.note) : ""}${relLine(p)}</div></span>${p.alive ? `<span class="relbar" title="Münasibət ${p.rel}%"><i style="width:${p.rel}%"></i></span>` : ""}</button>`;
-  $("#panel").innerHTML = `<button class="btn ghost" id="treeBtn" style="margin-bottom:10px">🌳 Ailə ağacı</button><div class="ppl">${live.map(row).join("")}</div>${past.length ? `<p class="sec-h">Keçmiş</p><div class="ppl">${past.map(row).join("")}</div>` : ""}`;
+  const row = p => `<button class="pp ${p.alive ? "" : "dead"}" data-id="${p.id}" style="--p:${p.alive ? p.rel : 0}"><span class="e" aria-hidden="true">${p.alive ? avatarArt(p) : "🕯️"}</span><span style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)} · ${p.alive ? p.age + " yaş" : "rəhmətə gedib"}${p.job ? " · " + esc(p.job) : ""}${p.note ? " · " + esc(p.note) : ""}${relLine(p)}</div>${p.alive && p.b ? `<div class="bd">${Object.entries(BOND).map(([k, t]) => `<span>${t}<i><b class="${k === "m" ? "m" : ""}" style="width:${p.b[k]}%"></b></i></span>`).join("")}</div>` : ""}</span>${p.alive ? `<span class="rv"><b>${p.rel}</b><small>münasibət</small></span>` : ""}</button>`;
+  $("#panel").innerHTML = `<button class="btn ghost" id="treeBtn" style="margin-bottom:10px">🌳 Ailə ağacı</button>${(() => { const G = [["Ailə", r => FAMILY_ROLES.includes(r)], ["Sevgi", r => r === "sevgili"], ["Dostlar", r => r === "dost"], ["Digər", () => true]], used = new Set(), al = live.filter(p => p.alive);
+      const top = `<div class="ppl-top"><div><b>${al.filter(p => FAMILY_ROLES.includes(p.role)).length}</b><small>ailə üzvü</small></div><div><b>${al.filter(p => p.role === "dost").length}</b><small>dost</small></div><div><b>${al.length ? Math.round(al.reduce((a, p) => a + p.rel, 0) / al.length) : "—"}</b><small>orta münasibət</small></div></div>`;
+      return top + G.map(([t, f]) => { const g = live.filter(p => !used.has(p) && f(p.role)); g.forEach(p => used.add(p)); return g.length ? `<p class="sec-h">${t}</p><div class="ppl">${g.map(row).join("")}</div>` : ""; }).join(""); })()}${past.length ? `<p class="sec-h">Keçmiş</p><div class="ppl">${past.map(row).join("")}</div>` : ""}`;
   $("#panel").querySelectorAll(".pp").forEach(b => b.onclick = () => personSheet(P.people.find(p => p.id === b.dataset.id)));
   $("#treeBtn").onclick = () => { const s = sheet(`<div class="big">🌳</div><p class="q">${esc(surname(P.fam, P.g))} ailəsi</p>${familyTree()}<button class="btn ghost close">Bağla</button>`); s.el.querySelector(".close").onclick = s.close; };
 }
@@ -963,10 +821,18 @@ function personSheet(p) {
 
 // ---------- me tab ----------
 function stars(v) { const n = Math.round(v / 20); return "★".repeat(n) + "☆".repeat(5 - n); }
+function financeCard() {
+  if (P.age < 10 && !P.money) return "";
+  const assets = P.assets.reduce((a, x) => a + x.value, 0), debt = (P.loans || []).reduce((a, l) => a + (l.left || 0), 0), B = P.budget;
+  const inc = B ? Object.values(B.inc).reduce((a, v) => a + v, 0) / 4 : 0, exp = B ? Object.values(B.exp).reduce((a, v) => a + v, 0) / 4 : 0, mx = Math.max(inc, exp, 1);
+  return `<div class="card fin"><div class="eyebrow" style="margin:0">Maliyyə vəziyyəti</div><div class="bal">${fmtMoney(P.money)}</div>${B ? `<div class="net ${B.net >= 0 ? "up" : "dn"}">${B.net >= 0 ? "▲ +" : "▼ "}${fmtMoney(Math.round(B.net / 4))} · son 3 ay</div>` : ""}
+    <div class="fin-grid"><div><small>Əmlak</small><b>${fmtMoney(assets)}</b></div><div><small>Borc</small><b style="color:${debt ? "var(--bad)" : "inherit"}">${fmtMoney(debt)}</b></div><div><small>Xalis</small><b>${fmtMoney(P.money + assets - debt)}</b></div></div>
+    ${B ? `<div class="flow"><div><span>Gəlir · 3 ay</span><b style="color:var(--good)">${fmtMoney(Math.round(inc))}</b><i><b style="width:${inc / mx * 100}%;background:var(--good)"></b></i></div><div><span>Xərc · 3 ay</span><b style="color:var(--bad)">${fmtMoney(Math.round(exp))}</b><i><b style="width:${exp / mx * 100}%;background:var(--bad)"></b></i></div></div>` : ""}</div>`;
+}
 function panelMe() {
   const d = DREAMS.find(x => x.id === P.dream);
   const job = P.job ? CAREERS[P.job.id] : null;
-  $("#panel").innerHTML = `${cityArt(P.city) ? `<div class="card" style="padding:6px;margin-bottom:10px">${cityArt(P.city)}<div class="small muted" style="padding:6px 4px 0">📍 ${esc(P.city)} · ${esc(place().d)}</div></div>` : ""}<div class="card"><dl class="kv">
+  $("#panel").innerHTML = `${financeCard()}<p class="sec-h">Profil</p>${cityArt(P.city) ? `<div class="card" style="padding:6px;margin-bottom:10px">${cityArt(P.city)}<div class="small muted" style="padding:6px 4px 0">📍 ${esc(P.city)} · ${esc(place().d)}</div></div>` : ""}<div class="card"><dl class="kv">
       <dt>Tam adı</dt><dd>${esc(P.name)} ${esc(surname(P.fam, P.g))}</dd>
       <dt>Xəyalı</dt><dd>${d ? d.icon + " " + d.t : "–"}</dd>
       <dt>Təhsil</dt><dd>${esc(P.edu.degree ? FACULTIES[Object.keys(FACULTIES).find(k => FACULTIES[k].opens === P.edu.degree)].t + " (diplom)" : P.edu.stage === "uni" ? FACULTIES[P.edu.fac].t + `, ${ord(P.edu.uniYear + 1)} kurs` : P.edu.stage === "mekteb" ? statusLine() : P.age >= 17 ? "Orta məktəb" : statusLine())}</dd>
@@ -990,7 +856,7 @@ function panelMe() {
       <dt>Sürücülük</dt><dd>${P.flags.vesiqe && P.flags.vesiqe <= P.age ? "Var" : "Yoxdur"}</dd></dl></div>
     <p class="sec-h">Xarakter (qərarlarından formalaşır)</p><div class="card tal">${Object.entries(TRAITS).map(([k, t]) => `<div><span>${t}</span><span class="tbar" role="meter" aria-label="${t}" aria-valuenow="${P.tr[k]}" aria-valuemin="0" aria-valuemax="100"><i style="width:${P.tr[k]}%"></i></span></div>`).join("")}</div>
     ${P.age >= 8 ? `<p class="sec-h">İstedadlar (müəllimlərin fikrincə)</p><div class="card tal">${[["sport", "⚽ İdman"], ["music", "🎶 Musiqi"], ["acting", "🎭 Aktyorluq"], ["science", "🔬 Elm"], ["social", "🗣️ Ünsiyyət"]].map(([k, t]) => `<div><span>${t}</span><span class="stars" aria-label="${Math.round(P.tal[k] / 20)} ulduz">${stars(P.tal[k])}</span></div>`).join("")}</div>` : ""}
-    <p class="sec-h">Əmlak</p><div class="card">${P.assets.length ? P.assets.map(a => `<div>${{ ev: "🏠", "maşın": "🚗", depozit: "🏦", sehm: "📈", kiraye: "🏢", torpaq: "🌾", "mağaza": "🏪" }[a.type] || "📦"} ${esc(a.t)} · <span class="muted">${fmtMoney(a.value)}</span></div>`).join("") : '<span class="muted">Hələ heç nə yoxdur.</span>'}</div>
+    <p class="sec-h">Əmlak və inventar</p>${P.assets.length ? `<div class="assets">${P.assets.map(a => `<div class="asset"><span class="ic" aria-hidden="true">${{ ev: "🏠", "maşın": "🚗", depozit: "🏦", sehm: "📈", kiraye: "🏢", torpaq: "🌾", "mağaza": "🏪", biznes: "🏪" }[a.type] || "📦"}</span><b>${esc(a.t)}</b><span>${fmtMoney(a.value)}</span><small>✔︎ sənindir</small></div>`).join("")}</div>` : '<div class="card muted">Hələ heç nə yoxdur.</div>'}
     ${P.budget ? `<p class="sec-h">Rüblük büdcə (3 ay)</p><div class="card small">${P.budget.note ? `<div class="muted">${esc(P.budget.note)}</div>` : ""}
       ${Object.entries(P.budget.inc).map(([k, v]) => `<div style="display:flex;justify-content:space-between"><span>➕ ${esc(k)}</span><b style="color:var(--good)">${fmtMoney(Math.round(v / 4))}</b></div>`).join("")}
       ${Object.entries(P.budget.exp).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div style="display:flex;justify-content:space-between"><span>➖ ${esc(k)}</span><b style="color:var(--bad)">${fmtMoney(Math.round(v / 4))}</b></div>`).join("")}
@@ -1062,6 +928,7 @@ function bookReader() {
       <h4>Ən böyük peşmanlıq</h4><p>${esc(S.regret)}</p><h4>Ailəsinin xatırlayacağı</h4><p>${esc(S.remembered)}</p>
       <h4>Profil (şərti)</h4><div class="bk-bal">${S.scores.map(([t, v]) => `<span>${esc(t)}</span><i><b style="width:${v}%"></b></i><span>${v}</span>`).join("")}</div>
       <p class="bk-lesson">“${esc(S.question)}”</p></section>`; })()}
+    <section class="bk-an"><h3>Başqa cür yaşasaydım?</h3><p class="small">Bunlar baş verməyib. Sadəcə seçimlərin başqa olsaydı, açıla biləcək yollardır.</p><div class="bk-what">${whatIf().map(w => `<div><b>${esc(w.t)}</b>${esc(w.d)}</div>`).join("")}</div></section>
     <button class="btn close" style="width:100%">Kitabı bağla</button></div>`);
   s.el.querySelector(".close").onclick = s.close;
 }
