@@ -838,7 +838,12 @@ $("#lf").onsubmit = async e => { e.preventDefault(); const b = $("#lbtn"); b.dis
   finally { b.disabled = false; b.textContent = "Daxil ol"; } };
 // ── Giriş ekranında istifadəçi siyahısı (admin yaratdıqca avtomatik görünür) ──
 const uLabel = u => (u.role === "admin" ? "Admin" : u.rest || "—") + " — " + u.username;
-async function loadLoginUsers() { try { const j = await api("loginUsers"); loginList = j.users || []; } catch (e) { } fillLoginSel(); if (me && isAdmin()) fillAsSel(); }
+// Diqqət: api() istifadə edilmir — xəta olsa giriş ekranını yenidən açıb şifrə xanasını təmizləməsin
+let luBusy = false;
+async function loadLoginUsers() { if (luBusy || !API) return; luBusy = true;
+  try { const r = await fetch(API, { method: "POST", body: JSON.stringify({ action: "loginUsers" }) }); const j = await r.json(); if (j && j.ok && Array.isArray(j.users)) loginList = j.users; } catch (e) { }
+  finally { luBusy = false; }
+  fillLoginSel(); if (me && isAdmin()) fillAsSel(); }
 function fillLoginSel() {
   const sel = $("#luSel"), inp = $("#lu"), has = loginList.length > 0;
   sel.classList.toggle("hidden", !has); inp.classList.toggle("hidden", has); inp.required = !has; sel.required = has;
