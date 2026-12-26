@@ -653,7 +653,6 @@ dialog .toasts{position:absolute;bottom:88px}
     <div class="field" data-k="ishift"><span class="lbl">İş saatı <i class="req">*</i></span><div class="seg" id="ishift"><button type="button" data-v="Full-time">Full-time</button><button type="button" data-v="Part-time">Part-time</button></div><div class="err-msg">Full-time və ya Part-time seçin</div></div>
     <label class="field part" id="ipartBox" data-k="ipart"><span>Hansı saatlarda işləyə bilər? <i class="req">*</i></span><input class="inp" type="text" id="ipart" placeholder="Məs: həftəiçi 16:00–23:00"><div class="err-msg">Part-time üçün saatı yazın</div></label>
     <label class="field" data-k="irest"><span>Hansı restoran üçün <i class="req">*</i></span><select class="inp rsel" id="irest"></select><div class="err-msg">Restoranı seçin</div></label>
-    <div class="grid2"><label class="field" data-k="iivPos"><span>Müsahibəni aparanın vəzifəsi <i class="req">*</i></span><select class="inp" id="iivPos"><option value="">— Vəzifə seçin —</option><option>Direktor</option><option>Direktor Assistenti</option><option>Senior Menecer</option><option>Menecer</option><option>HR</option></select><div class="err-msg">Vəzifəni seçin</div></label><label class="field" data-k="iivName"><span>Müsahibəni aparanın adı <i class="req">*</i></span><input class="inp" type="text" id="iivName" placeholder="Məs: Kamran Əliyev" autocapitalize="words"><div class="err-msg">Adı yazın</div></label></div>
     <div class="grid2">
       <label class="field" data-k="idt"><span>Müsahibə tarixi <i class="req">*</i></span><input class="inp" type="date" id="idt"><div class="err-msg">Tarixi seçin</div></label>
       <label class="field"><span>Saat</span><input class="inp" type="time" id="itm" step="900"></label>
@@ -1026,24 +1025,24 @@ async function del(id) { const r = data.find(x => x.id === id); if (!r || !(awai
   try { await api("delete", { id }); data = data.filter(x => x.id !== id); closeDlg($("#dDetail")); render(); toast("Silindi"); } catch (e) { toast("Silinmədi: " + e.message, true); } }
 
 // ── çağırış forması ──
-function resetInv() { $("#fi").reset(); setSeg("ishift", ""); fillRestVal("#irest"); $("#idt").value = today(); ivFill("i");
+function resetInv() { $("#fi").reset(); setSeg("ishift", ""); fillRestVal("#irest"); $("#idt").value = today();
   $$("#fi [data-k]").forEach(w => w.classList.remove("bad")); invEdit = null; reopenId = null; $("#invSave").textContent = "Siyahıya əlavə et"; $("#invTitle").textContent = "Müsahibəyə çağır"; $("#invSub").textContent = "Namizədi müsahibə gününə yazın"; }
 function openInvite() { resetInv(); showDrawer("#dInvite"); if (canAutoFocus()) setTimeout(() => $("#iname").focus(), 280); }
 $("#invSave").onclick = () => $("#fi").requestSubmit();
 $("#fi").onsubmit = e => { e.preventDefault(); withBtn($("#invSave"), async () => {
-  const r = { name: $("#iname").value.trim().replace(/\s+/g, " "), phone: normPhone($("#iphone").value), shift: segVal("ishift"), partText: $("#ipart").value.trim(), rest: $("#irest").value, inviteDate: $("#idt").value, inviteTime: $("#itm").value, ivPos: $("#iivPos").value, ivName: $("#iivName").value.trim().replace(/\s+/g, " ") };
+  const r = { name: $("#iname").value.trim().replace(/\s+/g, " "), phone: normPhone($("#iphone").value), shift: segVal("ishift"), partText: $("#ipart").value.trim(), rest: $("#irest").value, inviteDate: $("#idt").value, inviteTime: $("#itm").value };
   const nt = $("#inote").value.trim(); if (nt || invEdit) r.note = nt;
   if (r.shift !== "Part-time") r.partText = "";
-  const bad = []; if (r.name.length < 3) bad.push("iname"); if (!r.phone) bad.push("iphone"); if (!r.shift) bad.push("ishift"); if (r.shift === "Part-time" && !r.partText) bad.push("ipart"); if (!r.rest) bad.push("irest"); if (!r.inviteDate) bad.push("idt"); if (!r.ivPos) bad.push("iivPos"); if (r.ivName.length < 2) bad.push("iivName");
+  const bad = []; if (r.name.length < 3) bad.push("iname"); if (!r.phone) bad.push("iphone"); if (!r.shift) bad.push("ishift"); if (r.shift === "Part-time" && !r.partText) bad.push("ipart"); if (!r.rest) bad.push("irest"); if (!r.inviteDate) bad.push("idt");
   $$("#fi [data-k]").forEach(w => w.classList.toggle("bad", bad.includes(w.dataset.k)));
   if (bad.length) { toast("Qırmızı xanaları doldurun", true); return; }
   const base = invEdit ? data.find(y => y.id === invEdit) : null;
   const dupe = !base && data.find(x => x.phone === r.phone && x.stage === "invited");
   const rec = Object.assign({}, base || { id: newId(), created: Date.now() }, r, { stage: "invited" });
   if (!(await persist(rec, base ? "Yadda saxlanıldı" : dupe ? "Əlavə olundu (diqqət: bu nömrə artıq çağırılanlarda var)" : `${r.name} müsahibəyə çağırıldı`))) return;
-  localStorage.setItem("musahibe_lastRest", r.rest); localStorage.setItem(ivKey(), JSON.stringify({ pos: r.ivPos, name: r.ivName })); closeDlg($("#dInvite")); const back = reopenId; resetInv(); if (back) setTimeout(() => openDetail(rec.id), 190);
+  localStorage.setItem("musahibe_lastRest", r.rest); closeDlg($("#dInvite")); const back = reopenId; resetInv(); if (back) setTimeout(() => openDetail(rec.id), 190);
 }); };
-function loadInv(x, re) { resetInv(); invEdit = x.id; $("#iname").value = x.name; $("#iphone").value = x.phone; setSeg("ishift", x.shift); $("#ipart").value = x.partText || ""; $("#irest").value = x.rest; $("#inote").value = x.note || ""; ivFill("i", x);
+function loadInv(x, re) { resetInv(); invEdit = x.id; $("#iname").value = x.name; $("#iphone").value = x.phone; setSeg("ishift", x.shift); $("#ipart").value = x.partText || ""; $("#irest").value = x.rest; $("#inote").value = x.note || "";
   $("#idt").value = re ? "" : x.inviteDate; $("#itm").value = re ? "" : (x.inviteTime || ""); reopenId = $("#dDetail").open ? x.id : null; $("#invTitle").textContent = re ? "Yenidən çağır" : "Redaktə"; $("#invSub").textContent = x.name; $("#invSave").textContent = "Yadda saxla";
   closeDlg($("#dDetail")); setTimeout(() => { showDrawer("#dInvite"); if (re && canAutoFocus()) setTimeout(() => $("#idt").focus(), 280); }, 180); }
 async function iact(id, a) { const x = data.find(r => r.id === id); if (!x) return;
