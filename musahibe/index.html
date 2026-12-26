@@ -165,7 +165,8 @@ body.ny .nyhi{display:inline-flex;align-items:center;gap:6px;margin:-12px 0 20px
 .me b{display:block;font-size:14px;line-height:1.2}.me small{display:block;font-size:12px;color:#97A2BD}
 .me svg.i{margin-left:auto;color:#7F8BA8}
 
-.main{margin-left:var(--side);min-height:100vh;display:flex;flex-direction:column}
+.main{margin-left:var(--side);min-height:100vh;display:flex;flex-direction:column;min-width:0;overflow-x:clip}
+html,body{max-width:100%;overflow-x:hidden}
 .topbar{position:sticky;top:0;z-index:20;height:var(--top);display:flex;align-items:center;gap:12px;padding:0 28px;background:rgba(251,250,248,.86);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--g-100)}
 .topbar h1{font-size:19px;font-weight:780;letter-spacing:-.015em;white-space:nowrap}
 .topbar .crumb{color:var(--g-500);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -225,6 +226,7 @@ body.ny #snow{display:block}
 .fn-bar b{position:absolute;left:10px;top:0;line-height:30px;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.18)}
 .fn-row .pc{text-align:right;font-size:13px;color:var(--g-500);font-weight:650}
 .fn-row .pc b{display:block;color:var(--nv);font-size:15px}
+.fn-row>*{min-width:0}
 .fn-side{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .mini{flex:1;min-width:120px;background:var(--g-50);border-radius:10px;padding:10px 12px}
 .mini b{font-size:18px;font-weight:800}.mini span{display:block;font-size:12px;color:var(--g-500)}
@@ -451,8 +453,14 @@ dialog .toasts{position:absolute;bottom:88px}
   .ccards .cc{margin-bottom:10px}
   .toolbar select.inp{flex:1 1 calc(50% - 5px);min-width:0}
   .toolbar .search{min-width:100%}
-  dialog.drawer{inset:auto 0 0 0;width:100vw;height:auto;max-height:94vh}
-  dialog.drawer .dr{border-radius:20px 20px 0 0;max-height:94vh}
+  dialog.drawer{inset:auto 0 0 0;width:100%;max-width:100%;height:auto;max-height:92vh;max-height:calc(100dvh - 12px)}
+  dialog.drawer .dr{border-radius:20px 20px 0 0;max-height:92vh;max-height:calc(100dvh - 12px)}
+  .dr-b{min-height:0;overscroll-behavior:contain}
+  .inp,select.inp,textarea.inp,.times .inp{font-size:16px}
+  .fn-row .pc small{display:none}
+  .rtable th:nth-child(5),.rtable td:nth-child(5){display:none}
+  .rtable th,.rtable td{padding:9px 6px}
+  .fn-row .pc b{font-size:14px}
   dialog.drawer .dr-h::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:4px;border-radius:2px;background:var(--g-200);transform:translateX(-50%)}
   dialog.drawer .dr-h{position:relative;padding-top:24px}
   @keyframes dIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -734,6 +742,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 let me = null, data = [], editId = null, regFrom = null, invEdit = null, lastLoad = 0, uEdit = null, usersCache = [];
 let view = "dash", stageF = "all", fRest = "", detId = null, loading = false, reopenId = null;
 const isAdmin = () => me && me.role === "admin";
+const canAutoFocus = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 // ── köməkçilər ──
 const svg = (n, c = "") => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
@@ -958,7 +967,7 @@ async function withBtn(btn, fn) { if (btn.disabled) return; const t = btn.textCo
 function fillRestVal(sel) { const last = localStorage.getItem("musahibe_lastRest") || ""; $(sel).value = RESTS.includes(last) ? last : (me && !isAdmin() ? me.rest : ""); }
 function resetForm() { $("#f").reset(); setSeg("shift", ""); $("#slots").innerHTML = ""; addSlot(); $("#idate").value = today(); fillRestVal("#rest");
   $$("#f [data-k]").forEach(w => w.classList.remove("bad")); editId = null; regFrom = null; reopenId = null; $("#regTitle").textContent = "Qeydiyyata al"; $("#regSub").textContent = "Müsahibədən keçən namizədin məlumatları"; $("#saveBtn").textContent = "Qeydiyyata al"; }
-function openReg() { resetForm(); $("#regTitle").textContent = "Birbaşa qeydiyyat"; $("#regSub").textContent = "Çağırış olmadan müsahibədən keçən namizəd"; showDrawer("#dReg"); setTimeout(() => $("#name").focus(), 280); }
+function openReg() { resetForm(); $("#regTitle").textContent = "Birbaşa qeydiyyat"; $("#regSub").textContent = "Çağırış olmadan müsahibədən keçən namizəd"; showDrawer("#dReg"); if (canAutoFocus()) setTimeout(() => $("#name").focus(), 280); }
 function showDrawer(sel) { closePop(); const d = $(sel); if (!d.open) d.showModal(); d.querySelector(".dr-b").scrollTop = 0; }
 $("#saveBtn").onclick = () => $("#f").requestSubmit();
 $("#f").onsubmit = e => { e.preventDefault(); withBtn($("#saveBtn"), async () => {
@@ -991,7 +1000,7 @@ function edit(id) { const r = data.find(x => x.id === id); if (!r) return; reset
   reopenId = $("#dDetail").open ? id : null; $("#regTitle").textContent = "Redaktə"; $("#regSub").textContent = r.name; $("#saveBtn").textContent = "Dəyişiklikləri saxla"; closeDlg($("#dDetail")); setTimeout(() => showDrawer("#dReg"), 180); }
 function startReg(x) { resetForm(); regFrom = x.id; $("#name").value = x.name; $("#phone").value = x.phone; setSeg("shift", x.shift); $("#rest").value = x.rest; $("#idate").value = today(); $("#note").value = x.note || "";
   if (x.partText) $("#partNote").value = x.partText; reopenId = $("#dDetail").open ? x.id : null; $("#regTitle").textContent = "Qeydiyyata al"; $("#regSub").textContent = `${x.name} · müsahibədən keçdi`; $("#saveBtn").textContent = "Qeydiyyata al";
-  closeDlg($("#dDetail")); setTimeout(() => { showDrawer("#dReg"); setTimeout(() => $("#dob").focus(), 280); }, 180); }
+  closeDlg($("#dDetail")); setTimeout(() => { showDrawer("#dReg"); if (canAutoFocus()) setTimeout(() => $("#dob").focus(), 280); }, 180); }
 
 // ── tibb / sənəd (təsdiqsiz, "Geri al" ilə) ──
 async function act(id, a) { const x = data.find(r => r.id === id); if (!x) return;
@@ -1005,7 +1014,7 @@ async function del(id) { const r = data.find(x => x.id === id); if (!r || !(awai
 // ── çağırış forması ──
 function resetInv() { $("#fi").reset(); setSeg("ishift", ""); fillRestVal("#irest"); $("#idt").value = today();
   $$("#fi [data-k]").forEach(w => w.classList.remove("bad")); invEdit = null; reopenId = null; $("#invSave").textContent = "Siyahıya əlavə et"; $("#invTitle").textContent = "Müsahibəyə çağır"; $("#invSub").textContent = "Namizədi müsahibə gününə yazın"; }
-function openInvite() { resetInv(); showDrawer("#dInvite"); setTimeout(() => $("#iname").focus(), 280); }
+function openInvite() { resetInv(); showDrawer("#dInvite"); if (canAutoFocus()) setTimeout(() => $("#iname").focus(), 280); }
 $("#invSave").onclick = () => $("#fi").requestSubmit();
 $("#fi").onsubmit = e => { e.preventDefault(); withBtn($("#invSave"), async () => {
   const r = { name: $("#iname").value.trim().replace(/\s+/g, " "), phone: normPhone($("#iphone").value), shift: segVal("ishift"), partText: $("#ipart").value.trim(), rest: $("#irest").value, inviteDate: $("#idt").value, inviteTime: $("#itm").value };
@@ -1022,7 +1031,7 @@ $("#fi").onsubmit = e => { e.preventDefault(); withBtn($("#invSave"), async () =
 }); };
 function loadInv(x, re) { resetInv(); invEdit = x.id; $("#iname").value = x.name; $("#iphone").value = x.phone; setSeg("ishift", x.shift); $("#ipart").value = x.partText || ""; $("#irest").value = x.rest; $("#inote").value = x.note || "";
   $("#idt").value = re ? "" : x.inviteDate; $("#itm").value = re ? "" : (x.inviteTime || ""); reopenId = $("#dDetail").open ? x.id : null; $("#invTitle").textContent = re ? "Yenidən çağır" : "Redaktə"; $("#invSub").textContent = x.name; $("#invSave").textContent = "Yadda saxla";
-  closeDlg($("#dDetail")); setTimeout(() => { showDrawer("#dInvite"); if (re) setTimeout(() => $("#idt").focus(), 280); }, 180); }
+  closeDlg($("#dDetail")); setTimeout(() => { showDrawer("#dInvite"); if (re && canAutoFocus()) setTimeout(() => $("#idt").focus(), 280); }, 180); }
 async function iact(id, a) { const x = data.find(r => r.id === id); if (!x) return;
   if (a === "came") return startReg(x);
   if (a === "edit") return x.stage === "hired" ? edit(id) : loadInv(x, false);
@@ -1069,7 +1078,7 @@ function renderDash() {
   $$("#stats [data-go]").forEach(c => c.onclick = () => { stageF = c.dataset.go; go("cand"); });
   const base = Math.max(1, S.length), steps = [["Bütün namizədlər", "qeydə alınan", S.length, "all"], ["Müsahibə olunub", "gələn və qiymətləndirilən", interv.length, "all"], ["Keçib", "qeydiyyata alınan", hired.length, "reg"], ["Tibbə göndərilib", "tibb mərhələsi", med.length, "med"], ["Sənəd təhvil verib", "tamamlanan fayl", done.length, "done"]];
   $("#funnel").innerHTML = steps.map((s, i) => { const pc = i ? (steps[i - 1][2] ? Math.round(s[2] / steps[i - 1][2] * 100) : 0) : 100;
-    return `<div class="fn-row" data-st="${s[3]}"><div class="nm">${s[0]}<small>${s[1]}</small></div><div class="fn-bar"><i style="width:${s[2] / base * 100}%"></i><b>${s[2]}</b></div><div class="pc"><b>${i ? pc + "%" : "—"}</b>${i ? "əvvəlkindən" : ""}</div></div>`; }).join("");
+    return `<div class="fn-row" data-st="${s[3]}"><div class="nm">${s[0]}<small>${s[1]}</small></div><div class="fn-bar"><i style="width:${s[2] / base * 100}%"></i><b>${s[2]}</b></div><div class="pc"><b>${i ? pc + "%" : "—"}</b>${i ? "<small>əvvəlkindən</small>" : ""}</div></div>`; }).join("");
   $$("#funnel [data-st]").forEach(r => r.onclick = () => { stageF = r.dataset.st; go("cand"); });
   $("#fnSide").innerHTML = `<div class="mini"><b>${inv.length}</b><span>müsahibə gözləyir</span></div><div class="mini"><b>${S.filter(x => x.stage === "noshow").length}</b><span>gəlmədi</span></div><div class="mini"><b>${S.filter(x => x.stage === "failed").length}</b><span>keçmədi</span></div>`;
   const tl = S.filter(x => x.stage === "invited" && x.inviteDate === t).sort((a, b) => (a.inviteTime || "99").localeCompare(b.inviteTime || "99"));
