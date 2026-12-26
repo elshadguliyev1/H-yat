@@ -210,6 +210,8 @@ body.ny #snow{display:block}
 .stat.accent .ic{background:var(--or);color:#fff}
 .dash-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
 .dash-grid .full{grid-column:1/-1}
+.dash-grid>*{min-width:0}
+.card-h{flex-wrap:wrap}
 .funnel{display:flex;flex-direction:column;gap:12px}
 .fn-row{display:grid;grid-template-columns:150px 1fr 84px;align-items:center;gap:14px;cursor:pointer}
 .fn-row .nm{font-size:13.5px;font-weight:650;color:var(--nv)}
@@ -378,6 +380,13 @@ dialog.modal[open]{animation:mIn .2s var(--ease)}
 .nitem .go{margin-left:auto;color:var(--g-300);align-self:center}
 .nitem.new{background:var(--or-50)}
 .nnew{display:inline-block;background:var(--or);color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:2px;letter-spacing:.04em}
+/* Hesaba keç (admin) */
+.as-wrap{position:relative;overflow:hidden;margin-right:4px}
+.as-wrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.imp-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--nv);color:#fff;border-radius:12px;padding:10px 12px 10px 14px;margin-bottom:18px;font-size:14px;box-shadow:var(--sh-2)}
+.imp-bar svg.i{color:#FF8A4C}
+.imp-bar b{color:#fff}
+.imp-bar .btn{margin-left:auto;height:34px;font-size:13.5px}
 /* Menyu (popover) */
 .pop{position:fixed;z-index:60;min-width:240px;background:#fff;border-radius:14px;box-shadow:var(--sh-3),0 0 0 1px var(--g-100);padding:6px;animation:mIn .16s var(--ease)}
 .pop .ph{padding:10px 12px 8px;border-bottom:1px solid var(--g-100);margin-bottom:4px}
@@ -428,6 +437,8 @@ dialog .toasts{position:absolute;bottom:88px}
   .tb-actions{margin-left:auto}
   .topbar .icon-btn{color:#C9D1E3}.topbar .icon-btn:hover{background:rgba(255,255,255,.08);color:#fff}
   .topbar .badge-dot{box-shadow:0 0 0 2px var(--nv)}
+  .topbar .as-wrap{background:transparent;box-shadow:none;color:#C9D1E3;width:40px;padding:0}.topbar .as-wrap span{display:none}
+  .imp-bar .btn{margin-left:0;width:100%}
   .content{padding:16px 14px 28px}
   .page-head{margin-bottom:14px}
   .page-head h2{font-size:22px}
@@ -518,7 +529,7 @@ dialog .toasts{position:absolute;bottom:88px}
       <div class="sub">Müsahibə qeydiyyatına daxil olun</div>
       <div class="nyhi">🎄 Yeni iliniz mübarək!</div>
       <div class="lerr" id="lerr"></div>
-      <label class="field"><span>İstifadəçi adı</span><input class="inp" type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="məs: may28"></label>
+      <label class="field"><span>İstifadəçi</span><select class="inp hidden" id="luSel" aria-label="Hesabınızı seçin"></select><input class="inp" type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="məs: may28"></label>
       <label class="field"><span>Şifrə</span><div class="pw-wrap"><input class="inp" type="password" id="lp" autocomplete="current-password" required placeholder="••••••"><button type="button" class="pw-eye" id="pwEye" aria-label="Şifrəni göstər"><svg class="i"><use href="#i-eye"/></svg></button></div></label>
       <button class="btn btn-pri btn-lg btn-block" type="submit" id="lbtn">Daxil ol</button>
       <p class="lg-foot">Hesabınız yoxdursa, admindən istəyin.</p>
@@ -551,6 +562,7 @@ dialog .toasts{position:absolute;bottom:88px}
       <div style="min-width:0"><h1 id="pgTitle">Panel</h1><div class="crumb" id="pgCrumb"></div></div>
       <div class="tb-search"><svg class="i"><use href="#i-search"/></svg><input class="inp" id="gq" type="search" placeholder="Namizəd axtar — ad və ya nömrə" autocomplete="off"><kbd>/</kbd></div>
       <div class="tb-actions">
+        <label class="btn btn-sec btn-sm as-wrap adm-only hidden" title="Başqa hesaba keç (şifrəsiz)"><svg class="i"><use href="#i-user"/></svg><span>Hesaba keç</span><select id="asUser" aria-label="Hesaba keç"></select></label>
         <button class="icon-btn" id="refBtn" title="Yenilə"><svg class="i"><use href="#i-ref"/></svg></button>
         <button class="icon-btn" id="bellBtn" title="Bildirişlər"><svg class="i"><use href="#i-bell"/></svg><span class="badge-dot" id="nb"></span></button>
         <button class="icon-btn" id="xlsBtn" title="Excel yüklə"><svg class="i"><use href="#i-dl"/></svg></button>
@@ -558,6 +570,7 @@ dialog .toasts{position:absolute;bottom:88px}
     </header>
 
     <main class="content">
+      <div class="imp-bar hidden" id="impBar"><svg class="i"><use href="#i-eye"/></svg><span>Admin olaraq <b id="impWho"></b> hesabındasınız</span><button class="btn btn-pri" id="impBack"><svg class="i"><use href="#i-undo"/></svg>Admin hesabına qayıt</button></div>
       <!-- PANEL -->
       <section id="v-dash">
         <div class="page-head">
@@ -710,7 +723,10 @@ const DEFAULT_API = "https://script.google.com/macros/s/AKfycbwYiPB4x80-S9ZHAkhr
 const LOCAL = location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
 const API = (LOCAL && new URLSearchParams(location.search).get("api")) || DEFAULT_API;
 
-const TKEY = "musahibe_token", OLDKEY = "popeyes_musahibe_v1";
+const TKEY = "musahibe_token", OLDKEY = "popeyes_musahibe_v1", ATKEY = "musahibe_admin_token", LUKEY = "musahibe_lastUser";
+let loginList = [];
+const imp = () => !!localStorage.getItem(ATKEY);
+const lsDel = k => localStorage.removeItem(k);
 let RESTS = ["Ağ Şəhər", "Əhmədli", "Fəvvarələr Meydanı", "Gənclik Mall", "28 May", "Crescent Mall"];
 const DAYS = ["B.e", "Ç.a", "Ç", "C.a", "C", "Ş", "B"];
 const OUT = { invited: "Gözlənilir", noshow: "Gəlmədi", failed: "Keçmədi", hired: "Qeydiyyata alındı" };
@@ -795,24 +811,53 @@ async function api(action, p = {}) {
 
 // ── giriş ──
 function showLogin(msg) { me = null; data = []; $("#app").classList.add("hidden"); $("#v-login").classList.remove("hidden"); $$("dialog[open]").forEach(d => d.close()); closePop();
+  loadLoginUsers();
   const e = $("#lerr"); e.innerHTML = msg ? svg("alert") + "<span>" + esc(msg) + "</span>" : ""; e.classList.toggle("show", !!msg); $("#lp").value = ""; }
 function showShell() { $("#v-login").classList.add("hidden"); $("#app").classList.remove("hidden"); }
 function showApp() {
   showShell();
   document.body.classList.toggle("is-admin", isAdmin());
   $$(".adm-only").forEach(e => e.classList.toggle("hidden", !isAdmin()));
+  $("#impBar").classList.toggle("hidden", !imp()); $("#impWho").textContent = me.username + (me.rest ? " · " + me.rest : "");
+  if (isAdmin()) { fillAsSel(); loadLoginUsers(); }
   $("#meAva").textContent = initials(me.username); $("#meName").textContent = me.username; $("#meRole").textContent = isAdmin() ? "Admin · bütün restoranlar" : me.rest;
   fillRests(); resetForm(); resetInv(); go(view === "users" && !isAdmin() ? "dash" : view);
 }
 $("#lf").onsubmit = async e => { e.preventDefault(); const b = $("#lbtn"); b.disabled = true; b.textContent = "Yoxlanılır…";
-  try { const j = await api("login", { username: $("#lu").value.trim(), password: $("#lp").value }); localStorage.setItem(TKEY, j.token); me = j.user; if (j.rests) RESTS = j.rests; await load(true); }
+  try { const j = await api("login", { username: $("#lu").value.trim(), password: $("#lp").value }); localStorage.setItem(TKEY, j.token); lsDel(ATKEY); localStorage.setItem(LUKEY, j.user.username); me = j.user; if (j.rests) RESTS = j.rests; await load(true); }
   catch (err) { const el = $("#lerr"); el.innerHTML = svg("alert") + "<span>" + esc(err.message) + "</span>"; el.classList.add("show"); }
   finally { b.disabled = false; b.textContent = "Daxil ol"; } };
+// ── Giriş ekranında istifadəçi siyahısı (admin yaratdıqca avtomatik görünür) ──
+const uLabel = u => (u.role === "admin" ? "Admin" : u.rest || "—") + " — " + u.username;
+async function loadLoginUsers() { try { const j = await api("loginUsers"); loginList = j.users || []; } catch (e) { } fillLoginSel(); if (me && isAdmin()) fillAsSel(); }
+function fillLoginSel() {
+  const sel = $("#luSel"), inp = $("#lu"), has = loginList.length > 0;
+  sel.classList.toggle("hidden", !has); inp.classList.toggle("hidden", has); inp.required = !has; sel.required = has;
+  if (!has) return;
+  const cur = inp.value || localStorage.getItem(LUKEY) || "";
+  sel.innerHTML = `<option value="">— Hesabınızı seçin —</option>` + loginList.map(u => `<option value="${esc(u.username)}">${esc(uLabel(u))}</option>`).join("");
+  sel.value = loginList.some(u => u.username === cur) ? cur : ""; inp.value = sel.value;
+}
+$("#luSel").onchange = () => { $("#lu").value = $("#luSel").value; if ($("#luSel").value) $("#lp").focus(); };
+// ── Admin: şifrəsiz başqa hesaba keçid ──
+function fillAsSel() {
+  const list = loginList.filter(u => !me || u.username !== me.username);
+  $("#asUser").innerHTML = `<option value="">Hesaba keç…</option>` + list.map(u => `<option value="${esc(u.username)}">${esc(uLabel(u))}</option>`).join("");
+}
+$("#asUser").onchange = async e => { const u = e.target.value; e.target.value = ""; if (!u) return;
+  try { const j = await api("impersonate", { username: u }); localStorage.setItem(ATKEY, localStorage.getItem(TKEY)); localStorage.setItem(TKEY, j.token);
+    $$("dialog[open]").forEach(d => d.close()); view = "dash"; stageF = "all"; fRest = ""; await load(true); toast(`${u} hesabına keçdiniz`); }
+  catch (err) { toast(err.message, true); } };
+async function backToAdmin() { const at = localStorage.getItem(ATKEY); try { await api("logout"); } catch (e) { }
+  lsDel(ATKEY); if (!at) return showLogin(""); localStorage.setItem(TKEY, at);
+  $$("dialog[open]").forEach(d => d.close()); view = "dash"; stageF = "all"; fRest = "";
+  try { await load(true); toast("Admin hesabına qayıtdınız"); } catch (e) { } }
+$("#impBack").onclick = backToAdmin;
 $("#pwEye").onclick = () => { const i = $("#lp"); i.type = i.type === "password" ? "text" : "password"; };
 async function load(first) {
   const j = await api("list"); me = j.user; if (j.rests) RESTS = j.rests;
   data = (j.records || []).sort((a, b) => (b.created || 0) - (a.created || 0)); lastLoad = Date.now(); loading = false;
-  if (first) { showApp(); autoNotif(); } else render();
+  if (first) { showApp(); if (!imp()) autoNotif(); } else render();
 }
 $("#refBtn").onclick = () => load().then(() => toast("Yeniləndi")).catch(e => toast(e.message, true));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && me && Date.now() - lastLoad > 30000) load().catch(() => {}); });
@@ -851,6 +896,7 @@ function openMenu(anchor, up) {
   closePop(); const r = anchor.getBoundingClientRect(); popEl = document.createElement("div"); popEl.className = "pop";
   const old = isAdmin() ? oldLocal().length : 0;
   popEl.innerHTML = `<div class="ph"><b>${esc(me.username)}</b><small>${isAdmin() ? "Admin — bütün restoranları görür" : esc(me.rest) + " filialı"}</small></div>
+    ${imp() ? `<button data-m="back">${svg("undo")}Admin hesabına qayıt</button>` : ""}
     ${isAdmin() ? `<button data-m="users">${svg("key")}İstifadəçilər</button>` : ""}
     <button data-m="xls">${svg("dl")}Excel yüklə</button>
     ${old ? `<button data-m="mig">${svg("up")}Köhnə qeydləri köçür (${old})</button>` : ""}
@@ -862,7 +908,7 @@ function openMenu(anchor, up) {
   popEl.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
   popEl.style.top = (up ? r.top - h - 8 : r.bottom + 8) + "px";
   popEl.onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; const m = b.dataset.m; closePop();
-    if (m === "users") go("users"); if (m === "xls") $("#xlsBtn").click(); if (m === "mig") migrate(); if (m === "pw") { $("#pwf").reset(); $("#pw").showModal(); }
+    if (m === "back") backToAdmin(); if (m === "users") go("users"); if (m === "xls") $("#xlsBtn").click(); if (m === "mig") migrate(); if (m === "pw") { $("#pwf").reset(); $("#pw").showModal(); }
     if (m === "ny") { localStorage.setItem(NYK, nyOn() ? "0" : "1"); applyNY(); } if (m === "out") logout(); };
   setTimeout(() => document.addEventListener("click", function h(e) { if (popEl && !popEl.contains(e.target)) { closePop(); document.removeEventListener("click", h); } }), 0);
 }
@@ -873,7 +919,9 @@ $("#fab").onclick = e => { e.stopPropagation(); closePop(); const r = $("#fab").
   document.body.appendChild(popEl); popEl.style.left = Math.max(8, r.left + r.width / 2 - popEl.offsetWidth / 2) + "px"; popEl.style.top = (r.top - popEl.offsetHeight - 10) + "px";
   popEl.onclick = ev => { const b = ev.target.closest("[data-n]"); if (!b) return; closePop(); b.dataset.n === "invite" ? openInvite() : openReg(); };
   setTimeout(() => document.addEventListener("click", function h(ev) { if (popEl && !popEl.contains(ev.target)) { closePop(); document.removeEventListener("click", h); } }), 0); };
-async function logout() { try { await api("logout"); } catch (e) { } localStorage.removeItem(TKEY); showLogin(""); }
+async function logout() { try { await api("logout"); } catch (e) { }
+  const at = localStorage.getItem(ATKEY); lsDel(ATKEY); if (at) { localStorage.setItem(TKEY, at); try { await api("logout"); } catch (e) { } }
+  lsDel(TKEY); showLogin(""); }
 $("#pwf").onsubmit = async e => { e.preventDefault(); try { await api("changePassword", { oldPassword: $("#pwOld").value, newPassword: $("#pwNew").value }); $("#pw").close(); toast("Şifrə dəyişdirildi"); } catch (err) { toast(err.message, true); } };
 
 // ── seqment / sahələr ──
@@ -1133,7 +1181,7 @@ function resetU() { $("#uf").reset(); uEdit = null; $("#uname").disabled = false
 $("#ufReset").onclick = resetU;
 async function loadUsers() { $("#ulist").innerHTML = `<div class="skel" style="height:44px;margin-bottom:8px"></div>`.repeat(3); resetU(); fillRests();
   try { renderUsers((await api("users")).users); } catch (e) { toast(e.message, true); } }
-function renderUsers(us) { usersCache = us; $("#uCount").textContent = us.length;
+function renderUsers(us) { usersCache = us; loginList = us; fillAsSel(); $("#uCount").textContent = us.length;
   $("#ulist").innerHTML = us.map(u => `<div class="urow"><span class="ava ${u.role === "admin" ? "adm" : ""}">${esc(initials(u.username))}</span><div class="nm"><b>${esc(u.username)}</b><small>${u.role === "admin" ? "Admin — bütün restoranlar" : "Restoran · " + esc(u.rest)}</small></div>
     <button class="icon-btn" data-ue="${esc(u.username)}" title="Redaktə">${svg("edit")}</button>${u.username === me.username ? `<span style="width:40px"></span>` : `<button class="icon-btn" data-ud="${esc(u.username)}" title="Sil" style="color:var(--err)">${svg("trash")}</button>`}</div>`).join("");
   $$("[data-ue]").forEach(b => b.onclick = () => { const u = us.find(x => x.username === b.dataset.ue); uEdit = u.username; $("#uname").value = u.username; $("#uname").disabled = true; $("#upw").value = "";

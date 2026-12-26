@@ -48,6 +48,8 @@ function route_(q) {
   const a = q.action;
   if (a === "ping") return {};
   if (a === "login") return login_(q);
+  // Giriş ekranındakı siyahı üçün: yalnız istifadəçi adı, rol və restoran (şifrə və heşlər qaytarılmır)
+  if (a === "loginUsers") return { users: users_().map(pub_).sort((x, y) => (x.role === "admin" ? 0 : 1) - (y.role === "admin" ? 0 : 1) || String(x.rest).localeCompare(String(y.rest)) || x.username.localeCompare(y.username)) };
   const me = auth_(q.token);
   const admin = me.role === "admin";
   const need = () => { if (!admin) throw new Error("Bu əməliyyat yalnız admin üçündür"); };
@@ -67,6 +69,12 @@ function route_(q) {
       if (u === me.username) throw new Error("Öz hesabınızı silə bilməzsiniz");
       lock_(() => delRow_(U_SHEET, U_COLS, "username", u)); return { users: users_().map(pub_) };
     }
+    case "impersonate": {
+      // Admin şifrəsiz başqa hesaba keçir (12 saatlıq ayrıca sessiya)
+      need(); const u = users_().find(x => x.username === String(q.username || "").toLowerCase());
+      if (!u) throw new Error("İstifadəçi tapılmadı");
+      return { token: session_(u.username, 12 * 36e5), user: pub_(u), rests: RESTORANLAR };
+    }
     case "changePassword": lock_(() => changePw_(me, q.oldPassword, q.newPassword)); return {};
     case "logout": PropertiesService.getScriptProperties().deleteProperty("S_" + q.token); return {};
   }
@@ -78,12 +86,15 @@ function login_(q) {
   const name = String(q.username || "").trim().toLowerCase();
   const u = users_().find(x => x.username === name);
   if (!u || hash_(String(q.password || ""), u.salt) !== u.hash) { Utilities.sleep(700); throw new Error("İstifadəçi adı və ya şifrə yanlışdır"); }
+  return { token: session_(u.username, SESSIYA_GUN * 864e5), user: pub_(u), rests: RESTORANLAR };
+}
+function session_(username, ms) {
   const props = PropertiesService.getScriptProperties(), now = Date.now();
   const all = props.getProperties();
   Object.keys(all).forEach(k => { if (k.indexOf("S_") === 0) { try { if (JSON.parse(all[k]).exp < now) props.deleteProperty(k); } catch (e) { props.deleteProperty(k); } } });
   const token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "");
-  props.setProperty("S_" + token, JSON.stringify({ u: u.username, exp: now + SESSIYA_GUN * 864e5 }));
-  return { token: token, user: pub_(u), rests: RESTORANLAR };
+  props.setProperty("S_" + token, JSON.stringify({ u: username, exp: now + ms }));
+  return token;
 }
 function auth_(token) {
   const bad = () => { const e = new Error("Sessiyanın vaxtı bitib, yenidən daxil olun"); e.auth = true; return e; };
