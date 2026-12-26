@@ -7,7 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Müsahibə qeydiyyatı</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--or:#E35205;--or2:#F2793A;--nv:#1C2841;--nv2:#24335A;--cr:#FFF8ED;--cr2:#F6EBDA;--tl:#3FA9A1;--mut:#6B7386;--bd:#E6DCCB;--err:#C62828;--ok:#1D8A4E;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -104,7 +105,13 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
 #v-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(800px 500px at 80% 0%,#2b3c68,transparent),var(--nv)}
 .lcard{background:#fff;border-radius:20px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 .lcard h1{color:var(--nv);font-size:24px;margin-bottom:4px} .lcard .sub{color:var(--mut);margin-bottom:22px}
-.lmark{width:56px;height:56px;border-radius:16px;background:var(--or);display:grid;place-items:center;color:#fff;font-size:28px;margin-bottom:16px}
+.lmark{display:block;width:104px;height:auto;aspect-ratio:474/480;object-fit:contain;margin:4px auto 18px}
+.lcard h1,.lcard .sub,.lcard .nyhi{text-align:center}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand>div{min-width:0}.brand h1{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbtns{flex:none}
+@media(max-width:380px){.hlogo{width:38px;height:38px}.hlogo img{width:31px;height:31px}.brand{gap:8px}.brand h1{font-size:15px}.btn.hd{padding:8px 9px}.hbtns{gap:4px}}
+.hlogo{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hlogo img{width:36px;height:36px;object-fit:contain;display:block}
 .lerr{background:#FDE3E3;color:var(--err);font-weight:700;font-size:14px;padding:10px 12px;border-radius:10px;margin-bottom:14px;display:none} .lerr.show{display:block}
 .hidden{display:none!important}
 /* ── Yeni il mövzusu (body.ny) ── */
@@ -119,12 +126,10 @@ body.ny .lights::before{content:"";position:absolute;left:0;right:0;top:-10px;he
 .lights i:nth-child(4n+3){background:#40c4ff;box-shadow:0 0 8px 2px #40c4ff;animation-delay:1.2s}
 @keyframes bulb{0%,100%{opacity:1}50%{opacity:.35;box-shadow:none}}
 body.ny header{background:linear-gradient(180deg,#14203a 0%,#1C2841 100%);padding-top:calc(22px + env(safe-area-inset-top))}
-body.ny header h1::after{content:" 🎄";font-size:.9em}
 .nyhi{display:none}
 body.ny .nyhi{display:block;margin:-4px 0 14px;font-weight:800;font-size:14px;color:#C62828}
 body.ny .lcard{position:relative}
 body.ny .lcard::before{content:"";position:absolute;left:14px;right:14px;top:-10px;height:22px;background:#fff;border-radius:16px 16px 12px 12px;box-shadow:0 3px 0 #e8eef8}
-body.ny .lmark{background:linear-gradient(135deg,#C62828,#E35205)}
 body.ny .card{position:relative}
 body.ny .dock{border-top:2px dashed rgba(198,40,40,.25)}
 @media (prefers-reduced-motion:reduce){.lights i{animation:none}}
@@ -139,7 +144,7 @@ body.ny .dock{border-top:2px dashed rgba(198,40,40,.25)}
 <!-- LOGIN -->
 <section id="v-login">
   <form class="lcard" id="lf" autocomplete="on">
-    <div class="lmark" id="lmark">👤</div>
+    <img class="lmark" src="logo.png" alt="Popeyes" width="104" height="105">
     <h1>Müsahibə qeydiyyatı</h1>
     <div class="sub">Davam etmək üçün daxil olun</div>
     <div class="nyhi">🎄 Yeni iliniz mübarək!</div>
@@ -155,7 +160,7 @@ body.ny .dock{border-top:2px dashed rgba(198,40,40,.25)}
 <header>
   <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="hrow">
-    <div><h1>Müsahibə <span>qeydiyyatı</span></h1><div class="sub" id="who"></div></div>
+    <div class="brand"><span class="hlogo"><img src="logo.png" alt="Popeyes" width="36" height="36"></span><div><h1>Müsahibə <span>qeydiyyatı</span></h1><div class="sub" id="who"></div></div></div>
     <div class="hbtns"><button class="btn hd" id="bellBtn" title="Bildirişlər">🔔<span class="nb" id="nb"></span></button><button class="btn hd" id="refBtn" title="Yenilə">⟳</button><button class="btn hd" id="menuBtn">☰</button></div>
   </div>
   <div class="tabs">
@@ -701,7 +706,7 @@ function startSnow() {
   };
   cancelAnimationFrame(snowRAF); tick();
 }
-function applyNY() { const on = nyOn(); document.body.classList.toggle("ny", on); $("#nyBtn").textContent = on ? "❄️ Qarı söndür" : "❄️ Qarı yandır"; $("#lmark").textContent = on ? "🎄" : "👤";
+function applyNY() { const on = nyOn(); document.body.classList.toggle("ny", on); $("#nyBtn").textContent = on ? "❄️ Qarı söndür" : "❄️ Qarı yandır";
   if (on) startSnow(); else { cancelAnimationFrame(snowRAF); snowRAF = 0; } }
 $("#nyBtn").onclick = () => { localStorage.setItem(NYK, nyOn() ? "0" : "1"); applyNY(); $("#menu").close(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(snowRAF); snowRAF = 0; } else if (nyOn()) startSnow(); });
