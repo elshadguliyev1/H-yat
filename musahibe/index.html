@@ -318,6 +318,7 @@ tr.flash td{animation:flashbg 1.1s ease 2}
 dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;color:inherit}
 dialog::backdrop{background:rgba(22,32,58,.42);backdrop-filter:blur(2px)}
 dialog.drawer{position:fixed;inset:0 0 0 auto;height:100%;width:min(560px,100vw);margin:0}
+dialog.drawer.wide{width:min(840px,100vw)}
 dialog.drawer[open]{animation:dIn .26s var(--ease)}
 dialog.drawer.closing{animation:dOut .18s ease forwards}
 @keyframes dIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
@@ -382,6 +383,47 @@ dialog.modal[open]{animation:mIn .2s var(--ease)}
 .nitem .go{margin-left:auto;color:var(--g-300);align-self:center}
 .nitem.new{background:var(--or-50)}
 .nnew{display:inline-block;background:var(--or);color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:2px;letter-spacing:.04em}
+/* Tibbi müayinə */
+.mnav{display:flex;align-items:center;gap:4px;background:#fff;border-radius:11px;box-shadow:0 0 0 1px var(--g-200) inset;padding:3px;height:42px}
+.mnav b{min-width:128px;text-align:center;font-size:14.5px;font-weight:750}
+.mnav .icon-btn{width:34px;height:34px}
+.mstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.mstats .stat .v{font-size:26px}
+.mstats .stat.on{box-shadow:0 0 0 2px var(--or),var(--sh-2)}
+.mlist{display:flex;flex-direction:column}
+.mrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--g-100);cursor:pointer;transition:background .12s}
+.mrow:first-child{border-top:0}
+.mrow:hover{background:#FDFAF6}
+.mrow .nm b{display:block;font-size:14.5px;font-weight:700}
+.mrow .nm small,.mrow .dt small{display:block;color:var(--g-500);font-size:12.5px}
+.mrow .dt b{display:block;font-size:14px;font-weight:650}
+.mrow .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.mrow .acts .btn{height:32px;font-size:12.5px;padding:0 10px}
+.mrow.done{opacity:.62}
+.lead{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;background:var(--nv);color:#fff;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;cursor:pointer;margin-bottom:16px}
+.chk input{width:20px;height:20px;accent-color:var(--or)}
+.imp-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.imp-tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--g-500);padding:6px;border-bottom:1px solid var(--g-200);position:sticky;top:0;background:#fff}
+.imp-tbl td{padding:6px;border-bottom:1px solid var(--g-100)}
+.imp-tbl td.w{color:var(--warn);font-weight:700}
+.imp-tbl td.e{color:var(--err);font-weight:700}
+.imp-tbl select{font-size:12.5px;padding:3px;border-radius:6px;border:1px solid var(--g-200)}
+.drop{display:block;border:2px dashed var(--g-300);border-radius:14px;padding:22px;text-align:center;color:var(--g-500);cursor:pointer;margin-bottom:14px}
+.drop:hover{border-color:var(--or);color:var(--nv)}
+.drop input{display:none}
+@media(max-width:767px){
+  .mstats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+  .mstats .stat{padding:10px 6px;text-align:center}.mstats .stat .ic,.mstats .stat .d{display:none}
+  .mstats .stat .v{font-size:22px}.mstats .stat .l{font-size:11px;line-height:1.2}
+  #v-med .page-head .acts .btn-pri{order:-1}
+  #mTabs{display:none}
+  .mrow{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px}
+  .mrow .dt{grid-column:1/2}
+  .mrow .acts{grid-column:1/-1;justify-content:stretch}.mrow .acts .btn{flex:1;height:36px}
+  .mnav b{min-width:0;flex:1}
+  .toolbar .mnav{flex:1 1 100%}
+}
 /* Hesaba keç (admin) */
 .as-wrap{position:relative;overflow:hidden;margin-right:4px}
 .as-wrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
@@ -554,6 +596,10 @@ dialog .toasts{position:absolute;bottom:88px}
       <a data-view="cand" title="Namizədlər"><svg class="i"><use href="#i-users"/></svg><span>Namizədlər</span><em class="cnt" id="navCnt">0</em></a>
       <a data-view="today" title="Bu gün"><svg class="i"><use href="#i-cal"/></svg><span>Bu günün müsahibələri</span><em class="cnt hot" id="navToday">0</em></a>
       <a data-view="notif" title="Bildirişlər"><svg class="i"><use href="#i-bell"/></svg><span>Bildirişlər</span><em class="cnt hot hidden" id="navBell">0</em></a>
+      <div class="med-only hidden">
+        <div class="nav-lbl">Kadrlar</div>
+        <a data-view="med" title="Tibbi müayinə"><svg class="i"><use href="#i-med"/></svg><span>Tibbi müayinə</span><em class="cnt hot hidden" id="navMed">0</em></a>
+      </div>
       <div class="adm-only">
         <div class="nav-lbl">İdarəetmə</div>
         <a data-view="users" title="İstifadəçilər"><svg class="i"><use href="#i-key"/></svg><span>İstifadəçilər</span></a>
@@ -616,6 +662,27 @@ dialog .toasts{position:absolute;bottom:88px}
         <div class="ccards" id="ccards"></div>
       </section>
 
+      <!-- TİBBİ MÜAYİNƏ (Admin və Banu statuslu hesablar) -->
+      <section id="v-med" class="hidden">
+        <div class="page-head">
+          <div><h2>Tibbi müayinə</h2><p id="medSub">—</p></div>
+          <div class="acts">
+            <button class="btn btn-sec" id="medImpBtn"><svg class="i"><use href="#i-up"/></svg>Excel-dən yüklə</button>
+            <button class="btn btn-sec" id="medXlsBtn"><svg class="i"><use href="#i-dl"/></svg>Excel ixrac</button>
+            <button class="btn btn-pri" id="medAddBtn"><svg class="i"><use href="#i-plus"/></svg>İşçi</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="mnav"><button class="icon-btn" id="mPrev" aria-label="Əvvəlki ay" style="transform:scaleX(-1)"><svg class="i"><use href="#i-chev"/></svg></button><b id="mLbl">—</b><button class="icon-btn" id="mNext" aria-label="Növbəti ay"><svg class="i"><use href="#i-chev"/></svg></button><button class="btn btn-ghost btn-sm" id="mNow">Bu ay</button></div>
+          <select class="inp" id="mRest"></select>
+          <button class="btn btn-sec" id="mWatchBtn" style="height:42px"><svg class="i"><use href="#i-store"/></svg>Restoranları seç</button>
+          <div class="search"><svg class="i"><use href="#i-search"/></svg><input class="inp" id="mq" type="search" placeholder="İşçi axtar…" autocomplete="off"></div>
+        </div>
+        <div class="mstats" id="mStats"></div>
+        <div class="stages" id="mTabs"></div>
+        <div class="card"><div class="mlist" id="mList"></div></div>
+      </section>
+
       <!-- İSTİFADƏÇİLƏR -->
       <section id="v-users" class="hidden">
         <div class="page-head"><div><h2>İstifadəçilər</h2><p>Hər filial üçün giriş. Filial istənilən restoran üçün müsahibə edə bilər; öz restoranına aid və özünün apardığı qeydləri görür.</p></div></div>
@@ -627,6 +694,7 @@ dialog .toasts{position:absolute;bottom:88px}
               <label class="field"><span id="upwLbl">Şifrə (ən azı 6 simvol)</span><input class="inp" type="text" id="upw" autocapitalize="none" spellcheck="false"></label>
               <label class="field"><span>Rol</span><select class="inp" id="urole"><option value="restaurant">Restoran</option><option value="admin">Admin</option></select></label>
               <label class="field" id="urestBox"><span>Restoran</span><select class="inp rsel" id="urest"></select></label>
+              <label class="chk"><input type="checkbox" id="ubanu"><span>Banu statusu — <b>Tibbi müayinə</b> bölməsini görür və idarə edir</span></label>
               <div style="display:flex;gap:10px"><button class="btn btn-sec" type="button" id="ufReset" style="flex:1">Təmizlə</button><button class="btn btn-pri" type="submit" id="ufSave" style="flex:2">Yadda saxla</button></div>
             </form>
           </div></div>
@@ -711,6 +779,65 @@ dialog .toasts{position:absolute;bottom:88px}
 <dialog class="drawer" id="dNotif"><div class="dr">
   <div class="dr-h"><div><h3>Bildirişlər</h3><p>Diqqət tələb edən və yeni hadisələr</p></div><button class="icon-btn" data-close aria-label="Bağla"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="dr-b" id="nlist"></div>
+</div></dialog>
+
+<!-- ═════════════ DRAWER: İşçi ═════════════ -->
+<dialog class="drawer" id="dEmp"><div class="dr">
+  <div class="dr-h"><div><h3 id="empTitle">İşçi</h3><p id="empSub">Tibbi müayinə, 50% ödəniş, attestasiya</p></div><button class="icon-btn" data-close aria-label="Bağla"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <form id="fe" novalidate autocomplete="off" class="dr-b">
+    <label class="field" data-k="ename"><span>Ad Soyad <i class="req">*</i></span><input class="inp" type="text" id="ename" autocapitalize="words"><div class="err-msg">Ad və soyadı yazın</div></label>
+    <div class="grid2">
+      <label class="field" data-k="erest"><span>Restoran <i class="req">*</i></span><select class="inp rsel" id="erest"></select><div class="err-msg">Restoranı seçin</div></label>
+      <label class="field"><span>Telefon</span><input class="inp" type="tel" id="ephone" inputmode="tel"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="elead"><span>Rəhbər vəzifə (attestasiya olmur)</span></label>
+    <div class="sec-t">Tibbi müayinə (6 aydan bir)</div>
+    <div class="grid2">
+      <label class="field"><span>Son müayinə tarixi</span><input class="inp" type="date" id="emed"></label>
+      <div class="field"><span class="lbl">Növbəti müayinə</span><div class="inp" id="emedNext" style="display:flex;align-items:center;background:var(--g-50)">—</div></div>
+    </div>
+    <div class="sec-t">Müqavilə və 50% geri ödəniş (33 AZN)</div>
+    <div class="grid2">
+      <label class="field"><span>Müqavilə tarixi</span><input class="inp" type="date" id="econtract"></label>
+      <label class="field"><span>33 AZN</span><select class="inp" id="erefund"><option value="">Aid deyil / yoxdur</option><option value="pending">Gözlənilir</option><option value="paid">Qaytarılıb</option><option value="none">Ödəməyib — qaytarılmır</option></select></label>
+      <label class="field"><span>Ödəniş vaxtı (2-ci ay)</span><input class="inp" type="date" id="erefundDue"></label>
+      <label class="field"><span>Qaytarılma tarixi</span><input class="inp" type="date" id="erefundPaid"></label>
+    </div>
+    <div class="sec-t">Attestasiya (3 aydan bir)</div>
+    <div class="grid2">
+      <label class="field"><span>Başlanğıc tarixi</span><input class="inp" type="date" id="eatt"></label>
+      <div class="field"><span class="lbl">Növbəti attestasiya</span><div class="inp" id="eattNext" style="display:flex;align-items:center;background:var(--g-50)">—</div></div>
+    </div>
+    <div class="grid2">
+      <label class="field"><span>Vəziyyət</span><select class="inp" id="estatus"><option value="">İşləyir</option><option value="left">İşdən çıxıb</option></select></label>
+      <label class="field"><span>Qeyd</span><input class="inp" type="text" id="enote"></label>
+    </div>
+    <button type="submit" class="hidden"></button>
+  </form>
+  <div class="dr-f"><button class="btn btn-danger hidden" id="empDel" type="button" style="flex:0 0 auto"><svg class="i"><use href="#i-trash"/></svg>Sil</button><button class="btn btn-sec" data-close type="button">Ləğv et</button><button class="btn btn-pri" id="empSave" type="button">Yadda saxla</button></div>
+</div></dialog>
+
+<!-- ═════════════ DRAWER: Excel-dən yüklə ═════════════ -->
+<dialog class="drawer wide" id="dImp"><div class="dr">
+  <div class="dr-h"><div><h3>Excel-dən işçi siyahısı yüklə</h3><p>Format: № · Ad Soyad · Tibbi müayinə · 50% ödəniş (müqavilə tarixi) · Attestasiya</p></div><button class="icon-btn" data-close aria-label="Bağla"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="dr-b">
+    <label class="field"><span>Hansı restoranın siyahısıdır <i class="req">*</i></span><select class="inp rsel" id="impRest"></select></label>
+    <label class="drop"><input type="file" id="impFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><b id="impFileLbl">Excel faylını seçin (.xlsx)</b><br><small>Müqavilə tarixi sarı rənglə işarələnənlər — 33 AZN gözlənilir</small></label>
+    <p class="hint" style="margin:-6px 0 14px">Boş nümunə lazımdırsa: <a href="#" id="impTpl" style="color:var(--or-600);font-weight:700">Nümunə Excel yüklə</a></p>
+    <div id="impPrev" class="hidden">
+      <label class="field"><span>Rəhbər vəzifələrin sıra nömrələri (attestasiya olmur)</span><input class="inp" type="text" id="impLead" placeholder="Məs: 1-9, 11-15"></label>
+      <p class="hint" id="impInfo" style="margin-bottom:10px"></p>
+      <div style="max-height:46vh;overflow:auto;border:1px solid var(--g-100);border-radius:10px"><table class="imp-tbl"><thead><tr><th>№</th><th>Ad Soyad</th><th>Tibbi müayinə</th><th>Müqavilə</th><th>Attestasiya</th><th>Rəhbər</th><th>33 AZN</th></tr></thead><tbody id="impBody"></tbody></table></div>
+    </div>
+  </div>
+  <div class="dr-f"><button class="btn btn-sec" data-close type="button">Ləğv et</button><button class="btn btn-pri" id="impGo" type="button" disabled>Yüklə</button></div>
+</div></dialog>
+
+<!-- Nəzarət edilən restoranlar -->
+<dialog class="modal" id="dWatch"><div class="mdl">
+  <h3>Nəzarət etdiyiniz restoranlar</h3><p>Seçdiyiniz restoranların işçiləri bu bölmədə və bildirişlərdə görünəcək.</p>
+  <div id="watchList" style="margin-bottom:16px"></div>
+  <div class="acts"><button class="btn btn-sec" type="button" data-close>Ləğv et</button><button class="btn btn-pri" type="button" id="watchSave">Yadda saxla</button></div>
 </div></dialog>
 
 <!-- Şifrə -->
@@ -835,6 +962,7 @@ function showApp() {
   $$(".adm-only").forEach(e => e.classList.toggle("hidden", !isAdmin()));
   $("#impBar").classList.toggle("hidden", !imp()); $("#impWho").textContent = me.username + (me.rest ? " · " + me.rest : "");
   if (isAdmin()) { fillAsSel(); loadLoginUsers(); }
+  $$(".med-only").forEach(e => e.classList.toggle("hidden", !canMed()));
   $("#meAva").textContent = initials(me.username); $("#meName").textContent = me.username; $("#meRole").textContent = isAdmin() ? "Admin · bütün restoranlar" : me.rest;
   fillRests(); resetForm(); resetInv(); go(view === "users" && !isAdmin() ? "dash" : view);
 }
@@ -877,6 +1005,7 @@ $("#pwEye").onclick = () => { const i = $("#lp"); i.type = i.type === "password"
 async function load(first) {
   const j = await api("list"); me = j.user; if (j.rests) RESTS = j.rests;
   data = (j.records || []).sort((a, b) => (b.created || 0) - (a.created || 0)); lastLoad = Date.now(); loading = false;
+  if (canMed()) loadEmps(first); else { emps = []; medLoaded = false; }
   if (first) { showApp(); if (!imp()) autoNotif(); } else render();
 }
 $("#refBtn").onclick = () => load().then(() => toast("Yeniləndi")).catch(e => toast(e.message, true));
@@ -890,13 +1019,14 @@ function fillRests() {
 $$(".rfilter").forEach(s => s.onchange = () => { fRest = s.value; $$(".rfilter").forEach(o => o.value = fRest); render(); });
 
 // ── naviqasiya ──
-const TITLES = { dash: ["Panel", "İşə qəbulun ümumi vəziyyəti"], cand: ["Namizədlər", "Axtarış, süzgəc və tez əməliyyatlar"], users: ["İstifadəçilər", "Filial girişlərinin idarəsi"] };
+const TITLES = { dash: ["Panel", "İşə qəbulun ümumi vəziyyəti"], cand: ["Namizədlər", "Axtarış, süzgəc və tez əməliyyatlar"], users: ["İstifadəçilər", "Filial girişlərinin idarəsi"], med: ["Tibbi müayinə", "6 aylıq müayinə, 50% geri ödəniş, attestasiya"] };
 function go(v) {
   if (v === "notif") return openNotif();
   if (v === "today") { stageF = "today"; v = "cand"; }
   if (v === "users" && !isAdmin()) v = "dash";
   view = v; closePop();
-  ["dash", "cand", "users"].forEach(k => $("#v-" + k).classList.toggle("hidden", k !== v));
+  if (v === "med" && !canMed()) v = "dash";
+  ["dash", "cand", "users", "med"].forEach(k => $("#v-" + k).classList.toggle("hidden", k !== v));
   $$(".nav a,.bnav button[data-view]").forEach(a => a.classList.toggle("on", a.dataset.view === v && !(v === "cand" && stageF === "today" && a.closest(".nav")) || (a.dataset.view === "today" && v === "cand" && stageF === "today")));
   $("#pgTitle").textContent = TITLES[v][0]; $("#pgCrumb").textContent = TITLES[v][1];
   if (v === "users") loadUsers();
@@ -917,6 +1047,7 @@ function openMenu(anchor, up) {
   const old = isAdmin() ? oldLocal().length : 0;
   popEl.innerHTML = `<div class="ph"><b>${esc(me.username)}</b><small>${isAdmin() ? "Admin — bütün restoranları görür" : esc(me.rest) + " filialı"}</small></div>
     ${imp() ? `<button data-m="back">${svg("undo")}Admin hesabına qayıt</button>` : ""}
+    ${canMed() ? `<button data-m="med">${svg("med")}Tibbi müayinə</button>` : ""}
     ${isAdmin() ? `<button data-m="users">${svg("key")}İstifadəçilər</button>` : ""}
     <button data-m="xls">${svg("dl")}Excel yüklə</button>
     ${old ? `<button data-m="mig">${svg("up")}Köhnə qeydləri köçür (${old})</button>` : ""}
@@ -928,7 +1059,7 @@ function openMenu(anchor, up) {
   popEl.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
   popEl.style.top = (up ? r.top - h - 8 : r.bottom + 8) + "px";
   popEl.onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; const m = b.dataset.m; closePop();
-    if (m === "back") backToAdmin(); if (m === "users") go("users"); if (m === "xls") $("#xlsBtn").click(); if (m === "mig") migrate(); if (m === "pw") { $("#pwf").reset(); $("#pw").showModal(); }
+    if (m === "back") backToAdmin(); if (m === "users") go("users"); if (m === "med") go("med"); if (m === "xls") $("#xlsBtn").click(); if (m === "mig") migrate(); if (m === "pw") { $("#pwf").reset(); $("#pw").showModal(); }
     if (m === "ny") { localStorage.setItem(NYK, nyOn() ? "0" : "1"); applyNY(); } if (m === "out") logout(); };
   setTimeout(() => document.addEventListener("click", function h(e) { if (popEl && !popEl.contains(e.target)) { closePop(); document.removeEventListener("click", h); } }), 0);
 }
@@ -1063,7 +1194,7 @@ document.addEventListener("click", e => {
 
 // ═════════════ Görüntü ═════════════
 function scoped() { return data.filter(x => !fRest || x.rest === fRest); }
-function render() { if (!me) return; updBell(); renderNavCounts(); if (view === "dash") renderDash(); else if (view === "cand") renderCand(); }
+function render() { if (!me) return; updBell(); renderNavCounts(); medNavCount(); if (view === "dash") renderDash(); else if (view === "cand") renderCand(); else if (view === "med") renderMed(); }
 function renderNavCounts() {
   $("#navCnt").textContent = data.length;
   const t = data.filter(x => stg(x) === "today").length; $("#navToday").textContent = t; $("#navToday").classList.toggle("hidden", !t);
@@ -1204,14 +1335,14 @@ $("#ufReset").onclick = resetU;
 async function loadUsers() { $("#ulist").innerHTML = `<div class="skel" style="height:44px;margin-bottom:8px"></div>`.repeat(3); resetU(); fillRests();
   try { renderUsers((await api("users")).users); } catch (e) { toast(e.message, true); } }
 function renderUsers(us) { usersCache = us; loginList = us; fillAsSel(); $("#uCount").textContent = us.length;
-  $("#ulist").innerHTML = us.map(u => `<div class="urow"><span class="ava ${u.role === "admin" ? "adm" : ""}">${esc(initials(u.username))}</span><div class="nm"><b>${esc(u.username)}</b><small>${u.role === "admin" ? "Admin — bütün restoranlar" : "Restoran · " + esc(u.rest)}</small></div>
+  $("#ulist").innerHTML = us.map(u => `<div class="urow"><span class="ava ${u.role === "admin" ? "adm" : ""}">${esc(initials(u.username))}</span><div class="nm"><b>${esc(u.username)}</b><small>${u.role === "admin" ? "Admin — bütün restoranlar" : "Restoran · " + esc(u.rest)}${u.banu ? " · <b style='color:var(--or-600)'>Banu</b>" : ""}</small></div>
     <button class="icon-btn" data-ue="${esc(u.username)}" title="Redaktə">${svg("edit")}</button>${u.username === me.username ? `<span style="width:40px"></span>` : `<button class="icon-btn" data-ud="${esc(u.username)}" title="Sil" style="color:var(--err)">${svg("trash")}</button>`}</div>`).join("");
   $$("[data-ue]").forEach(b => b.onclick = () => { const u = us.find(x => x.username === b.dataset.ue); uEdit = u.username; $("#uname").value = u.username; $("#uname").disabled = true; $("#upw").value = "";
-    $("#urole").value = u.role; $("#urest").value = u.rest || ""; $("#urestBox").classList.toggle("hidden", u.role === "admin"); $("#ufTitle").textContent = "Redaktə: " + u.username; $("#upwLbl").textContent = "Yeni şifrə (dəyişməyəcəksə boş saxlayın)"; $("#ufSave").textContent = "Yadda saxla"; $("#upw").focus(); });
+    $("#urole").value = u.role; $("#urest").value = u.rest || ""; $("#ubanu").checked = !!u.banu; $("#urestBox").classList.toggle("hidden", u.role === "admin"); $("#ufTitle").textContent = "Redaktə: " + u.username; $("#upwLbl").textContent = "Yeni şifrə (dəyişməyəcəksə boş saxlayın)"; $("#ufSave").textContent = "Yadda saxla"; $("#upw").focus(); });
   $$("[data-ud]").forEach(b => b.onclick = async () => { if (!(await ask("İstifadəçi silinsin?", `${b.dataset.ud} artıq daxil ola bilməyəcək.`, "Bəli, sil"))) return;
     try { const j = await api("userDelete", { username: b.dataset.ud }); renderUsers(j.users); toast("Silindi"); } catch (e) { toast(e.message, true); } });
 }
-$("#uf").onsubmit = async e => { e.preventDefault(); const u = { username: (uEdit || $("#uname").value).trim(), password: $("#upw").value.trim(), role: $("#urole").value, rest: $("#urest").value };
+$("#uf").onsubmit = async e => { e.preventDefault(); const u = { username: (uEdit || $("#uname").value).trim(), password: $("#upw").value.trim(), role: $("#urole").value, rest: $("#urest").value, banu: $("#ubanu").checked };
   await withBtn($("#ufSave"), async () => { try { const j = await api("userSave", { user: u }); renderUsers(j.users); toast(uEdit ? "Yadda saxlanıldı" : `${u.username} yaradıldı`); resetU(); } catch (err) { toast(err.message, true); } }); };
 
 // ── Bildirişlər (proqramın içində) ──
@@ -1229,6 +1360,7 @@ function notifs() {
     .forEach(x => { const k = "x:" + x.id; out.push({ g: "Başqa filial sizə namizəd yazdı", ic: "store", c: "src", t: x.name, s: `${x.src} filialı çağırıb · müsahibə ${fmtD(x.inviteDate)}${tm(x)}`, x, k, nw: !seen.has(k) }); });
   data.filter(x => x.stage === "hired" && x.docsDate && x.docsDate >= daysAgo(7)).sort((a, b) => b.docsDate.localeCompare(a.docsDate))
     .forEach(x => { const k = "d:" + x.id + ":" + x.docsDate; out.push({ g: "Sənədləri təhvil verdi", ic: "doc", c: "docs", t: x.name, s: `${x.rest} · ${fmtD(x.docsDate)}`, x, k, nw: !seen.has(k) }); });
+  if (canMed() && medLoaded) medNotifs(seen).forEach(n => out.push(n));
   return out;
 }
 const bellCount = ns => ns.filter(n => !n.k || n.nw).length;
@@ -1243,7 +1375,7 @@ function openNotif() {
   showDrawer("#dNotif");
 }
 function markSeen(ns) { const s = getSeen(); ns.forEach(n => n.k && s.add(n.k)); localStorage.setItem(seenKey(), JSON.stringify([...s].slice(-500))); }
-function goTo(n) { openDetail(n.x.id); }
+function goTo(n) { if (n.go) return n.go(); openDetail(n.x.id); }
 function autoNotif() { const ns = notifs(); if (!ns.length) return; const k = "musahibe_autoN_" + me.username;
   if (ns.some(n => n.nw) || (localStorage.getItem(k) !== today() && bellCount(ns) > 0)) { localStorage.setItem(k, today()); openNotif(); } }
 $("#bellBtn").onclick = openNotif;
@@ -1254,6 +1386,232 @@ async function migrate() { const old = oldLocal();
   if (!(await ask("Köhnə qeydlər köçürülsün?", `Bu cihazda saxlanan ${old.length} qeyd serverə yüklənəcək.`, "Köçür"))) return;
   try { const j = await api("bulk", { records: old }); localStorage.setItem(OLDKEY + "_kocuruldu", localStorage.getItem(OLDKEY)); localStorage.removeItem(OLDKEY); await load(); toast(`${j.added} qeyd köçürüldü`); }
   catch (e) { toast(e.message, true); } }
+
+// ══════════ TİBBİ MÜAYİNƏ (Admin və Banu statuslu hesablar) ══════════
+let emps = [], watch = [], medLoaded = false, medTab = "med", medMonth = today().slice(0, 7), medRest = "", empEdit = null;
+const canMed = () => !!me && (me.role === "admin" || !!me.banu);
+const MONTHS = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "İyun", "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"];
+const ymLabel = ym => { const [y, m] = ym.split("-").map(Number); return MONTHS[m - 1] + " " + y; };
+const ymShift = (ym, n) => { const [y, m] = ym.split("-").map(Number), d = new Date(y, m - 1 + n, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+function addM(iso, n) { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return ""; const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1 + n, 1), last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+  return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(Math.min(d, last)).padStart(2, "0"); }
+const medNext = e => e.medLast ? addM(e.medLast, 6) : "";
+function attNext(e) { if (e.lead || !e.attStart) return ""; const after = e.attLast || e.attStart; let k = 1, d = ""; do { d = addM(e.attStart, 3 * k++); } while (d && d <= after && k < 400); return d; }
+const daysTo = iso => Math.round((new Date(iso + "T00:00:00") - new Date(today() + "T00:00:00")) / 864e5);
+async function loadEmps(first) { try { const j = await api("empList"); emps = j.emps || []; watch = j.watch || []; medLoaded = true; render(); if (first && !imp()) autoNotif(); } catch (e) { if (view === "med") toast(e.message, true); } }
+const medScopeRests = () => watch.length ? watch : RESTS;
+function medVis() { const rs = medScopeRests(); return emps.filter(e => e.status !== "left" && rs.includes(e.rest) && (!medRest || e.rest === medRest)); }
+function medBuckets(M) {
+  const V = medVis(), CM = today().slice(0, 7), first = M + "-01", cur = M === CM, inM = d => d && d.slice(0, 7) === M, late = d => cur && d && d < first;
+  const med = V.filter(e => { const d = medNext(e); return inM(d) || late(d); }).sort((a, b) => medNext(a).localeCompare(medNext(b)));
+  const ref = V.filter(e => e.refund === "pending" && (inM(e.refundDue) || late(e.refundDue))).sort((a, b) => a.refundDue.localeCompare(b.refundDue));
+  const refDone = V.filter(e => e.refund === "paid" && inM(e.refundPaidAt));
+  const att = V.filter(e => { const d = attNext(e); return inM(d) || late(d); }).sort((a, b) => attNext(a).localeCompare(attNext(b)));
+  return { V, med, ref, refDone, att };
+}
+// Bildirişlər (bu ay + gecikənlər; 2 ayı tamam olan 33 AZN)
+function medNotifs(seen) {
+  const b = medBuckets(today().slice(0, 7)), out = [], t = today(), G = "Tibbi müayinə və kadrlar";
+  const mk = (ic, c, title, sub, tab, list) => { if (!list.length) return; const k = "m:" + tab + ":" + list.map(e => e.id).join(","); out.push({ g: G, ic, c, t: title, s: sub, k, nw: !seen.has(k), go: () => { medTab = tab; medMonth = t.slice(0, 7); go("med"); } }); };
+  const lateMed = b.med.filter(e => medNext(e) < t), dueRef = b.ref.filter(e => e.refundDue <= t), lateAtt = b.att.filter(e => attNext(e) < t);
+  mk("alert", "late", `${lateMed.length} işçinin tibbi müayinəsi gecikir`, lateMed.slice(0, 3).map(e => e.name).join(", ") + (lateMed.length > 3 ? "…" : ""), "med", lateMed);
+  mk("med", "today", `Bu ay ${b.med.length - lateMed.length} işçinin tibbi müayinəsi var`, ymLabel(t.slice(0, 7)), "med", b.med.filter(e => medNext(e) >= t));
+  mk("doc", "docs", `${dueRef.length} işçiyə 33 AZN qaytarılmalıdır`, "2 ay tamam olub — ödəyibsə qaytarın", "ref", dueRef);
+  mk("award", "src", `Bu ay ${b.att.length} işçinin attestasiyası var`, (lateAtt.length ? lateAtt.length + " gecikən · " : "") + ymLabel(t.slice(0, 7)), "att", b.att);
+  return out;
+}
+function renderMed() {
+  if (!canMed()) return;
+  const M = medMonth, b = medBuckets(M), t = today(), q = $("#mq").value.trim().toLocaleLowerCase("az");
+  $("#mLbl").textContent = ymLabel(M); $("#mNow").classList.toggle("hidden", M === t.slice(0, 7));
+  const rs = medScopeRests();
+  $("#mRest").innerHTML = `<option value="">${watch.length ? "Seçilmiş restoranlar" : "Bütün restoranlar"}</option>` + rs.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join(""); $("#mRest").value = medRest;
+  $("#medSub").textContent = `${b.V.length} işçi · ${watch.length ? watch.join(", ") : "bütün restoranlar (nəzarət üçün restoran seçin)"}`;
+  const late = { med: b.med.filter(e => medNext(e) < t).length, ref: b.ref.filter(e => e.refundDue <= t).length, att: b.att.filter(e => attNext(e) < t).length };
+  const st = (k, ic, v, l, d) => `<div class="card stat ${medTab === k ? "on" : ""}" data-mt="${k}"><div class="ic">${svg(ic)}</div><div class="v">${v}</div><div class="l">${l}</div><div class="d">${d}</div></div>`;
+  $("#mStats").innerHTML = st("med", "med", b.med.length, "Tibbi müayinə", late.med ? late.med + " gecikir" : ymLabel(M)) + st("ref", "doc", b.ref.length, "33 AZN gözlənilir", late.ref ? late.ref + " — vaxtı çatıb" : b.refDone.length + " qaytarılıb")
+    + st("att", "award", b.att.length, "Attestasiya", late.att ? late.att + " gecikir" : ymLabel(M)) + st("all", "users", b.V.length, "Bütün işçilər", emps.filter(e => e.status === "left").length + " işdən çıxıb");
+  const tabs = [["med", "Tibbi müayinə", b.med.length], ["ref", "50% ödəniş", b.ref.length], ["att", "Attestasiya", b.att.length], ["all", "Bütün işçilər", b.V.length]];
+  $("#mTabs").innerHTML = tabs.map(([k, l, n]) => `<button class="${medTab === k ? "on" : ""}" data-mt="${k}">${l}<i>${n}</i></button>`).join("");
+  $$("[data-mt]").forEach(el => el.onclick = () => { medTab = el.dataset.mt; renderMed(); });
+  if (!medLoaded) { $("#mList").innerHTML = `<div style="padding:16px">${'<div class="skel" style="height:40px;margin-bottom:10px"></div>'.repeat(5)}</div>`; return; }
+  let list = medTab === "med" ? b.med : medTab === "ref" ? [...b.ref, ...b.refDone] : medTab === "att" ? b.att : [...b.V].sort((x, y) => x.name.localeCompare(y.name, "az"));
+  if (q) list = list.filter(e => e.name.toLocaleLowerCase("az").includes(q));
+  const B = (e, a, cls, ic, l) => `<button class="btn ${cls}" data-eid="${e.id}" data-ea="${a}">${ic ? svg(ic) : ""}${l}</button>`;
+  const when = d => { const n = daysTo(d); return n < 0 ? `<span class="chip s-noshow">${-n} gün gecikir</span>` : n === 0 ? `<span class="chip s-today">Bu gün</span>` : `<span class="chip s-invited">${n} gün qalıb</span>`; };
+  const nm = e => `<div class="nm"><b>${esc(e.name)}${e.lead ? '<span class="lead">RƏHBƏR</span>' : ""}</b><small>${esc(e.rest)}${e.src === "auto" ? " · yeni işçi" : ""}</small></div>`;
+  $("#mList").innerHTML = list.length ? list.map(e => {
+    if (medTab === "med") { const d = medNext(e); return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${fmtD(d)}</b><small>son: ${fmtD(e.medLast)}</small></div><div>${when(d)}</div><div class="acts">${B(e, "med", "q-ok", "check", "Keçdi")}</div></div>`; }
+    if (medTab === "ref") { if (e.refund === "paid") return `<div class="mrow done" data-emp="${e.id}">${nm(e)}<div class="dt"><b>33 AZN</b><small>müqavilə: ${fmtD(e.contract)}</small></div><div><span class="chip s-done">Qaytarılıb ${fmtD(e.refundPaidAt)}</span></div><div class="acts">${B(e, "refUndo", "q-no", "undo", "Geri al")}</div></div>`;
+      return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${fmtD(e.refundDue)}</b><small>müqavilə: ${fmtD(e.contract)}</small></div><div>${daysTo(e.refundDue) <= 0 ? '<span class="chip s-today">Vaxtı çatıb</span>' : when(e.refundDue)}</div><div class="acts">${B(e, "refPaid", "q-ok", "check", "33 AZN qaytarıldı")}${B(e, "refNone", "q-no", "", "Ödəməyib")}</div></div>`; }
+    if (medTab === "att") { const d = attNext(e); return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${fmtD(d)}</b><small>başlanğıc: ${fmtD(e.attStart)}</small></div><div>${when(d)}</div><div class="acts">${B(e, "att", "q-ok", "check", "Keçdi")}</div></div>`; }
+    const mn = medNext(e), an = attNext(e), rf = { pending: "33 AZN gözlənilir", paid: "33 AZN qaytarılıb", none: "33 AZN — ödəməyib" }[e.refund] || "";
+    return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${mn ? fmtD(mn) : "—"}</b><small>növbəti tibbi müayinə</small></div><div class="dt"><b>${e.lead ? "—" : an ? fmtD(an) : "—"}</b><small>${e.lead ? "rəhbər — attestasiya yoxdur" : "növbəti attestasiya"}</small></div><div class="acts">${rf ? `<span class="chip ${e.refund === "paid" ? "s-done" : e.refund === "pending" ? "s-reg" : "s-invited"}">${rf}</span>` : ""}</div></div>`;
+  }).join("") : `<div class="empty"><div class="em-ic">${svg(emps.length ? "check" : "users")}</div><b>${emps.length ? "Bu ay üçün heç kim yoxdur" : "Hələ işçi siyahısı yoxdur"}</b><p>${emps.length ? "Başqa aya baxın və ya axtarışı dəyişin." : "Restoranın Excel siyahısını yükləyin. Yeni işə qəbul olunanlar (tibbə göndərilib, sənəd təhvil verib) bura avtomatik düşür."}</p>${emps.length ? "" : `<button class="btn btn-pri" id="medImpBtn2">${svg("up")}Excel-dən yüklə</button>`}</div>`;
+  const ib = $("#medImpBtn2"); if (ib) ib.onclick = openImport;
+}
+function medNavCount() { if (!canMed() || !medLoaded) return; const t = today(), b = medBuckets(t.slice(0, 7)), n = b.med.filter(e => medNext(e) < t).length + b.ref.filter(e => e.refundDue <= t).length;
+  $("#navMed").textContent = n; $("#navMed").classList.toggle("hidden", !n); }
+$("#mPrev").onclick = () => { medMonth = ymShift(medMonth, -1); renderMed(); };
+$("#mNext").onclick = () => { medMonth = ymShift(medMonth, 1); renderMed(); };
+$("#mNow").onclick = () => { medMonth = today().slice(0, 7); renderMed(); };
+$("#mRest").onchange = () => { medRest = $("#mRest").value; renderMed(); };
+$("#mq").oninput = renderMed;
+// Tez əməliyyatlar (təsdiqsiz, "Geri al" ilə)
+async function saveEmp(e, msg, prev) {
+  try { const j = await api("empSave", { emp: e }); const i = emps.findIndex(x => x.id === j.emp.id); if (i >= 0) emps[i] = j.emp; else emps.push(j.emp); render();
+    if (msg) toast(msg, false, prev ? () => saveEmp(prev, "Geri alındı") : null); return true; } catch (err) { toast("Saxlanmadı: " + err.message, true); return false; } }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-ea]");
+  if (b) { ev.stopPropagation(); const e = emps.find(x => x.id === b.dataset.eid); if (!e) return; const prev = { ...e }, n = { ...e }, a = b.dataset.ea;
+    if (a === "med") { n.medLast = today(); saveEmp(n, `${e.name}: tibbi müayinədən keçdi · növbəti ${fmtD(addM(today(), 6))}`, prev); }
+    if (a === "att") { n.attLast = today(); saveEmp(n, `${e.name}: attestasiyadan keçdi`, prev); }
+    if (a === "refPaid") { n.refund = "paid"; n.refundPaidAt = today(); saveEmp(n, `${e.name}: 33 AZN qaytarıldı`, prev); }
+    if (a === "refNone") { n.refund = "none"; saveEmp(n, `${e.name}: ödəməyib — siyahıdan çıxdı`, prev); }
+    if (a === "refUndo") { n.refund = "pending"; n.refundPaidAt = ""; saveEmp(n, "Geri alındı"); }
+    return; }
+  const row = ev.target.closest("[data-emp]"); if (row) openEmp(row.dataset.emp);
+});
+// İşçi paneli
+function empCalc() { const e = { medLast: $("#emed").value, attStart: $("#eatt").value, attLast: empEdit ? (emps.find(x => x.id === empEdit) || {}).attLast : "", lead: $("#elead").checked };
+  $("#emedNext").textContent = medNext(e) ? fmtD(medNext(e)) : "—"; $("#eattNext").textContent = e.lead ? "Rəhbər — attestasiya yoxdur" : attNext(e) ? fmtD(attNext(e)) : "—"; }
+["#emed", "#eatt", "#elead"].forEach(s => $(s).addEventListener("input", empCalc));
+$("#econtract").addEventListener("change", () => { if ($("#econtract").value && !$("#erefundDue").value) $("#erefundDue").value = addM($("#econtract").value, 2); if ($("#econtract").value && !$("#eatt").value) { $("#eatt").value = $("#econtract").value; empCalc(); } });
+function openEmp(id) {
+  const e = id ? emps.find(x => x.id === id) : null; empEdit = e ? e.id : null; $("#fe").reset(); fillRests(); $$("#fe [data-k]").forEach(w => w.classList.remove("bad"));
+  $("#empTitle").textContent = e ? e.name : "Yeni işçi"; $("#empSub").textContent = e ? e.rest + (e.src === "auto" ? " · müsahibədən avtomatik əlavə olunub" : e.src === "import" ? " · Excel-dən yüklənib" : "") : "Tibbi müayinə, 50% ödəniş, attestasiya";
+  $("#empDel").classList.toggle("hidden", !e);
+  const v = e || { rest: medRest || (watch.length === 1 ? watch[0] : "") };
+  $("#ename").value = v.name || ""; $("#erest").value = v.rest || ""; $("#ephone").value = v.phone || ""; $("#elead").checked = !!v.lead; $("#emed").value = v.medLast || ""; $("#econtract").value = v.contract || "";
+  $("#erefund").value = v.refund || ""; $("#erefundDue").value = v.refundDue || ""; $("#erefundPaid").value = v.refundPaidAt || ""; $("#eatt").value = v.attStart || ""; $("#estatus").value = v.status || ""; $("#enote").value = v.note || "";
+  empCalc(); showDrawer("#dEmp");
+}
+$("#medAddBtn").onclick = () => openEmp(null);
+$("#empSave").onclick = () => $("#fe").requestSubmit();
+$("#fe").onsubmit = ev => { ev.preventDefault(); withBtn($("#empSave"), async () => {
+  const base = empEdit ? emps.find(x => x.id === empEdit) : {};
+  const e = Object.assign({}, base, { name: $("#ename").value.trim().replace(/\s+/g, " "), rest: $("#erest").value, phone: $("#ephone").value.trim(), lead: $("#elead").checked, medLast: $("#emed").value, contract: $("#econtract").value,
+    refund: $("#erefund").value, refundDue: $("#erefundDue").value, refundPaidAt: $("#erefundPaid").value, attStart: $("#eatt").value, status: $("#estatus").value, note: $("#enote").value.trim() });
+  if (e.refund === "pending" && !e.refundDue && e.contract) e.refundDue = addM(e.contract, 2);
+  if (e.refund === "paid" && !e.refundPaidAt) e.refundPaidAt = today();
+  const bad = []; if (e.name.length < 2) bad.push("ename"); if (!e.rest) bad.push("erest");
+  $$("#fe [data-k]").forEach(w => w.classList.toggle("bad", bad.includes(w.dataset.k))); if (bad.length) { toast("Qırmızı xanaları doldurun", true); return; }
+  if (await saveEmp(e, empEdit ? "Yadda saxlanıldı" : `${e.name} əlavə olundu`)) closeDlg($("#dEmp"));
+}); };
+$("#empDel").onclick = async () => { const e = emps.find(x => x.id === empEdit); if (!e || !(await ask("İşçi silinsin?", `${e.name} siyahıdan silinəcək. İşdən çıxıbsa, "Vəziyyət: İşdən çıxıb" seçmək daha yaxşıdır.`, "Bəli, sil"))) return;
+  try { await api("empDelete", { id: e.id }); emps = emps.filter(x => x.id !== e.id); closeDlg($("#dEmp")); render(); toast("Silindi"); } catch (err) { toast(err.message, true); } };
+// Nəzarət edilən restoranlar
+$("#mWatchBtn").onclick = () => { $("#watchList").innerHTML = RESTS.map(r => `<label class="chk" style="margin-bottom:10px"><input type="checkbox" value="${esc(r)}" ${watch.includes(r) ? "checked" : ""}><span>${esc(r)} <small style="color:var(--g-500)">· ${emps.filter(e => e.rest === r && e.status !== "left").length} işçi</small></span></label>`).join(""); $("#dWatch").showModal(); };
+$("#watchSave").onclick = () => withBtn($("#watchSave"), async () => { try { const j = await api("watchSave", { watch: $$("#watchList input:checked").map(i => i.value) }); watch = j.watch; medRest = ""; $("#dWatch").close(); render(); toast("Yadda saxlanıldı"); } catch (e) { toast(e.message, true); } });
+
+// ── Excel faylını oxumaq (.xlsx, kənar kitabxanasız) ──
+async function readZip(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf); let eo = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+  if (eo < 0) throw new Error("Bu fayl Excel (.xlsx) deyil");
+  const n = dv.getUint16(eo + 10, true); let p = dv.getUint32(eo + 16, true); const out = {};
+  for (let k = 0; k < n && dv.getUint32(p, true) === 0x02014b50; k++) {
+    const method = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)), st = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+    out[name] = { method, data: u8.subarray(st, st + cs) }; p += 46 + nl + el + cl;
+  }
+  return out;
+}
+async function unz(e) { if (!e) return ""; if (e.method === 0) return new TextDecoder().decode(e.data);
+  if (e.method !== 8 || typeof DecompressionStream === "undefined") throw new Error("Bu brauzer Excel faylını aça bilmir — Chrome və ya yeni Safari ilə yoxlayın");
+  return await new Response(new Blob([e.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+const xml = t => new DOMParser().parseFromString(t, "application/xml"), tags = (d, n) => [...d.getElementsByTagNameNS("*", n)];
+async function readXlsx(file) {
+  const z = await readZip(await file.arrayBuffer()), get = async n => unz(z[n]);
+  const wb = xml(await get("xl/workbook.xml")), sh1 = tags(wb, "sheet")[0]; if (!sh1) throw new Error("Excel faylında vərəq tapılmadı");
+  const rid = sh1.getAttribute("r:id") || [...sh1.attributes].find(a => a.localName === "id")?.value;
+  const rels = xml(await get("xl/_rels/workbook.xml.rels")), rel = tags(rels, "Relationship").find(r => r.getAttribute("Id") === rid);
+  let target = rel ? rel.getAttribute("Target") : "worksheets/sheet1.xml"; target = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
+  const sst = z["xl/sharedStrings.xml"] ? tags(xml(await get("xl/sharedStrings.xml")), "si").map(si => tags(si, "t").filter(t => t.parentNode.localName !== "rPh").map(t => t.textContent).join("")) : [];
+  const stDoc = z["xl/styles.xml"] ? xml(await get("xl/styles.xml")) : null, fills = [], xfs = [], fmts = {};
+  if (stDoc) {
+    tags(stDoc, "numFmt").forEach(f => fmts[f.getAttribute("numFmtId")] = f.getAttribute("formatCode") || "");
+    const fl = tags(stDoc, "fills")[0]; if (fl) [...fl.children].forEach(f => { const pf = tags(f, "patternFill")[0], fg = pf && tags(pf, "fgColor")[0];
+      fills.push(pf && pf.getAttribute("patternType") === "solid" && fg ? (fg.getAttribute("rgb") || (fg.getAttribute("indexed") === "13" ? "FFFFFF00" : "")) : ""); });
+    const cx = tags(stDoc, "cellXfs")[0]; if (cx) [...cx.children].forEach(x => xfs.push({ fill: fills[+x.getAttribute("fillId") || 0] || "", fmt: x.getAttribute("numFmtId") || "0" }));
+  }
+  const isDateFmt = id => { const n = +id; if ((n >= 14 && n <= 22) || (n >= 45 && n <= 47)) return true; const c = (fmts[id] || "").replace(/"[^"]*"|\[[^\]]*\]/g, ""); return /[dmy]/i.test(c) && !/[#0]/.test(c.replace(/0+(?=\.)/, "")); };
+  const sheet = xml(await get(target)), rows = [];
+  tags(sheet, "row").forEach(r => { const row = [];
+    tags(r, "c").forEach(c => { const ref = c.getAttribute("r") || "", col = ref.replace(/\d+/g, "").split("").reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1, t = c.getAttribute("t"), sx = xfs[+c.getAttribute("s") || 0] || { fill: "", fmt: "0" };
+      const vEl = tags(c, "v")[0]; let v = vEl ? vEl.textContent : "";
+      if (t === "s") v = sst[+v] ?? ""; else if (t === "inlineStr") v = tags(c, "t").map(x => x.textContent).join(""); else if (!t || t === "n") v = v === "" ? "" : (isDateFmt(sx.fmt) ? { serial: +v } : +v);
+      row[col] = { v, yellow: /^(FF)?FFFF00$/i.test(sx.fill) }; });
+    rows.push(row); });
+  return rows;
+}
+// Tarixi oxu: Excel tarixi, "21.08.2026", "02,11,2026", "16.11.2026 +", "11.2026" (təxmini)
+function parseDate(v) {
+  if (typeof v === "number" && v > 20000 && v < 80000) v = { serial: v };
+  if (v && typeof v === "object" && v.serial) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v.serial) * 864e5); return { d: d.toISOString().slice(0, 10) }; }
+  const s = String(v ?? "").trim(); if (!s) return { d: "" };
+  let m = s.match(/(\d{1,2})[.,/\-\s](\d{1,2})[.,/\-\s](\d{4})/); if (m) { const d = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; return +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31 ? { d, plus: /\+/.test(s) } : { d: "", err: s }; }
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return { d: m[0] };
+  m = s.match(/^(\d{1,2})[.,/](\d{4})$/); if (m) return { d: `${m[2]}-${m[1].padStart(2, "0")}-01`, warn: "yalnız ay/il yazılıb — ayın 1-i götürüldü" };
+  return { d: "", err: s };
+}
+let impRows = [];
+function parseLeadSpec(s) { const set = new Set(); String(s || "").split(/[,;\s]+/).forEach(p => { const m = p.match(/^(\d+)(?:-(\d+))?$/); if (m) { const a = +m[1], b = m[2] ? +m[2] : a; for (let i = Math.min(a, b); i <= Math.max(a, b) && i - a < 5000; i++) set.add(i); } }); return set; }
+function openImport() { fillRests(); $("#impRest").value = medRest || (watch.length === 1 ? watch[0] : ""); $("#impFile").value = ""; $("#impFileLbl").textContent = "Excel faylını seçin (.xlsx)"; $("#impPrev").classList.add("hidden"); $("#impGo").disabled = true; $("#impLead").value = ""; impRows = []; showDrawer("#dImp"); }
+$("#medImpBtn").onclick = openImport;
+$("#impFile").onchange = async () => {
+  const f = $("#impFile").files[0]; if (!f) return; $("#impFileLbl").textContent = f.name;
+  try {
+    const rows = await readXlsx(f), txt = c => String(c && c.v != null && typeof c.v !== "object" ? c.v : "").trim().toLocaleLowerCase("az");
+    let h = rows.findIndex(r => r && r.some(c => /ad\s*soyad|ad,?\s*soyad/.test(txt(c)))); const hdr = h >= 0 ? rows[h] : [];
+    const find = (re, def) => { const i = hdr.findIndex(c => re.test(txt(c))); return i >= 0 ? i : def; };
+    const cN = find(/^№|^n[o°]|sıra/, 0), cName = find(/ad\s*soyad/, 1), cMed = find(/tibb/, 2), cCon = find(/ödəniş|müqavil/, 3), cAtt = find(/attest/, 4);
+    impRows = rows.slice(h + 1).filter(r => r && r[cName] && String(r[cName].v ?? "").trim()).map((r, i) => {
+      const num = r[cN] && typeof r[cN].v === "number" ? r[cN].v : i + 1, med = parseDate(r[cMed] && r[cMed].v), con = parseDate(r[cCon] && r[cCon].v), att = parseDate(r[cAtt] && r[cAtt].v);
+      return { num, name: String(r[cName].v).trim().replace(/\s+/g, " "), med, con, att: att.d ? att : con, lead: false, refund: r[cCon] && r[cCon].yellow ? "pending" : "" };
+    });
+    if (!impRows.length) throw new Error("Faylda işçi tapılmadı — 'Ad Soyad' sütunu olmalıdır");
+    renderImp(); $("#impPrev").classList.remove("hidden"); $("#impGo").disabled = false;
+  } catch (e) { toast(e.message, true); impRows = []; $("#impPrev").classList.add("hidden"); $("#impGo").disabled = true; }
+};
+$("#impLead").oninput = () => { const set = parseLeadSpec($("#impLead").value); impRows.forEach(r => r.lead = set.has(r.num)); renderImp(); };
+function renderImp() {
+  const D = o => o.err ? `<td class="e" title="Oxunmadı">${esc(o.err)} ?</td>` : o.warn ? `<td class="w" title="${esc(o.warn)}">${fmtD(o.d)} ?</td>` : `<td>${fmtD(o.d) || "—"}</td>`;
+  $("#impBody").innerHTML = impRows.map((r, i) => `<tr><td>${r.num}</td><td><b>${esc(r.name)}</b></td>${D(r.med)}${D(r.con)}${r.lead ? "<td>—</td>" : D(r.att)}<td><input type="checkbox" data-il="${i}" ${r.lead ? "checked" : ""}></td>
+    <td><select data-ir="${i}"><option value="" ${!r.refund ? "selected" : ""}>—</option><option value="pending" ${r.refund === "pending" ? "selected" : ""}>Gözlənilir</option><option value="paid" ${r.refund === "paid" ? "selected" : ""}>Qaytarılıb</option></select></td></tr>`).join("");
+  $$("[data-il]").forEach(c => c.onchange = () => { impRows[+c.dataset.il].lead = c.checked; renderImp(); });
+  $$("[data-ir]").forEach(c => c.onchange = () => { impRows[+c.dataset.ir].refund = c.value; renderImp(); });
+  const bad = impRows.filter(r => r.med.err || r.con.err).length, warn = impRows.filter(r => r.med.warn || r.con.warn || r.att.warn).length;
+  $("#impInfo").innerHTML = `<b>${impRows.length}</b> işçi · rəhbər: <b>${impRows.filter(r => r.lead).length}</b> · 33 AZN gözlənilir: <b>${impRows.filter(r => r.refund === "pending").length}</b>, qaytarılıb: <b>${impRows.filter(r => r.refund === "paid").length}</b>`
+    + (bad ? ` · <span style="color:var(--err)">${bad} tarix oxunmadı (qırmızı) — sonra işçinin panelində düzəldin</span>` : "") + (warn ? ` · <span style="color:var(--warn)">${warn} təxmini tarix (?)</span>` : "");
+}
+$("#impGo").onclick = () => withBtn($("#impGo"), async () => {
+  const rest = $("#impRest").value; if (!rest) { toast("Restoranı seçin", true); return; }
+  const list = impRows.map(r => ({ name: r.name, lead: r.lead, medLast: r.med.d, contract: r.con.d, attStart: r.lead ? "" : r.att.d, refund: r.refund, refundDue: r.refund ? addM(r.con.d, 2) : "",
+    refundPaidAt: "", note: [r.med.err && "Tibbi müayinə: " + r.med.err, r.con.err && "Müqavilə: " + r.con.err, r.med.warn && "Tibbi müayinə tarixi təxminidir", r.con.plus && "Exceldə '+' işarəsi var idi"].filter(Boolean).join("; ") }));
+  try { const j = await api("empImport", { rest, emps: list }); emps = j.emps || emps; if (!watch.includes(rest)) { try { watch = (await api("watchSave", { watch: [...watch, rest] })).watch; } catch (e) { } }
+    closeDlg($("#dImp")); medRest = ""; medTab = "all"; go("med"); toast(`${rest}: ${j.added} yeni işçi əlavə olundu${j.updated ? ", " + j.updated + " yeniləndi" : ""}`); }
+  catch (e) { toast(e.message, true); }
+});
+// Nümunə Excel (boş şablon)
+$("#impTpl").onclick = ev => { ev.preventDefault(); download(bookXLSX([["İşçilər", [["№", 6], ["Ad Soyad", 30], ["Tibbi müayinə", 16], ["50% ödəniş (2ci ay)", 20], ["Attestasiya üçün(3,6,9 ay)", 24]], [[[1, 4], ["Nümunə Ad Soyad", 2], [serial(today()), 3], [serial(today()), 3], [serial(today()), 3]]]]]), "Isciler_numune.xlsx"); };
+// Excel ixrac
+$("#medXlsBtn").onclick = () => {
+  const M = medMonth, b = medBuckets(M), lbl = ymLabel(M), st = d => { const n = daysTo(d); return n < 0 ? [`${-n} gün gecikir`, 6] : [n === 0 ? "Bu gün" : `${n} gün qalıb`, 4]; };
+  const sheets = [
+    [("Tibbi müayinə " + lbl).slice(0, 31), [["№", 6], ["Ad Soyad", 28], ["Restoran", 20], ["Son müayinə", 14], ["Növbəti müayinə", 16], ["Vəziyyət", 16]],
+      b.med.map((e, k) => [[k + 1, 4], [e.name, 2], [e.rest, 2], [e.medLast ? serial(e.medLast) : "", 3], [serial(medNext(e)), 3], st(medNext(e))])],
+    ["50% ödəniş (33 AZN)", [["№", 6], ["Ad Soyad", 28], ["Restoran", 20], ["Müqavilə tarixi", 15], ["Ödəniş vaxtı (2-ci ay)", 18], ["Vəziyyət", 18], ["Qaytarılma tarixi", 16]],
+      b.V.filter(e => e.refund).sort((x, y) => (x.refundDue || "").localeCompare(y.refundDue || "")).map((e, k) => [[k + 1, 4], [e.name, 2], [e.rest, 2], [e.contract ? serial(e.contract) : "", 3], [e.refundDue ? serial(e.refundDue) : "", 3],
+        [{ pending: "Gözlənilir", paid: "Qaytarılıb", none: "Ödəməyib" }[e.refund], { pending: 7, paid: 5, none: 6 }[e.refund]], [e.refundPaidAt ? serial(e.refundPaidAt) : "", 3]])],
+    [("Attestasiya " + lbl).slice(0, 31), [["№", 6], ["Ad Soyad", 28], ["Restoran", 20], ["Başlanğıc", 14], ["Növbəti attestasiya", 18], ["Vəziyyət", 16]],
+      b.att.map((e, k) => [[k + 1, 4], [e.name, 2], [e.rest, 2], [e.attStart ? serial(e.attStart) : "", 3], [serial(attNext(e)), 3], st(attNext(e))])],
+    ["Bütün işçilər", [["№", 6], ["Ad Soyad", 28], ["Restoran", 20], ["Rəhbər", 9], ["Son tibbi müayinə", 16], ["Növbəti tibbi müayinə", 18], ["Müqavilə tarixi", 15], ["33 AZN", 14], ["Növbəti attestasiya", 18], ["Qeyd", 30]],
+      [...b.V].sort((x, y) => x.rest.localeCompare(y.rest) || x.name.localeCompare(y.name, "az")).map((e, k) => [[k + 1, 4], [e.name, 2], [e.rest, 2], [e.lead ? "Bəli" : "", 4], [e.medLast ? serial(e.medLast) : "", 3], [medNext(e) ? serial(medNext(e)) : "", 3],
+        [e.contract ? serial(e.contract) : "", 3], [{ pending: "Gözlənilir", paid: "Qaytarılıb", none: "Ödəməyib" }[e.refund] || "", 4], [attNext(e) ? serial(attNext(e)) : "", 3], [e.note || "", 2]])],
+  ];
+  download(bookXLSX(sheets), `Tibbi_muayine_${M}.xlsx`); toast(`Excel yükləndi · ${lbl}`);
+};
 
 // ── XLSX writer (dependency-free) ──
 const enc = new TextEncoder();
@@ -1300,6 +1658,9 @@ function buildXLSX() {
   const per = RESTS.filter(r => H.some(x => x.rest === r)).map(r => [r.slice(0, 31), HCOLS, H.filter(x => x.rest === r)]);
   const sheets = [["Hamısı", HCOLS, H], ...per, ["Sənəd təhvil verənlər", HCOLS, H.filter(x => x.docsDate)], ["Müsahibəyə çağırılanlar", ICOLS, I]]
     .map(([n, cols, rows]) => [n, cols, rows.map(cols === HCOLS ? hiredRow : invRow)]);
+  return bookXLSX(sheets);
+}
+function bookXLSX(sheets) {
   const files = [];
   files.push(["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`]);
   files.push(["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`]);

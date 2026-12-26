@@ -17,7 +17,10 @@ const SESSIYA_GUN = 30;
 
 const R_SHEET = "Namizədlər", U_SHEET = "İstifadəçilər";
 const R_COLS = ["id", "stage", "name", "phone", "dob", "shift", "slots", "partNote", "partText", "rest", "inviteDate", "inviteTime", "idate", "medDate", "docsDate", "note", "created", "updated", "by", "hiredAt", "src", "ivPos", "ivName"];
-const U_COLS = ["username", "salt", "hash", "role", "rest", "created"];
+const U_COLS = ["username", "salt", "hash", "role", "rest", "created", "watch", "banu"];
+// İşçilər (Tibbi müayinə bölməsi — Admin və "Banu" statuslu hesablar)
+const E_SHEET = "İşçilər";
+const E_COLS = ["id", "rest", "name", "phone", "lead", "medLast", "contract", "refund", "refundDue", "refundPaidAt", "attStart", "attLast", "note", "status", "recId", "src", "created", "updated", "by"];
 const STAGES = ["invited", "noshow", "failed", "hired"];
 
 // ───────────── Qurulum ─────────────
@@ -51,12 +54,13 @@ function route_(q) {
   // Giriş ekranındakı siyahı üçün: yalnız istifadəçi adı, rol və restoran (şifrə və heşlər qaytarılmır)
   if (a === "loginUsers") return { users: users_().map(pub_).sort((x, y) => (x.role === "admin" ? 0 : 1) - (y.role === "admin" ? 0 : 1) || String(x.rest).localeCompare(String(y.rest)) || x.username.localeCompare(y.username)) };
   const me = auth_(q.token);
-  const admin = me.role === "admin";
+  const admin = me.role === "admin", all = admin;
   const need = () => { if (!admin) throw new Error("Bu əməliyyat yalnız admin üçündür"); };
+  const needM = () => { if (!canMed_(me)) throw new Error("Bu bölmə yalnız Admin və Banu statuslu hesablar üçündür"); };
   switch (a) {
     case "list": {
       let rs = rows_(R_SHEET, R_COLS).map(recOut_);
-      if (!admin) rs = rs.filter(r => sees_(me, r));
+      if (!all) rs = rs.filter(r => sees_(me, r));
       return { records: rs, user: pub_(me), rests: RESTORANLAR };
     }
     case "save": return { record: lock_(() => saveRec_(q.record, me)) };
@@ -74,6 +78,15 @@ function route_(q) {
       need(); const u = users_().find(x => x.username === String(q.username || "").toLowerCase());
       if (!u) throw new Error("İstifadəçi tapılmadı");
       return { token: session_(u.username, 12 * 36e5), user: pub_(u), rests: RESTORANLAR };
+    }
+    case "empList": needM(); return lock_(() => { syncEmps_(); return { emps: emps_(), watch: watch_(me) }; });
+    case "empSave": needM(); return { emp: lock_(() => saveEmp_(q.emp || {}, me)) };
+    case "empDelete": needM(); lock_(() => delEmp_(String(q.id || ""), me)); return {};
+    case "empImport": needM(); return lock_(() => importEmps_(q.rest, q.emps, me));
+    case "watchSave": {
+      needM(); const w = (Array.isArray(q.watch) ? q.watch : []).filter(r => RESTORANLAR.indexOf(r) >= 0);
+      lock_(() => { const u = users_().find(x => x.username === me.username); u.watch = JSON.stringify(w); writeRow_(sheet_(ss_(), U_SHEET, U_COLS), u._row, U_COLS, u); });
+      return { watch: w };
     }
     case "changePassword": lock_(() => changePw_(me, q.oldPassword, q.newPassword)); return {};
     case "logout": PropertiesService.getScriptProperties().deleteProperty("S_" + q.token); return {};
@@ -112,7 +125,7 @@ function hash_(pw, salt) {
   for (let i = 0; i < 300; i++) h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h, Utilities.Charset.UTF_8));
   return h;
 }
-function pub_(u) { return { username: u.username, role: u.role, rest: u.rest || "" }; }
+function pub_(u) { return { username: u.username, role: u.role, rest: u.rest || "", banu: u.banu === "1" }; }
 
 // ───────────── İstifadəçilər ─────────────
 function users_() { return rows_(U_SHEET, U_COLS).map(u => Object.assign(u, { username: String(u.username).toLowerCase() })); }
@@ -127,7 +140,8 @@ function saveUser_(o) {
   if (pw && pw.length < 6) throw new Error("Şifrə ən azı 6 simvol olmalıdır");
   if (ex && ex.role === "admin" && role !== "admin" && all.filter(u => u.role === "admin").length < 2) throw new Error("Sonuncu admin hesabını restorana çevirmək olmaz");
   const obj = ex ? Object.assign({}, ex) : { username: username, created: Date.now() };
-  obj.role = role; obj.rest = role === "admin" ? "" : o.rest;
+  obj.role = role; obj.rest = role === "restaurant" ? o.rest : "";
+  if (o.banu !== undefined) obj.banu = o.banu ? "1" : "";
   if (pw) { obj.salt = Utilities.getUuid(); obj.hash = hash_(pw, obj.salt); }
   writeRow_(sheet_(ss_(), U_SHEET, U_COLS), ex ? ex._row : 0, U_COLS, obj);
 }
@@ -150,6 +164,7 @@ function checkRec_(r) {
 // Restoran istifadəçisi istənilən restoran üçün müsahibə edə bilər; öz restoranına aid
 // və ya özünün apardığı qeydləri görür və dəyişir.
 function sees_(me, r) { return me.role === "admin" || r.rest === me.rest || r.src === me.rest; }
+const canMed_ = me => me.role === "admin" || me.banu === "1";
 function saveRec_(rec, me) {
   checkRec_(rec);
   const sh = sheet_(ss_(), R_SHEET, R_COLS);
@@ -180,6 +195,78 @@ function recOut_(r) {
   if (typeof o.slots === "string") { try { o.slots = o.slots ? JSON.parse(o.slots) : []; } catch (e) { o.slots = []; } }
   ["created", "updated", "hiredAt"].forEach(k => o[k] = Number(o[k]) || 0);
   return o;
+}
+
+// ───────────── İşçilər: tibbi müayinə, 50% geri ödəniş, attestasiya ─────────────
+const ISO_ = /^\d{4}-\d{2}-\d{2}$/;
+function addM_(iso, n) {
+  if (!ISO_.test(String(iso || ""))) return "";
+  const [y, m, d] = String(iso).split("-").map(Number), t = new Date(Date.UTC(y, m - 1 + n, 1));
+  const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  return t.getUTCFullYear() + "-" + String(t.getUTCMonth() + 1).padStart(2, "0") + "-" + String(Math.min(d, last)).padStart(2, "0");
+}
+const nameKey_ = (rest, name) => String(rest) + "|" + String(name || "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+function empOut_(e) { const o = {}; E_COLS.forEach(k => o[k] = e[k] === undefined ? "" : e[k]); ["created", "updated"].forEach(k => o[k] = Number(o[k]) || 0); return o; }
+function emps_() { return rows_(E_SHEET, E_COLS).filter(e => e.status !== "deleted").map(empOut_); }
+function watch_(me) { try { const w = JSON.parse(me.watch || "[]"); return Array.isArray(w) ? w : []; } catch (e) { return []; } }
+// Müsahibədən keçib, tibbə göndərilmiş və sənədlərini təhvil vermiş namizədləri avtomatik işçi siyahısına əlavə et
+function syncEmps_() {
+  const all = rows_(E_SHEET, E_COLS), linked = {}, byName = {};
+  all.forEach(e => { if (e.recId) linked[e.recId] = 1; byName[nameKey_(e.rest, e.name)] = e; });
+  const recs = rows_(R_SHEET, R_COLS).filter(r => r.stage === "hired" && r.medDate && r.docsDate && !linked[r.id]);
+  if (!recs.length) return;
+  const sh = sheet_(ss_(), E_SHEET, E_COLS), out = [], now = Date.now();
+  recs.forEach(r => {
+    const ex = byName[nameKey_(r.rest, r.name)];
+    if (ex && !ex.recId) { ex.recId = r.id; if (!ex.phone) ex.phone = r.phone; writeRow_(sh, ex._row, E_COLS, ex); return; }
+    out.push(vals_(E_COLS, { id: "e" + r.id, recId: r.id, rest: r.rest, name: r.name, phone: r.phone, lead: "", medLast: r.medDate, contract: r.docsDate,
+      refund: "pending", refundDue: addM_(r.medDate, 2), attStart: r.docsDate, src: "auto", created: now, updated: now, by: "avtomatik" }));
+  });
+  if (out.length) sh.getRange(sh.getLastRow() + 1, 1, out.length, E_COLS.length).setValues(out);
+}
+function cleanEmp_(o) {
+  const e = {};
+  e.name = String(o.name || "").trim().replace(/\s+/g, " ");
+  if (e.name.length < 2) throw new Error("Ad Soyad boşdur");
+  e.rest = String(o.rest || ""); if (RESTORANLAR.indexOf(e.rest) < 0) throw new Error("Restoran yanlışdır: " + e.rest);
+  ["medLast", "contract", "refundDue", "refundPaidAt", "attStart", "attLast"].forEach(k => { const v = String(o[k] || ""); e[k] = ISO_.test(v) ? v : ""; });
+  e.refund = ["pending", "paid", "none"].indexOf(o.refund) >= 0 ? o.refund : "";
+  e.lead = o.lead ? "1" : "";
+  e.status = o.status === "left" ? "left" : "";
+  e.phone = String(o.phone || "").slice(0, 30); e.note = String(o.note || "").slice(0, 500);
+  return e;
+}
+function saveEmp_(o, me) {
+  const e = cleanEmp_(o), sh = sheet_(ss_(), E_SHEET, E_COLS);
+  const ex = o.id ? rows_(E_SHEET, E_COLS).find(x => x.id === String(o.id)) : null;
+  const obj = Object.assign({}, ex || { id: String(o.id || "e" + Utilities.getUuid().replace(/-/g, "").slice(0, 12)), created: Date.now(), src: "manual" }, e, { updated: Date.now(), by: me.username });
+  if (ex) { obj.recId = ex.recId; obj.src = ex.src; }
+  writeRow_(sh, ex ? ex._row : 0, E_COLS, obj);
+  return empOut_(obj);
+}
+function delEmp_(id, me) {
+  const ex = rows_(E_SHEET, E_COLS).find(x => x.id === id);
+  if (!ex) throw new Error("İşçi tapılmadı");
+  // Avtomatik əlavə olunan işçi yenidən yaranmasın deyə sətir silinmir, "deleted" kimi işarələnir
+  const sh = sheet_(ss_(), E_SHEET, E_COLS);
+  if (ex.recId) { ex.status = "deleted"; ex.updated = Date.now(); ex.by = me.username; writeRow_(sh, ex._row, E_COLS, ex); }
+  else sh.deleteRow(ex._row);
+}
+function importEmps_(rest, list, me) {
+  if (RESTORANLAR.indexOf(rest) < 0) throw new Error("Restoranı seçin");
+  if (!Array.isArray(list) || !list.length) throw new Error("Siyahı boşdur");
+  const sh = sheet_(ss_(), E_SHEET, E_COLS), all = rows_(E_SHEET, E_COLS), byName = {}, now = Date.now(), out = [];
+  all.forEach(e => { if (e.status !== "deleted") byName[nameKey_(e.rest, e.name)] = e; });
+  let added = 0, updated = 0;
+  list.slice(0, 2000).forEach(o => {
+    let e; try { e = cleanEmp_(Object.assign({}, o, { rest: rest })); } catch (err) { return; }
+    const ex = byName[nameKey_(rest, e.name)];
+    if (ex) { const obj = Object.assign({}, ex, e, { updated: now, by: me.username }); if (!o.phone) obj.phone = ex.phone; writeRow_(sh, ex._row, E_COLS, obj); updated++; }
+    else { const obj = Object.assign({ id: "e" + Utilities.getUuid().replace(/-/g, "").slice(0, 12), src: "import", created: now }, e, { updated: now, by: me.username });
+      byName[nameKey_(rest, e.name)] = obj; out.push(vals_(E_COLS, obj)); added++; }
+  });
+  if (out.length) sh.getRange(sh.getLastRow() + 1, 1, out.length, E_COLS.length).setValues(out);
+  return { added: added, updated: updated, emps: emps_() };
 }
 
 // ───────────── Cədvəl köməkçiləri ─────────────
