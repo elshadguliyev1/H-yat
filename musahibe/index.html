@@ -1410,7 +1410,11 @@ const ymShift = (ym, n) => { const [y, m] = ym.split("-").map(Number), d = new D
 function addM(iso, n) { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return ""; const [y, m, d] = iso.split("-").map(Number), t = new Date(y, m - 1 + n, 1), last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
   return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(Math.min(d, last)).padStart(2, "0"); }
 const medNext = e => e.medLast ? addM(e.medLast, 6) : "";
-function attNext(e) { if (e.lead || !e.attStart) return ""; const after = e.attLast || e.attStart; let k = 1, d = ""; do { d = addM(e.attStart, 3 * k++); } while (d && d <= after && k < 400); return d; }
+// Attestasiya: müqavilə (başlanğıc) tarixindən hər 3 aydan bir; ay üzrə yalnız həmin aya düşənlər
+const attBase = e => e.lead ? "" : (e.attStart || e.contract || "");
+function attIn(e, M) { const s = attBase(e); if (!s) return ""; const [y, m] = s.split("-").map(Number), [Y, MM] = M.split("-").map(Number), diff = (Y - y) * 12 + (MM - m); return diff > 0 && diff % 3 === 0 ? addM(s, diff) : ""; }
+function attNext(e) { const s = attBase(e); if (!s) return ""; const t = today(); let k = 1, d = ""; do { d = addM(s, 3 * k++); } while (d && d < t && k < 400); return d; }
+const attDone = (e, d) => !!d && !!e.attLast && e.attLast >= d;
 const daysTo = iso => Math.round((new Date(iso + "T00:00:00") - new Date(today() + "T00:00:00")) / 864e5);
 async function loadEmps(first) { try { const j = await api("empList"); emps = j.emps || []; watch = j.watch || []; medLoaded = true; render(); if (first && !imp()) autoNotif(); } catch (e) { if (view === "med") toast(e.message, true); } }
 const medScopeRests = () => watch.length ? watch : RESTS;
@@ -1420,18 +1424,18 @@ function medBuckets(M) {
   const med = V.filter(e => { const d = medNext(e); return inM(d) || late(d); }).sort((a, b) => medNext(a).localeCompare(medNext(b)));
   const ref = V.filter(e => e.refund === "pending" && (inM(e.refundDue) || late(e.refundDue))).sort((a, b) => a.refundDue.localeCompare(b.refundDue));
   const refDone = V.filter(e => e.refund === "paid" && inM(e.refundPaidAt));
-  const att = V.filter(e => { const d = attNext(e); return inM(d) || late(d); }).sort((a, b) => attNext(a).localeCompare(attNext(b)));
+  const att = V.filter(e => attIn(e, M)).sort((a, b) => attIn(a, M).localeCompare(attIn(b, M)) || a.name.localeCompare(b.name, "az"));
   return { V, med, ref, refDone, att };
 }
 // Bildirişlər (bu ay + gecikənlər; 2 ayı tamam olan 33 AZN)
 function medNotifs(seen) {
   const b = medBuckets(today().slice(0, 7)), out = [], t = today(), G = "Tibbi müayinə və kadrlar";
   const mk = (ic, c, title, sub, tab, list) => { if (!list.length) return; const k = "m:" + tab + ":" + list.map(e => e.id).join(","); out.push({ g: G, ic, c, t: title, s: sub, k, nw: !seen.has(k), go: () => { medTab = tab; medMonth = t.slice(0, 7); go(tab === "att" ? "att" : "med"); } }); };
-  const lateMed = b.med.filter(e => medNext(e) < t), dueRef = b.ref.filter(e => e.refundDue <= t), lateAtt = b.att.filter(e => attNext(e) < t);
+  const lateMed = b.med.filter(e => medNext(e) < t), dueRef = b.ref.filter(e => e.refundDue <= t), attLeft = b.att.filter(e => !attDone(e, attIn(e, t.slice(0, 7))));
   mk("alert", "late", `${lateMed.length} işçinin tibbi müayinəsi gecikir`, lateMed.slice(0, 3).map(e => e.name).join(", ") + (lateMed.length > 3 ? "…" : ""), "med", lateMed);
   mk("med", "today", `Bu ay ${b.med.length - lateMed.length} işçinin tibbi müayinəsi var`, ymLabel(t.slice(0, 7)), "med", b.med.filter(e => medNext(e) >= t));
   mk("doc", "docs", `${dueRef.length} işçiyə 33 AZN qaytarılmalıdır`, "2 ay tamam olub — ödəyibsə qaytarın", "ref", dueRef);
-  mk("award", "src", `Bu ay ${b.att.length} işçinin attestasiyası var`, (lateAtt.length ? lateAtt.length + " gecikən · " : "") + ymLabel(t.slice(0, 7)), "att", b.att);
+  mk("award", "src", `Bu ay ${b.att.length} işçinin attestasiyası var`, (b.att.length - attLeft.length ? b.att.length - attLeft.length + " keçib · " : "") + ymLabel(t.slice(0, 7)), "att", attLeft);
   return out;
 }
 function renderMed() {
@@ -1441,7 +1445,7 @@ function renderMed() {
   const rs = medScopeRests();
   $("#mRest").innerHTML = `<option value="">${watch.length ? "Seçilmiş restoranlar" : "Bütün restoranlar"}</option>` + rs.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join(""); $("#mRest").value = medRest;
   $("#medSub").textContent = `${b.V.length} işçi · ${watch.length ? watch.join(", ") : "bütün restoranlar (nəzarət üçün restoran seçin)"}`;
-  const late = { med: b.med.filter(e => medNext(e) < t).length, ref: b.ref.filter(e => e.refundDue <= t).length, att: b.att.filter(e => attNext(e) < t).length };
+  const late = { med: b.med.filter(e => medNext(e) < t).length, ref: b.ref.filter(e => e.refundDue <= t).length, att: 0 };
   const st = (k, ic, v, l, d) => `<div class="card stat ${medTab === k ? "on" : ""}" data-mt="${k}"><div class="ic">${svg(ic)}</div><div class="v">${v}</div><div class="l">${l}</div><div class="d">${d}</div></div>`;
   $("#mStats").innerHTML = st("med", "med", b.med.length, "Tibbi müayinə", late.med ? late.med + " gecikir" : ymLabel(M)) + st("ref", "doc", b.ref.length, "33 AZN gözlənilir", late.ref ? late.ref + " — vaxtı çatıb" : b.refDone.length + " qaytarılıb")
     + st("att", "award", b.att.length, "Attestasiya", late.att ? late.att + " gecikir" : ymLabel(M)) + st("all", "users", b.V.length, "Bütün işçilər", emps.filter(e => e.status === "left").length + " işdən çıxıb");
@@ -1459,7 +1463,8 @@ function renderMed() {
     if (medTab === "med") { const d = medNext(e); return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${fmtD(d)}</b><small>son: ${fmtD(e.medLast)}</small></div><div>${when(d)}</div><div class="acts">${B(e, "med", "q-ok", "check", "Keçdi")}</div></div>`; }
     if (medTab === "ref") { if (e.refund === "paid") return `<div class="mrow done" data-emp="${e.id}">${nm(e)}<div class="dt"><b>33 AZN</b><small>müqavilə: ${fmtD(e.contract)}</small></div><div><span class="chip s-done">Qaytarılıb ${fmtD(e.refundPaidAt)}</span></div><div class="acts">${B(e, "refUndo", "q-no", "undo", "Geri al")}</div></div>`;
       return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${fmtD(e.refundDue)}</b><small>müqavilə: ${fmtD(e.contract)}</small></div><div>${daysTo(e.refundDue) <= 0 ? '<span class="chip s-today">Vaxtı çatıb</span>' : when(e.refundDue)}</div><div class="acts">${B(e, "refPaid", "q-ok", "check", "33 AZN qaytarıldı")}${B(e, "refNone", "q-no", "", "Ödəməyib")}</div></div>`; }
-    if (medTab === "att") { const d = attNext(e); return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${fmtD(d)}</b><small>başlanğıc: ${fmtD(e.attStart)}</small></div><div>${when(d)}</div><div class="acts">${B(e, "att", "q-ok", "check", "Keçdi")}</div></div>`; }
+    if (medTab === "att") { const d = attIn(e, M), ok = attDone(e, d), mm = x => x.slice(0, 4) * 12 + +x.slice(5, 7), n = mm(d) - mm(attBase(e));
+      return `<div class="mrow ${ok ? "done" : ""}" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${fmtD(d)}</b><small>müqavilə: ${fmtD(attBase(e))} · ${n}-cü ay</small></div><div>${ok ? `<span class="chip s-done">Keçdi</span>` : d >= t ? when(d) : `<span class="chip s-invited">${fmtD(d)}</span>`}</div><div class="acts">${ok ? B(e, "attUndo", "q-no", "undo", "Geri al") : B(e, "att", "q-ok", "check", "Keçdi")}</div></div>`; }
     const mn = medNext(e), an = attNext(e), rf = { pending: "33 AZN gözlənilir", paid: "33 AZN qaytarılıb", none: "33 AZN — ödəməyib" }[e.refund] || "";
     return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${mn ? fmtD(mn) : "—"}</b><small>növbəti tibbi müayinə</small></div><div class="dt"><b>${e.lead ? "—" : an ? fmtD(an) : "—"}</b><small>${e.lead ? "rəhbər — attestasiya yoxdur" : "növbəti attestasiya"}</small></div><div class="acts">${rf ? `<span class="chip ${e.refund === "paid" ? "s-done" : e.refund === "pending" ? "s-reg" : "s-invited"}">${rf}</span>` : ""}</div></div>`;
   }).join("") : `<div class="empty"><div class="em-ic">${svg(emps.length ? "check" : "users")}</div><b>${emps.length ? "Bu ay üçün heç kim yoxdur" : "Hələ işçi siyahısı yoxdur"}</b><p>${emps.length ? "Başqa aya baxın və ya axtarışı dəyişin." : "Restoranın Excel siyahısını yükləyin. Yeni işə qəbul olunanlar (tibbə göndərilib, sənəd təhvil verib) bura avtomatik düşür."}</p>${emps.length ? "" : `<button class="btn btn-pri" id="medImpBtn2">${svg("up")}Excel-dən yüklə</button>`}</div>`;
@@ -1483,7 +1488,8 @@ document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-ea]");
   if (b) { ev.stopPropagation(); const e = emps.find(x => x.id === b.dataset.eid); if (!e) return; const prev = { ...e }, n = { ...e }, a = b.dataset.ea;
     if (a === "med") { n.medLast = today(); saveEmp(n, `${e.name}: tibbi müayinədən keçdi · növbəti ${fmtD(addM(today(), 6))}`, prev); }
-    if (a === "att") { n.attLast = today(); saveEmp(n, `${e.name}: attestasiyadan keçdi`, prev); }
+    if (a === "att") { n.attLast = attIn(e, medMonth); saveEmp(n, `${e.name}: attestasiyadan keçdi`, prev); }
+    if (a === "attUndo") { n.attLast = ""; saveEmp(n, "Geri alındı", prev); }
     if (a === "refPaid") { n.refund = "paid"; n.refundPaidAt = today(); saveEmp(n, `${e.name}: 33 AZN qaytarıldı`, prev); }
     if (a === "refNone") { n.refund = "none"; saveEmp(n, `${e.name}: ödəməyib — siyahıdan çıxdı`, prev); }
     if (a === "refUndo") { n.refund = "pending"; n.refundPaidAt = ""; saveEmp(n, "Geri alındı"); }
@@ -1491,7 +1497,7 @@ document.addEventListener("click", ev => {
   const row = ev.target.closest("[data-emp]"); if (row) openEmp(row.dataset.emp);
 });
 // İşçi paneli
-function empCalc() { const e = { medLast: $("#emed").value, attStart: $("#eatt").value, attLast: empEdit ? (emps.find(x => x.id === empEdit) || {}).attLast : "", lead: $("#elead").checked };
+function empCalc() { const e = { medLast: $("#emed").value, attStart: $("#eatt").value, contract: $("#econtract").value, attLast: empEdit ? (emps.find(x => x.id === empEdit) || {}).attLast : "", lead: $("#elead").checked };
   $("#emedNext").textContent = medNext(e) ? fmtD(medNext(e)) : "—"; $("#eattNext").textContent = e.lead ? "Rəhbər — attestasiya yoxdur" : attNext(e) ? fmtD(attNext(e)) : "—"; }
 ["#emed", "#eatt", "#elead"].forEach(s => $(s).addEventListener("input", empCalc));
 $("#econtract").addEventListener("change", () => { if ($("#econtract").value && !$("#erefundDue").value) $("#erefundDue").value = addM($("#econtract").value, 2); if ($("#econtract").value && !$("#eatt").value) { $("#eatt").value = $("#econtract").value; empCalc(); } });
@@ -1622,8 +1628,8 @@ $("#medXlsBtn").onclick = () => {
     ["50% ödəniş (33 AZN)", [["№", 6], ["Ad Soyad", 28], ["Restoran", 20], ["Müqavilə tarixi", 15], ["Ödəniş vaxtı (2-ci ay)", 18], ["Vəziyyət", 18], ["Qaytarılma tarixi", 16]],
       b.V.filter(e => e.refund).sort((x, y) => (x.refundDue || "").localeCompare(y.refundDue || "")).map((e, k) => [[k + 1, 4], [e.name, 2], [e.rest, 2], [e.contract ? serial(e.contract) : "", 3], [e.refundDue ? serial(e.refundDue) : "", 3],
         [{ pending: "Gözlənilir", paid: "Qaytarılıb", none: "Ödəməyib" }[e.refund], { pending: 7, paid: 5, none: 6 }[e.refund]], [e.refundPaidAt ? serial(e.refundPaidAt) : "", 3]])],
-    [("Attestasiya " + lbl).slice(0, 31), [["№", 6], ["Ad Soyad", 28], ["Restoran", 20], ["Başlanğıc", 14], ["Növbəti attestasiya", 18], ["Vəziyyət", 16]],
-      b.att.map((e, k) => [[k + 1, 4], [e.name, 2], [e.rest, 2], [e.attStart ? serial(e.attStart) : "", 3], [serial(attNext(e)), 3], st(attNext(e))])],
+    [("Attestasiya " + lbl).slice(0, 31), [["№", 6], ["Ad Soyad", 28], ["Restoran", 20], ["Müqavilə tarixi", 15], ["Attestasiya tarixi", 18], ["Vəziyyət", 16]],
+      b.att.map((e, k) => { const d = attIn(e, M); return [[k + 1, 4], [e.name, 2], [e.rest, 2], [serial(attBase(e)), 3], [serial(d), 3], attDone(e, d) ? ["Keçdi", 5] : d >= today() ? st(d) : ["", 4]]; })],
     ["Bütün işçilər", [["№", 6], ["Ad Soyad", 28], ["Restoran", 20], ["Rəhbər", 9], ["Son tibbi müayinə", 16], ["Növbəti tibbi müayinə", 18], ["Müqavilə tarixi", 15], ["33 AZN", 14], ["Növbəti attestasiya", 18], ["Qeyd", 30]],
       [...b.V].sort((x, y) => x.rest.localeCompare(y.rest) || x.name.localeCompare(y.name, "az")).map((e, k) => [[k + 1, 4], [e.name, 2], [e.rest, 2], [e.lead ? "Bəli" : "", 4], [e.medLast ? serial(e.medLast) : "", 3], [medNext(e) ? serial(medNext(e)) : "", 3],
         [e.contract ? serial(e.contract) : "", 3], [{ pending: "Gözlənilir", paid: "Qaytarılıb", none: "Ödəməyib" }[e.refund] || "", 4], [attNext(e) ? serial(attNext(e)) : "", 3], [e.note || "", 2]])],
