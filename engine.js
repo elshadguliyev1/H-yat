@@ -53,8 +53,8 @@ const FACULTIES = {
 // ---------- state ----------
 let P = null;
 let RULES = null; // data/rules.json (military, education)
-const LIFE_VERSION = 8;
-const TRAITS = { empathy: "Empatiya", honesty: "Dürüstlük", courage: "Cəsarət", discipline: "İntizam", independence: "Müstəqillik", family: "Ailəyə bağlılıq", social: "Ünsiyyətcillik" };
+const LIFE_VERSION = 9;
+const TRAITS = { empathy: "Empatiya", honesty: "Dürüstlük", courage: "Cəsarət", discipline: "İntizam", independence: "Müstəqillik", family: "Ailəyə bağlılıq", social: "Ünsiyyətcillik", loyalty: "Sədaqət", patience: "Səbir", confidence: "Özünəinam", risk: "Riskə meyil", forgiveness: "Bağışlama", responsibility: "Məsuliyyət", material: "Maddiyyata münasibət", confront: "Konfliktlə üzləşmə", sacrifice: "Fədakarlıq" };
 
 function newPerson(role, gender, age, extra = {}) {
   const used = new Set(P ? [P.name, ...P.people.map(x => x.name)] : []);
@@ -795,6 +795,12 @@ function migrateLife(L) {
     L.v = 7;
   }
   if (L.v < 8) L.v = 8;
+  if (L.v < 9) {
+    // v9 (Expansion 3.0): the hidden profile gets 9 new traits; old lives start them at the neutral 50
+    L.tr = L.tr || {}; for (const k of Object.keys(TRAITS)) if (L.tr[k] == null) L.tr[k] = 50;
+    L.trLog = L.trLog || {}; L.trSnap = L.trSnap || {}; L.trTurn = L.trTurn || [];
+    L.v = 9;
+  }
   if (!L.owned) { L.owned = {}; if (L.soc) L.owned.telefon = { age: L.age, day: L.day }; if (L.flags && L.flags.kodYazir != null) L.owned.komputer = { age: L.age, day: L.day }; if (L.age >= 12) L.owned.geyim = { age: L.age, day: L.day }; }
   return L;
 }

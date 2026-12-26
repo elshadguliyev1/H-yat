@@ -212,7 +212,7 @@ const Interp = (() => {
     asset_mul(o) { for (const a of P.assets) if (a.type === o.type) a.value = Math.round(a.value * o.f); },
     // a rare fatal outcome inside a dangerous situation (kept small on purpose)
     die_chance(o) { if (chance(o.p)) die(o.cause); },
-    trait(o) { for (const [k, v] of Object.entries(o)) P.tr[k] = clamp((P.tr[k] || 50) + v); }
+    trait(o) { for (const [k, v] of Object.entries(o)) if (typeof traitHit === "function") traitHit(k, v); else P.tr[k] = clamp((P.tr[k] || 50) + v); }
   };
   function run(list, ctx) { for (const step of list || []) for (const [k, v] of Object.entries(step)) { const f = A[k]; if (!f) throw new Error("naməlum əməliyyat: " + k); f(v, ctx); } }
 

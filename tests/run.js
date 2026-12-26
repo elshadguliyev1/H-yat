@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 for (const f of ["data/rules.json", "data/careers.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
@@ -17,7 +17,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -797,6 +797,42 @@ test("köhnə (V0.1) yaddaş yeni formata köçür və oyun davam edir", () => {
 });
 
 const N = +process.argv[2] || 400;
+test("Expansion 3.0: gizli profil (15+ xüsusiyyət), köhnə yaddaşın miqrasiyası, kontekstli təsir", () => {
+  S.newLife("Köhnə", "k", "Bakı", "polis", 9050); ok(Object.keys(S.P.tr).length >= 16, "xüsusiyyətlər azdır");
+  const old = JSON.parse(JSON.stringify(S.P)); old.v = 8; old.tr = { empathy: 70 }; delete old.trLog;
+  const L = S.migrateLife(old);
+  ok(L.v === 9 && L.tr.empathy === 70 && L.tr.forgiveness === 50 && L.tr.sacrifice === 50, "miqrasiya xüsusiyyətləri doldurmadı");
+  S.newLife("Prof", "q", "Bakı", "hekim", 9100); S.P.tr.honesty = 80; const a0 = S.P.tr.honesty; S.traitHit("honesty", 5); const habit = S.P.tr.honesty - a0;
+  S.P.tr.honesty = 50; S.traitHit("honesty", 5); const normal = S.P.tr.honesty - 50;
+  ok(habit < normal, "vərdiş eyni təsir edir: " + habit + " / " + normal);
+  S.P.tr.loyalty = 85; S.traitHit("loyalty", -6); ok((S.P.trTurn || []).some(x => x.k === "loyalty"), "dönüş nöqtəsi yazılmadı");
+});
+test("Expansion 3.0: 30+ yeni fəaliyyət yaşa və vəziyyətə uyğundur, nəticəsi var", () => {
+  const ids = S.ACTIONS.filter(a => /^s_/.test(a.id)); ok(ids.length >= 30, "yeni fəaliyyət azdır: " + ids.length);
+  S.newLife("Akt", "k", "Bakı", "polis", 9200); while (S.P.age < 8) S.playYear();
+  const kid = ids.filter(a => S.P.age >= a.min && (!a.max || S.P.age <= a.max) && (!a.if || a.if())).map(a => a.id);
+  ok(!kid.includes("s_restoran") && !kid.includes("s_biznes") && !kid.includes("s_lotereya"), "uşağa böyük fəaliyyəti təklif olunur: " + kid);
+  while (S.P.age < 30) S.playYear();
+  for (const a of ids) if (S.P.age >= a.min && (!a.max || S.P.age <= a.max) && (!a.if || a.if())) { const t = typeof a.r === "function" ? a.r() : a.r; ok(t && !/undefined|NaN|\{/.test(t), a.id + ": pis mətn " + t); if (a.after) a.after(); }
+});
+test("Expansion 3.0: dram zəncirləri, yumor, dilemmalar, nostalji, final və 'Sən necə insan idin?'", () => {
+  const lib = S.Interp.lib.filter(e => /^x3_/.test(e.id)); ok(lib.length >= 45, "yeni hadisə azdır: " + lib.length);
+  const seen = new Set(), archs = {}; let fun = 0, chains = 0;
+  for (let i = 0; i < 120; i++) {
+    const P = S.playLife("Ruh" + i, i % 2 ? "q" : "k", ["hekim", "polis", "mugenni", "biznes"][i % 4], 9300 + i, 92);
+    if (P.alive) S.die("qocalıq");
+    for (const k of Object.keys(P.seen)) if (/^x3_/.test(k)) seen.add(k);
+    fun += Object.keys(P.seen).filter(k => /^x3_kom_/.test(k)).length; chains += Object.keys(P.seen).filter(k => /_[23]$/.test(k) && /^x3_/.test(k)).length;
+    const R = S.soulReport(); archs[R.archetype.n] = (archs[R.archetype.n] || 0) + 1;
+    const all = [R.archetype.n, R.archetype.t, R.relTxt, R.hardTxt, R.repeated, R.contradiction, R.regret, R.remembered, ...R.turns, ...R.strengths.map(x => x.txt), ...R.weak.map(x => x.txt), ...S.finalScene()].join(" ");
+    ok(!/undefined|NaN|null|\{[^}]*\}/.test(all), "portretdə pis mətn: " + all.slice(0, 300));
+    ok(/klinik diaqnoz/.test(R.note) && R.scores.every(([, v]) => v >= 0 && v <= 100), "qeyd və ya hüdud");
+  }
+  ok(seen.size >= 35, "yeni hadisələrin azı görünür: " + seen.size);
+  ok(chains > 30, "zəncirlərin davamı gəlmir: " + chains);
+  ok(Object.keys(archs).length >= 4, "arxetiplər müxtəlif deyil: " + JSON.stringify(archs));
+  console.log(`      (120 həyat: ${seen.size}/${lib.length} yeni hadisə göründü, zəncir davamları ${chains}, yumor ${fun}; arxetiplər ${JSON.stringify(archs)})`);
+});
 test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0; const careers = {};
   const dreams = ["polis", "hekim", "futbolcu", "mugenni", "muellim", "proqramci", "biznes", "aktyor"];

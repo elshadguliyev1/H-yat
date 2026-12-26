@@ -244,7 +244,7 @@ const TRAIT_TXT = {
   social: ["İnsanlarla asan dil tapırdı, tənhalıq ona yad idi.", "Kiçik, sakit dairəni böyük məclislərdən üstün tuturdu."]
 };
 function lifeReading() {
-  const tr = P.tr, keys = Object.keys(TRAITS);
+  const tr = P.tr, keys = Object.keys(TRAIT_TXT);
   const sorted = keys.slice().sort((a, b) => tr[b] - tr[a]);
   const high = sorted.filter(k => tr[k] >= 58).slice(0, 2), low = sorted.slice().reverse().filter(k => tr[k] <= 42).slice(0, 2);
   const traitLines = [...high.map(k => ({ k, t: TRAITS[k], v: tr[k], txt: TRAIT_TXT[k][0] })), ...low.map(k => ({ k, t: TRAITS[k], v: tr[k], txt: TRAIT_TXT[k][1] }))];

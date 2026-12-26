@@ -242,6 +242,7 @@ nav.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg) 
 <script src="js/trade.js"></script>
 <script src="js/fall.js"></script>
 <script src="js/book.js"></script>
+<script src="js/soul.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -1017,7 +1018,7 @@ function renderEnd() {
     <div class="grid2"><div><span class="muted small">Sərvət</span><b>${fmtMoney(s.money)}</b></div><div><span class="muted small">İzləyici</span><b>${fmtNum(s.followers)}</b></div>
       <div><span class="muted small">Ailə</span><b>${s.married ? "Evli" : "Subay"} · ${s.kids} uşaq</b></div><div><span class="muted small">Şöhrət</span><b>⭐ ${Math.round(P.fame)}</b></div>
       <div><span class="muted small">Səyahət</span><b>${P.stats.countries} dəfə</b></div><div><span class="muted small">Paylaşım</span><b>${P.stats.posts}</b></div></div>
-    ${(() => { const sv = survivors(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:8px">Geridə qalanlar</h3>${sv.now.map(t => `<p style="margin:6px 0">${esc(t)}</p>`).join("")}${sv.before.length ? `<p class="small muted" style="margin:10px 0 4px">Ondan əvvəl getdilər:</p>${sv.before.map(t => `<p class="small muted" style="margin:2px 0">${esc(t)}</p>`).join("")}` : ""}</div>`; })()}
+    ${(() => { const sv = survivors(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:8px">Ölüm anında</h3>${finalScene().map(t => `<p style="margin:6px 0;font-style:italic">${esc(t)}</p>`).join("")}<p class="small muted" style="margin:10px 0 4px">Geridə qalanlar</p>${sv.now.map(t => `<p style="margin:6px 0">${esc(t)}</p>`).join("")}${sv.before.length ? `<p class="small muted" style="margin:10px 0 4px">Ondan əvvəl getdilər:</p>${sv.before.map(t => `<p class="small muted" style="margin:2px 0">${esc(t)}</p>`).join("")}` : ""}</div>`; })()}
     ${(() => { const A = afterYears(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:8px">Sonrakı illərdə</h3>${A.map(t => `<p style="margin:6px 0">${esc(t)}</p>`).join("")}</div>`; })()}
     ${(() => { const E = estate(); return `<div class="card small" style="text-align:left;margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">Miras</h3>
       ${E.items.length ? E.items.map(i => `<div>• ${esc(i.t)} — ${fmtMoney(i.v)}</div>`).join("") : ""}<div>• Pul: ${fmtMoney(P.money)}</div>${E.debt ? `<div style="color:var(--bad)">• Borclar: −${fmtMoney(E.debt)}</div>` : ""}
@@ -1027,6 +1028,7 @@ function renderEnd() {
     ${P.flags.prezident != null && P.ctry ? `<div class="card small" style="text-align:left;margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">🏛️ Prezidentlik</h3><div>${P.pres.ended ? `${P.pres.years} il ölkəni idarə etdi, ${P.pres.term} müddət. Sonu: ${esc(P.pres.reason || "")}.` : "Vəzifədə dünyasını dəyişdi. Ölkə matəm elan etdi."}</div><div class="muted">Son göstəricilər: dəstək ${P.ctry.approval}%, iqtisadiyyat ${P.ctry.econ}, ordu ${P.ctry.army}, korrupsiya ${P.ctry.corruption}, ehtiyat fondu ${P.ctry.fund} mlrd ₼.</div></div>` : ""}
     ${(P.careerHist || []).length ? `<div class="card small" style="text-align:left;margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">Karyera yolu</h3>${P.careerHist.filter(h => h.kind !== "end").slice(-8).map(h => `<div>${h.age} yaş · ${esc(h.text)}</div>`).join("")}</div>` : ""}
     <button class="btn" id="book" style="width:100%;margin-bottom:8px">📖 Həyat kitabını oxu</button>
+    ${(() => { const S = soulReport(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:6px">Sən necə insan idin?</h3><p style="margin:4px 0"><b>${esc(S.archetype.n)}.</b> ${esc(S.archetype.t)}</p><p class="small muted" style="margin:8px 0 0">Tam portret “Həyat kitabı”nın sonundadır.</p><p style="margin:12px 0 0;font-style:italic;text-align:center">“${esc(S.question)}”</p></div>`; })()}
     <button class="btn ghost" id="again" style="width:100%">Yeni həyat başlat 🌱</button>
     <button class="btn ghost" id="story" style="width:100%;margin-top:8px">İl-il xronika</button></section>`;
   $("#again").onclick = () => { P.endSeen = true; save(true); renderCreate(); };
@@ -1049,13 +1051,24 @@ function bookReader() {
       <h4>Həyatın balansı</h4><div class="bk-bal">${R.balance.map(([t, v]) => `<span>${t}</span><i><b style="width:${v}%"></b></i><span>${v}</span>`).join("")}</div>
       ${R.turning.length ? `<h4>Dönüş nöqtələri</h4><ul>${R.turning.map(x => `<li><b>${x.age} yaş</b> · ${esc(x.t)}</li>`).join("")}</ul>` : ""}
       <p class="bk-lesson">${esc(R.lesson)}</p></section>
+    ${(() => { const M = bookMemories(); return M.mem.length || M.gone.length ? `<section class="bk-an"><h3>Yaddaşda qalanlar</h3>${M.mem.map(m => `<p><b>${m.age} yaş.</b> ${esc(m.t)}${m.feel >= 3 ? " ✨" : m.feel <= -3 ? " 🖤" : ""}</p>`).join("")}${M.gone.length ? `<h4>Ondan əvvəl gedənlər</h4><p>${M.gone.map(p => esc(p.name) + " (" + esc(p.role) + ")").join(", ")}</p>` : ""}</section>` : ""; })()}
+    ${(() => { const S = soulReport(); return `<section class="bk-an"><h3>SƏN NECƏ İNSAN İDİN?</h3><p class="small" style="color:var(--mut)">⚠️ ${esc(S.note)}</p>
+      <h4>Əsas arxetip: ${esc(S.archetype.n)}</h4><p>${esc(S.archetype.t)}</p>
+      <h4>Güclü tərəflər</h4>${S.strengths.map(x => `<p><b>${esc(x.t)} (${x.v}/100).</b> O, ${esc(x.txt)}.</p>`).join("") || "<p>Heç bir cizgi digərlərini üstələmədi.</p>"}
+      <h4>Zəif tərəflər</h4>${S.weak.map(x => `<p><b>${esc(x.t)} (${x.v}/100).</b> O, ${esc(x.txt)}.</p>`).join("") || "<p>Kəskin zəif tərəfi görünmədi.</p>"}
+      <h4>İnsanlarla münasibət</h4><p>${esc(S.relTxt)}</p><h4>Çətinliklərə reaksiya</h4><p>${esc(S.hardTxt)}</p>
+      <h4>Təkrarlanan davranış</h4><p>${esc(S.repeated)}</p><h4>Ən böyük daxili ziddiyyət</h4><p>${esc(S.contradiction)}</p>
+      ${S.turns.length ? `<h4>Dəyişdiyi məqamlar</h4><ul>${S.turns.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+      <h4>Ən böyük peşmanlıq</h4><p>${esc(S.regret)}</p><h4>Ailəsinin xatırlayacağı</h4><p>${esc(S.remembered)}</p>
+      <h4>Profil (şərti)</h4><div class="bk-bal">${S.scores.map(([t, v]) => `<span>${esc(t)}</span><i><b style="width:${v}%"></b></i><span>${v}</span>`).join("")}</div>
+      <p class="bk-lesson">“${esc(S.question)}”</p></section>`; })()}
     <button class="btn close" style="width:100%">Kitabı bağla</button></div>`);
   s.el.querySelector(".close").onclick = s.close;
 }
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {
