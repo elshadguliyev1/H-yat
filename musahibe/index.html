@@ -599,6 +599,7 @@ dialog .toasts{position:absolute;bottom:88px}
       <div class="med-only hidden">
         <div class="nav-lbl">Kadrlar</div>
         <a data-view="med" title="Tibbi müayinə"><svg class="i"><use href="#i-med"/></svg><span>Tibbi müayinə</span><em class="cnt hot hidden" id="navMed">0</em></a>
+        <a data-view="att" title="Attestasiya"><svg class="i"><use href="#i-award"/></svg><span>Attestasiya</span><em class="cnt hidden" id="navAtt">0</em></a>
       </div>
       <div class="adm-only">
         <div class="nav-lbl">İdarəetmə</div>
@@ -740,6 +741,11 @@ dialog .toasts{position:absolute;bottom:88px}
     <div class="grid2">
       <label class="field" data-k="dob"><span>Doğum tarixi <i class="req">*</i></span><input class="inp" type="date" id="dob" min="1940-01-01"><div class="err-msg">Doğum tarixini seçin</div></label>
       <label class="field" data-k="phone"><span>Əlaqə nömrəsi <i class="req">*</i></span><input class="inp" type="tel" id="phone" placeholder="050 123 45 67" inputmode="tel"><div class="err-msg">Nömrəni düzgün yazın</div></label>
+    </div>
+    <div class="sec-t">Şəxsiyyət vəsiqəsi</div>
+    <div class="grid2">
+      <label class="field" data-k="fin"><span>FİN kod <i class="req">*</i></span><input class="inp" type="text" id="fin" placeholder="Məs: 5ABC12D" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.08em"><div class="err-msg">FİN kod 7 simvol olmalıdır (hərf və rəqəm)</div></label>
+      <label class="field" data-k="idExp"><span>Vəsiqənin bitmə tarixi <i class="req">*</i></span><input class="inp" type="date" id="idExp" min="2000-01-01"><div class="err-msg">Bitmə tarixini seçin</div></label>
     </div>
     <div class="sec-t">İş imkanları</div>
     <div class="field" data-k="shift"><span class="lbl">Növbə <i class="req">*</i></span><div class="seg" id="shift"><button type="button" data-v="Full-time">Full-time</button><button type="button" data-v="Part-time">Part-time</button></div><div class="err-msg">Full-time və ya Part-time seçin</div></div>
@@ -1023,6 +1029,7 @@ const TITLES = { dash: ["Panel", "İşə qəbulun ümumi vəziyyəti"], cand: ["
 function go(v) {
   if (v === "notif") return openNotif();
   if (v === "today") { stageF = "today"; v = "cand"; }
+  if (v === "att") { medTab = "att"; v = "med"; } else if (v === "med" && medTab === "att") medTab = "med";
   if (v === "users" && !isAdmin()) v = "dash";
   view = v; closePop();
   if (v === "med" && !canMed()) v = "dash";
@@ -1047,7 +1054,7 @@ function openMenu(anchor, up) {
   const old = isAdmin() ? oldLocal().length : 0;
   popEl.innerHTML = `<div class="ph"><b>${esc(me.username)}</b><small>${isAdmin() ? "Admin — bütün restoranları görür" : esc(me.rest) + " filialı"}</small></div>
     ${imp() ? `<button data-m="back">${svg("undo")}Admin hesabına qayıt</button>` : ""}
-    ${canMed() ? `<button data-m="med">${svg("med")}Tibbi müayinə</button>` : ""}
+    ${canMed() ? `<button data-m="med">${svg("med")}Tibbi müayinə</button><button data-m="att">${svg("award")}Attestasiya</button>` : ""}
     ${isAdmin() ? `<button data-m="users">${svg("key")}İstifadəçilər</button>` : ""}
     <button data-m="xls">${svg("dl")}Excel yüklə</button>
     ${old ? `<button data-m="mig">${svg("up")}Köhnə qeydləri köçür (${old})</button>` : ""}
@@ -1059,7 +1066,7 @@ function openMenu(anchor, up) {
   popEl.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
   popEl.style.top = (up ? r.top - h - 8 : r.bottom + 8) + "px";
   popEl.onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; const m = b.dataset.m; closePop();
-    if (m === "back") backToAdmin(); if (m === "users") go("users"); if (m === "med") go("med"); if (m === "xls") $("#xlsBtn").click(); if (m === "mig") migrate(); if (m === "pw") { $("#pwf").reset(); $("#pw").showModal(); }
+    if (m === "back") backToAdmin(); if (m === "users") go("users"); if (m === "med") go("med"); if (m === "att") go("att"); if (m === "xls") $("#xlsBtn").click(); if (m === "mig") migrate(); if (m === "pw") { $("#pwf").reset(); $("#pw").showModal(); }
     if (m === "ny") { localStorage.setItem(NYK, nyOn() ? "0" : "1"); applyNY(); } if (m === "out") logout(); };
   setTimeout(() => document.addEventListener("click", function h(e) { if (popEl && !popEl.contains(e.target)) { closePop(); document.removeEventListener("click", h); } }), 0);
 }
@@ -1112,11 +1119,14 @@ function resetForm() { $("#f").reset(); setSeg("shift", ""); $("#slots").innerHT
 function openReg() { resetForm(); $("#regTitle").textContent = "Birbaşa qeydiyyat"; $("#regSub").textContent = "Çağırış olmadan müsahibədən keçən namizəd"; showDrawer("#dReg"); if (canAutoFocus()) setTimeout(() => $("#name").focus(), 280); }
 function showDrawer(sel) { closePop(); const d = $(sel); if (!d.open) d.showModal(); d.querySelector(".dr-b").scrollTop = 0; }
 $("#saveBtn").onclick = () => $("#f").requestSubmit();
+$("#fin").addEventListener("input", () => { const el = $("#fin"), v = el.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7); if (v !== el.value) el.value = v; });
 $("#f").onsubmit = e => { e.preventDefault(); withBtn($("#saveBtn"), async () => {
-  const r = { name: $("#name").value.trim().replace(/\s+/g, " "), dob: $("#dob").value, phone: normPhone($("#phone").value), shift: segVal("shift"), rest: $("#rest").value, idate: $("#idate").value, note: $("#note").value.trim(), slots: [], partNote: "", medDate: $("#medDate").value, docsDate: $("#docsDate").value, ivPos: $("#ivPos").value, ivName: $("#ivName").value.trim().replace(/\s+/g, " ") };
+  const r = { name: $("#name").value.trim().replace(/\s+/g, " "), dob: $("#dob").value, phone: normPhone($("#phone").value), shift: segVal("shift"), rest: $("#rest").value, idate: $("#idate").value, note: $("#note").value.trim(), slots: [], partNote: "", medDate: $("#medDate").value, docsDate: $("#docsDate").value, ivPos: $("#ivPos").value, ivName: $("#ivName").value.trim().replace(/\s+/g, " "), fin: $("#fin").value.trim().toUpperCase().replace(/\s+/g, ""), idExp: $("#idExp").value };
   const bad = [];
   if (r.name.length < 3) bad.push("name");
   if (!r.dob || age(r.dob) < 14 || age(r.dob) > 80) bad.push("dob");
+  if (!/^[A-Z0-9]{7}$/.test(r.fin)) bad.push("fin");
+  if (!r.idExp) bad.push("idExp");
   if (!r.phone) bad.push("phone");
   if (!r.shift) bad.push("shift");
   if (r.shift === "Part-time") { r.slots = getSlots(); r.partNote = $("#partNote").value.trim();
@@ -1134,11 +1144,12 @@ $("#f").onsubmit = e => { e.preventDefault(); withBtn($("#saveBtn"), async () =>
   const wasEdit = !!editId;
   const ok = await persist(rec, wasEdit ? "Dəyişikliklər yadda saxlanıldı" : dupe ? "Saxlanıldı (diqqət: bu nömrə artıq siyahıda var)" : `${r.name} qeydiyyata alındı`);
   if (!ok) return;
+  if (r.idExp && r.idExp < today()) setTimeout(() => toast(`Diqqət: ${r.name} — şəxsiyyət vəsiqəsinin müddəti ${fmtD(r.idExp)} tarixində bitib`, true), 1600);
   localStorage.setItem("musahibe_lastRest", r.rest); localStorage.setItem(ivKey(), JSON.stringify({ pos: r.ivPos, name: r.ivName }));
   closeDlg($("#dReg")); const back = reopenId; resetForm(); if (back) setTimeout(() => openDetail(rec.id), 190);
 }); };
 function edit(id) { const r = data.find(x => x.id === id); if (!r) return; resetForm(); editId = id;
-  $("#name").value = r.name; $("#dob").value = r.dob; $("#phone").value = r.phone; setSeg("shift", r.shift); $("#rest").value = r.rest; $("#idate").value = r.idate; $("#note").value = r.note || "";
+  $("#name").value = r.name; $("#dob").value = r.dob; $("#phone").value = r.phone; $("#fin").value = r.fin || ""; $("#idExp").value = r.idExp || ""; setSeg("shift", r.shift); $("#rest").value = r.rest; $("#idate").value = r.idate; $("#note").value = r.note || "";
   $("#slots").innerHTML = ""; (r.slots && r.slots.length ? r.slots : [{ days: [], from: "", to: "" }]).forEach(addSlot); $("#partNote").value = r.partNote || "";
   $("#medDate").value = r.medDate || ""; $("#docsDate").value = r.docsDate || ""; ivFill("", r);
   reopenId = $("#dDetail").open ? id : null; $("#regTitle").textContent = "Redaktə"; $("#regSub").textContent = r.name; $("#saveBtn").textContent = "Dəyişiklikləri saxla"; closeDlg($("#dDetail")); setTimeout(() => showDrawer("#dReg"), 180); }
@@ -1312,7 +1323,7 @@ function renderDetail() {
   const stepper = `<div class="stepper">${steps.map(p => `<div class="stp ${p.st}"><div class="dot">${p.st === "done" ? svg("check") : p.st === "bad" ? svg("x") : ""}</div>${p.l}<small>${p.d || "&nbsp;"}</small></div>`).join("")}</div>`;
   const I = (l, v, w) => v ? `<div class="${w ? "w" : ""}"><span>${l}</span><b>${v}</b></div>` : "";
   const info = `<div class="info">${I("Telefon", `<a href="${tel(x.phone)}">${esc(x.phone)}</a>`)}${I("Restoran", esc(x.rest))}
-    ${I("Müsahibə", iv ? `${fmtD(iv)}${x.inviteTime ? " · " + esc(x.inviteTime) : ""}` : x.idate ? fmtD(x.idate) : "")}${x.stage === "hired" && x.dob ? I("Doğum tarixi", `${fmtD(x.dob)} · ${age(x.dob)} yaş`) : ""}
+    ${I("Müsahibə", iv ? `${fmtD(iv)}${x.inviteTime ? " · " + esc(x.inviteTime) : ""}` : x.idate ? fmtD(x.idate) : "")}${x.stage === "hired" && x.dob ? I("Doğum tarixi", `${fmtD(x.dob)} · ${age(x.dob)} yaş`) : ""}${x.stage === "hired" && (x.fin || x.idExp) ? I("Şəxsiyyət vəsiqəsi", `${x.fin ? `<b style="letter-spacing:.06em">${esc(x.fin)}</b>` : ""}${x.idExp ? ` · bitir ${fmtD(x.idExp)}${idWarn(x) ? ` <span class="chip ${x.idExp < today() ? "s-noshow" : "s-today"}" style="display:inline-flex;vertical-align:1px;margin-left:4px">${x.idExp < today() ? "müddəti bitib" : "tezliklə bitir"}</span>` : ""}` : ""}`, true) : ""}
     ${I("İş imkanı", esc(shiftText(x)), true)}${I("Müsahibəni aparan", esc(srcText(x)), true)}
     ${x.stage === "hired" && x.idate && iv && x.idate !== iv ? I("Qeydiyyat tarixi", fmtD(x.idate)) : ""}</div>`;
   let acts = "";
@@ -1348,6 +1359,7 @@ $("#uf").onsubmit = async e => { e.preventDefault(); const u = { username: (uEdi
 // ── Bildirişlər (proqramın içində) ──
 const seenKey = () => "musahibe_seen_" + (me ? me.username : "");
 const getSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(seenKey())) || []); } catch (e) { return new Set(); } };
+const idWarn = x => !!x.idExp && x.idExp <= addM(today(), 1);
 function notifs() {
   if (!me) return [];
   const t = today(), seen = getSeen(), out = [];
@@ -1360,6 +1372,8 @@ function notifs() {
     .forEach(x => { const k = "x:" + x.id; out.push({ g: "Başqa filial sizə namizəd yazdı", ic: "store", c: "src", t: x.name, s: `${x.src} filialı çağırıb · müsahibə ${fmtD(x.inviteDate)}${tm(x)}`, x, k, nw: !seen.has(k) }); });
   data.filter(x => x.stage === "hired" && x.docsDate && x.docsDate >= daysAgo(7)).sort((a, b) => b.docsDate.localeCompare(a.docsDate))
     .forEach(x => { const k = "d:" + x.id + ":" + x.docsDate; out.push({ g: "Sənədləri təhvil verdi", ic: "doc", c: "docs", t: x.name, s: `${x.rest} · ${fmtD(x.docsDate)}`, x, k, nw: !seen.has(k) }); });
+  data.filter(x => x.stage === "hired" && idWarn(x)).sort((a, b) => a.idExp.localeCompare(b.idExp))
+    .forEach(x => { const k = "id:" + x.id + ":" + x.idExp, gone = x.idExp < t; out.push({ g: "Şəxsiyyət vəsiqəsi", ic: "alert", c: gone ? "late" : "today", t: x.name, s: `${x.rest} · ${gone ? "müddəti bitib" : "bitir"} ${fmtD(x.idExp)} — yenisini istəyin`, x, k, nw: !seen.has(k) }); });
   if (canMed() && medLoaded) medNotifs(seen).forEach(n => out.push(n));
   return out;
 }
@@ -1412,7 +1426,7 @@ function medBuckets(M) {
 // Bildirişlər (bu ay + gecikənlər; 2 ayı tamam olan 33 AZN)
 function medNotifs(seen) {
   const b = medBuckets(today().slice(0, 7)), out = [], t = today(), G = "Tibbi müayinə və kadrlar";
-  const mk = (ic, c, title, sub, tab, list) => { if (!list.length) return; const k = "m:" + tab + ":" + list.map(e => e.id).join(","); out.push({ g: G, ic, c, t: title, s: sub, k, nw: !seen.has(k), go: () => { medTab = tab; medMonth = t.slice(0, 7); go("med"); } }); };
+  const mk = (ic, c, title, sub, tab, list) => { if (!list.length) return; const k = "m:" + tab + ":" + list.map(e => e.id).join(","); out.push({ g: G, ic, c, t: title, s: sub, k, nw: !seen.has(k), go: () => { medTab = tab; medMonth = t.slice(0, 7); go(tab === "att" ? "att" : "med"); } }); };
   const lateMed = b.med.filter(e => medNext(e) < t), dueRef = b.ref.filter(e => e.refundDue <= t), lateAtt = b.att.filter(e => attNext(e) < t);
   mk("alert", "late", `${lateMed.length} işçinin tibbi müayinəsi gecikir`, lateMed.slice(0, 3).map(e => e.name).join(", ") + (lateMed.length > 3 ? "…" : ""), "med", lateMed);
   mk("med", "today", `Bu ay ${b.med.length - lateMed.length} işçinin tibbi müayinəsi var`, ymLabel(t.slice(0, 7)), "med", b.med.filter(e => medNext(e) >= t));
@@ -1433,7 +1447,8 @@ function renderMed() {
     + st("att", "award", b.att.length, "Attestasiya", late.att ? late.att + " gecikir" : ymLabel(M)) + st("all", "users", b.V.length, "Bütün işçilər", emps.filter(e => e.status === "left").length + " işdən çıxıb");
   const tabs = [["med", "Tibbi müayinə", b.med.length], ["ref", "50% ödəniş", b.ref.length], ["att", "Attestasiya", b.att.length], ["all", "Bütün işçilər", b.V.length]];
   $("#mTabs").innerHTML = tabs.map(([k, l, n]) => `<button class="${medTab === k ? "on" : ""}" data-mt="${k}">${l}<i>${n}</i></button>`).join("");
-  $$("[data-mt]").forEach(el => el.onclick = () => { medTab = el.dataset.mt; renderMed(); });
+  $$("[data-mt]").forEach(el => el.onclick = () => { medTab = el.dataset.mt; renderMed(); medNavOn(); });
+  medNavOn();
   if (!medLoaded) { $("#mList").innerHTML = `<div style="padding:16px">${'<div class="skel" style="height:40px;margin-bottom:10px"></div>'.repeat(5)}</div>`; return; }
   let list = medTab === "med" ? b.med : medTab === "ref" ? [...b.ref, ...b.refDone] : medTab === "att" ? b.att : [...b.V].sort((x, y) => x.name.localeCompare(y.name, "az"));
   if (q) list = list.filter(e => e.name.toLocaleLowerCase("az").includes(q));
@@ -1450,8 +1465,11 @@ function renderMed() {
   }).join("") : `<div class="empty"><div class="em-ic">${svg(emps.length ? "check" : "users")}</div><b>${emps.length ? "Bu ay üçün heç kim yoxdur" : "Hələ işçi siyahısı yoxdur"}</b><p>${emps.length ? "Başqa aya baxın və ya axtarışı dəyişin." : "Restoranın Excel siyahısını yükləyin. Yeni işə qəbul olunanlar (tibbə göndərilib, sənəd təhvil verib) bura avtomatik düşür."}</p>${emps.length ? "" : `<button class="btn btn-pri" id="medImpBtn2">${svg("up")}Excel-dən yüklə</button>`}</div>`;
   const ib = $("#medImpBtn2"); if (ib) ib.onclick = openImport;
 }
+function medNavOn() { const m = view === "med"; $$('.nav a[data-view="med"]').forEach(a => a.classList.toggle("on", m && medTab !== "att")); $$('.nav a[data-view="att"]').forEach(a => a.classList.toggle("on", m && medTab === "att"));
+  const H = { med: "Tibbi müayinə", ref: "Tibbi müayinə · 50% ödəniş", att: "Attestasiya", all: "Tibbi müayinə · bütün işçilər" }; if (m) { $("#v-med h2").textContent = H[medTab] === "Attestasiya" ? "Attestasiya" : "Tibbi müayinə"; } }
 function medNavCount() { if (!canMed() || !medLoaded) return; const t = today(), b = medBuckets(t.slice(0, 7)), n = b.med.filter(e => medNext(e) < t).length + b.ref.filter(e => e.refundDue <= t).length;
-  $("#navMed").textContent = n; $("#navMed").classList.toggle("hidden", !n); }
+  $("#navMed").textContent = n; $("#navMed").classList.toggle("hidden", !n);
+  const a = b.att.length; $("#navAtt").textContent = a; $("#navAtt").classList.toggle("hidden", !a); }
 $("#mPrev").onclick = () => { medMonth = ymShift(medMonth, -1); renderMed(); };
 $("#mNext").onclick = () => { medMonth = ymShift(medMonth, 1); renderMed(); };
 $("#mNow").onclick = () => { medMonth = today().slice(0, 7); renderMed(); };
@@ -1636,9 +1654,9 @@ function zip(files) {
 const X = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
 const colL = i => String.fromCharCode(65 + i);
 const serial = iso => { const [y, m, d] = String(iso).split("-").map(Number); return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5; };
-const HCOLS = [["№", 6], ["Ad Soyad", 28], ["Doğum tarixi", 14], ["Yaş", 7], ["Əlaqə nömrəsi", 17], ["İş imkanı", 12], ["Part-time saatları", 44], ["Restoran", 21], ["Müsahibəni aparan", 36], ["Müsahibə tarixi", 16], ["Tibbə göndərilmə tarixi", 17], ["Sənəd təhvil tarixi", 16], ["Status", 22], ["Qeyd", 30]];
+const HCOLS = [["№", 6], ["Ad Soyad", 28], ["Doğum tarixi", 14], ["Yaş", 7], ["Əlaqə nömrəsi", 17], ["FİN kod", 11], ["Vəsiqənin bitmə tarixi", 16], ["İş imkanı", 12], ["Part-time saatları", 44], ["Restoran", 21], ["Müsahibəni aparan", 36], ["Müsahibə tarixi", 16], ["Tibbə göndərilmə tarixi", 17], ["Sənəd təhvil tarixi", 16], ["Status", 22], ["Qeyd", 30]];
 const ICOLS = [["№", 6], ["Ad Soyad", 28], ["Əlaqə nömrəsi", 17], ["İş saatı", 36], ["Restoran", 21], ["Müsahibəni aparan", 36], ["Müsahibə tarixi", 16], ["Saat", 9], ["Nəticə", 20]];
-const hiredRow = (r, k) => [[k + 1, 4], [r.name, 2], [r.dob ? serial(r.dob) : "", 3], [r.dob ? age(r.dob, r.idate) : "", 4], [r.phone, 2], [r.shift, 4], [r.shift === "Part-time" ? slotText(r.slots, r.partNote) : "—", 2], [r.rest, 2], [srcText(r), 2],
+const hiredRow = (r, k) => [[k + 1, 4], [r.name, 2], [r.dob ? serial(r.dob) : "", 3], [r.dob ? age(r.dob, r.idate) : "", 4], [r.phone, 2], [r.fin || "", 4], [r.idExp ? serial(r.idExp) : "", r.idExp && r.idExp < today() ? 6 : 3], [r.shift, 4], [r.shift === "Part-time" ? slotText(r.slots, r.partNote) : "—", 2], [r.rest, 2], [srcText(r), 2],
   [r.idate ? serial(r.idate) : "", 3], [r.medDate ? serial(r.medDate) : "", 3], [r.docsDate ? serial(r.docsDate) : "", 3], [status(r), { "Sənəd təhvil verdi": 5, "Tibbdə": 7 }[status(r)] || 4], [r.note || "", 2]];
 const invRow = (r, k) => { const o = OUT[r.stage]; return [[k + 1, 4], [r.name, 2], [r.phone, 2], [r.shift + (r.partText ? " — " + r.partText : ""), 2], [r.rest, 2], [srcText(r), 2], [r.inviteDate ? serial(r.inviteDate) : "", 3], [r.inviteTime || "", 4], [o, { "Qeydiyyata alındı": 5, "Gəlmədi": 6, "Keçmədi": 6, "Gözlənilir": 7 }[o]]]; };
 function sheetXML(cols, rows) {
