@@ -107,18 +107,42 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
 .lmark{width:56px;height:56px;border-radius:16px;background:var(--or);display:grid;place-items:center;color:#fff;font-size:28px;margin-bottom:16px}
 .lerr{background:#FDE3E3;color:var(--err);font-weight:700;font-size:14px;padding:10px 12px;border-radius:10px;margin-bottom:14px;display:none} .lerr.show{display:block}
 .hidden{display:none!important}
+/* ── Yeni il mövzusu (body.ny) ── */
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;display:none}
+body.ny #snow{display:block}
+.lights{display:none}
+body.ny .lights{display:flex;justify-content:space-between;position:absolute;left:0;right:0;top:0;height:18px;padding:0 6px;pointer-events:none;overflow:hidden}
+body.ny .lights::before{content:"";position:absolute;left:0;right:0;top:-10px;height:20px;border-bottom:1.5px solid rgba(255,255,255,.25);border-radius:0 0 50% 50%/0 0 14px 14px}
+.lights i{width:7px;height:11px;border-radius:50% 50% 45% 45%;margin-top:6px;background:#ffd54f;box-shadow:0 0 8px 2px #ffd54f;animation:bulb 1.6s ease-in-out infinite}
+.lights i:nth-child(4n+1){background:#ff5252;box-shadow:0 0 8px 2px #ff5252;animation-delay:.4s}
+.lights i:nth-child(4n+2){background:#69f0ae;box-shadow:0 0 8px 2px #69f0ae;animation-delay:.8s}
+.lights i:nth-child(4n+3){background:#40c4ff;box-shadow:0 0 8px 2px #40c4ff;animation-delay:1.2s}
+@keyframes bulb{0%,100%{opacity:1}50%{opacity:.35;box-shadow:none}}
+body.ny header{background:linear-gradient(180deg,#14203a 0%,#1C2841 100%);padding-top:calc(22px + env(safe-area-inset-top))}
+body.ny header h1::after{content:" 🎄";font-size:.9em}
+.nyhi{display:none}
+body.ny .nyhi{display:block;margin:-4px 0 14px;font-weight:800;font-size:14px;color:#C62828}
+body.ny .lcard{position:relative}
+body.ny .lcard::before{content:"";position:absolute;left:14px;right:14px;top:-10px;height:22px;background:#fff;border-radius:16px 16px 12px 12px;box-shadow:0 3px 0 #e8eef8}
+body.ny .lmark{background:linear-gradient(135deg,#C62828,#E35205)}
+body.ny .card{position:relative}
+body.ny .dock{border-top:2px dashed rgba(198,40,40,.25)}
+@media (prefers-reduced-motion:reduce){.lights i{animation:none}}
+
 .ro .adm{display:none!important}
 </style>
 </head>
 <body class="login">
 <div id="busy"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 
 <!-- LOGIN -->
 <section id="v-login">
   <form class="lcard" id="lf" autocomplete="on">
-    <div class="lmark">👤</div>
+    <div class="lmark" id="lmark">👤</div>
     <h1>Müsahibə qeydiyyatı</h1>
     <div class="sub">Davam etmək üçün daxil olun</div>
+    <div class="nyhi">🎄 Yeni iliniz mübarək!</div>
     <div class="lerr" id="lerr"></div>
     <label class="f"><span>İstifadəçi adı</span><input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label class="f"><span>Şifrə</span><input type="password" id="lp" autocomplete="current-password" required></label>
@@ -129,6 +153,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
 
 <div id="app" class="hidden">
 <header>
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="hrow">
     <div><h1>Müsahibə <span>qeydiyyatı</span></h1><div class="sub" id="who"></div></div>
     <div class="hbtns"><button class="btn hd" id="bellBtn" title="Bildirişlər">🔔<span class="nb" id="nb"></span></button><button class="btn hd" id="refBtn" title="Yenilə">⟳</button><button class="btn hd" id="menuBtn">☰</button></div>
@@ -228,6 +253,7 @@ dialog h3{font-size:18px;margin-bottom:8px} dialog p{color:var(--mut);font-size:
   <div class="menu-list">
     <button class="btn sec adm" id="usersBtn">👥 İstifadəçilər (restoran girişləri)</button>
     <button class="btn sec adm hidden" id="migBtn">⬆ Köhnə qeydləri serverə köçür</button>
+    <button class="btn sec" id="nyBtn">❄️ Qar</button>
     <button class="btn sec" id="pwBtn">🔑 Şifrəni dəyiş</button>
     <button class="btn sec" id="outBtn" style="color:var(--err)">⎋ Çıxış</button>
     <button class="btn ghost" data-close>Bağla</button>
@@ -651,6 +677,35 @@ function download(blob, name) { const a = document.createElement("a"); a.href = 
 $("#xlsBtn").onclick = () => { if (!data.length) { toast("Hələ qeyd yoxdur"); return; }
   const nm = isAdmin() ? "Musahibeler" : "Musahibeler_" + me.rest.replace(/[^A-Za-z0-9ƏəÖöÜüĞğİıŞşÇç]+/g, "_");
   download(buildXLSX(), `${nm}_${today()}.xlsx`); toast(`Excel yükləndi · ${data.filter(x => x.stage === "hired").length} qeydiyyatda, ${data.filter(x => x.stage === "invited").length} gözlənilir`); };
+
+// ── Yeni il: qar və işıqlar (15 dekabr – 15 yanvar avtomatik; menyudan söndürmək olar) ──
+const NYK = "musahibe_ny";
+function nySeason() { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 15) || (m === 1 && day <= 15); }
+function nyOn() { const v = localStorage.getItem(NYK); return v ? v === "1" : nySeason(); }
+let snowRAF = 0;
+function startSnow() {
+  const c = $("#snow"), x = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+  let W, H, flakes = [];
+  const size = () => { W = c.width = innerWidth * dpr; H = c.height = innerHeight * dpr; const n = Math.round(Math.min(90, innerWidth / 6));
+    while (flakes.length < n) flakes.push(mk(true)); flakes.length = n; };
+  const mk = top => ({ x: Math.random() * W, y: top ? Math.random() * H : -10, r: (Math.random() * 2.2 + .8) * dpr, v: (Math.random() * .6 + .35) * dpr, d: Math.random() * 6.28, o: Math.random() * .5 + .45 });
+  size(); addEventListener("resize", size);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tick = () => {
+    x.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      if (!still) { f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .35 * dpr; if (f.y > H + 5) Object.assign(f, mk(false)); if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5; }
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fillStyle = `rgba(255,255,255,${f.o})`; x.shadowColor = "rgba(70,90,130,.55)"; x.shadowBlur = 3 * dpr; x.fill();
+    }
+    snowRAF = still ? 0 : requestAnimationFrame(tick);
+  };
+  cancelAnimationFrame(snowRAF); tick();
+}
+function applyNY() { const on = nyOn(); document.body.classList.toggle("ny", on); $("#nyBtn").textContent = on ? "❄️ Qarı söndür" : "❄️ Qarı yandır"; $("#lmark").textContent = on ? "🎄" : "👤";
+  if (on) startSnow(); else { cancelAnimationFrame(snowRAF); snowRAF = 0; } }
+$("#nyBtn").onclick = () => { localStorage.setItem(NYK, nyOn() ? "0" : "1"); applyNY(); $("#menu").close(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(snowRAF); snowRAF = 0; } else if (nyOn()) startSnow(); });
+applyNY();
 
 // ── start ──
 if (!API) showLogin("Server hələ qoşulmayıb. Qurulum tamamlanandan sonra daxil olmaq mümkün olacaq.");
