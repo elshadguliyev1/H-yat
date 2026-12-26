@@ -653,6 +653,7 @@ dialog .toasts{position:absolute;bottom:88px}
     <div class="field" data-k="ishift"><span class="lbl">İş saatı <i class="req">*</i></span><div class="seg" id="ishift"><button type="button" data-v="Full-time">Full-time</button><button type="button" data-v="Part-time">Part-time</button></div><div class="err-msg">Full-time və ya Part-time seçin</div></div>
     <label class="field part" id="ipartBox" data-k="ipart"><span>Hansı saatlarda işləyə bilər? <i class="req">*</i></span><input class="inp" type="text" id="ipart" placeholder="Məs: həftəiçi 16:00–23:00"><div class="err-msg">Part-time üçün saatı yazın</div></label>
     <label class="field" data-k="irest"><span>Hansı restoran üçün <i class="req">*</i></span><select class="inp rsel" id="irest"></select><div class="err-msg">Restoranı seçin</div></label>
+    <div class="grid2"><label class="field" data-k="iivPos"><span>Müsahibəni aparanın vəzifəsi <i class="req">*</i></span><select class="inp" id="iivPos"><option value="">— Vəzifə seçin —</option><option>Direktor</option><option>Direktor Assistenti</option><option>Senior Menecer</option><option>Menecer</option><option>HR</option></select><div class="err-msg">Vəzifəni seçin</div></label><label class="field" data-k="iivName"><span>Müsahibəni aparanın adı <i class="req">*</i></span><input class="inp" type="text" id="iivName" placeholder="Məs: Kamran Əliyev" autocapitalize="words"><div class="err-msg">Adı yazın</div></label></div>
     <div class="grid2">
       <label class="field" data-k="idt"><span>Müsahibə tarixi <i class="req">*</i></span><input class="inp" type="date" id="idt"><div class="err-msg">Tarixi seçin</div></label>
       <label class="field"><span>Saat</span><input class="inp" type="time" id="itm" step="900"></label>
@@ -684,6 +685,7 @@ dialog .toasts{position:absolute;bottom:88px}
     </div>
     <div class="sec-t">Müsahibə</div>
     <label class="field" data-k="rest"><span>Hansı restoran üçün <i class="req">*</i></span><select class="inp rsel" id="rest"></select><div class="err-msg">Restoranı seçin</div></label>
+    <div class="grid2"><label class="field" data-k="ivPos"><span>Müsahibəni aparanın vəzifəsi <i class="req">*</i></span><select class="inp" id="ivPos"><option value="">— Vəzifə seçin —</option><option>Direktor</option><option>Direktor Assistenti</option><option>Senior Menecer</option><option>Menecer</option><option>HR</option></select><div class="err-msg">Vəzifəni seçin</div></label><label class="field" data-k="ivName"><span>Müsahibəni aparanın adı <i class="req">*</i></span><input class="inp" type="text" id="ivName" placeholder="Məs: Kamran Əliyev" autocapitalize="words"><div class="err-msg">Adı yazın</div></label></div>
     <div class="grid2">
       <label class="field" data-k="idate"><span>Müsahibə tarixi <i class="req">*</i></span><input class="inp" type="date" id="idate"><div class="err-msg">Tarixi seçin</div></label>
       <label class="field"><span>Daxili qeyd</span><input class="inp" type="text" id="note" placeholder="İstəyə bağlı"></label>
@@ -761,7 +763,12 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const tel = p => "tel:" + String(p || "").replace(/\s/g, "");
 const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("");
 function slotText(slots, note) { const t = (slots || []).map(s => `${s.days.join(", ")}: ${s.from}–${s.to}`).join("; "); return note ? (t ? t + " (" + note + ")" : note) : t; }
-const srcText = x => x.src || "Admin";
+const srcText = x => [x.src || "Admin", x.ivPos, x.ivName].filter(Boolean).join(" · ");
+const hasIv = x => !!(x.ivName || (x.src && x.src !== x.rest));
+// Müsahibəni aparan: son yazılan vəzifə və ad yadda qalır
+const ivKey = () => "musahibe_iv_" + (me ? me.username : "");
+const ivGet = () => { try { return JSON.parse(localStorage.getItem(ivKey())) || {}; } catch (e) { return {}; } };
+function ivFill(pre, x) { const d = ivGet(); $("#" + pre + "ivPos").value = (x && x.ivPos) || d.pos || ""; $("#" + pre + "ivName").value = (x && x.ivName) || d.name || ""; }
 function status(x) { if (x.docsDate) return "Sənəd təhvil verdi"; if (x.medDate) return "Tibbdə"; return "Qeydiyyatda"; }
 const shiftText = x => x.stage === "hired" ? (x.shift === "Part-time" ? "Part-time — " + (slotText(x.slots, x.partNote) || "") : x.shift) : (x.shift || "") + (x.partText ? " — " + x.partText : "");
 const dateOf = x => x.stage === "hired" ? (x.idate || x.inviteDate || "") : (x.inviteDate || "");
@@ -970,13 +977,13 @@ async function withBtn(btn, fn) { if (btn.disabled) return; const t = btn.textCo
 
 // ── qeydiyyat forması ──
 function fillRestVal(sel) { const last = localStorage.getItem("musahibe_lastRest") || ""; $(sel).value = RESTS.includes(last) ? last : (me && !isAdmin() ? me.rest : ""); }
-function resetForm() { $("#f").reset(); setSeg("shift", ""); $("#slots").innerHTML = ""; addSlot(); $("#idate").value = today(); fillRestVal("#rest");
+function resetForm() { $("#f").reset(); setSeg("shift", ""); $("#slots").innerHTML = ""; addSlot(); $("#idate").value = today(); fillRestVal("#rest"); ivFill("");
   $$("#f [data-k]").forEach(w => w.classList.remove("bad")); editId = null; regFrom = null; reopenId = null; $("#regTitle").textContent = "Qeydiyyata al"; $("#regSub").textContent = "Müsahibədən keçən namizədin məlumatları"; $("#saveBtn").textContent = "Qeydiyyata al"; }
 function openReg() { resetForm(); $("#regTitle").textContent = "Birbaşa qeydiyyat"; $("#regSub").textContent = "Çağırış olmadan müsahibədən keçən namizəd"; showDrawer("#dReg"); if (canAutoFocus()) setTimeout(() => $("#name").focus(), 280); }
 function showDrawer(sel) { closePop(); const d = $(sel); if (!d.open) d.showModal(); d.querySelector(".dr-b").scrollTop = 0; }
 $("#saveBtn").onclick = () => $("#f").requestSubmit();
 $("#f").onsubmit = e => { e.preventDefault(); withBtn($("#saveBtn"), async () => {
-  const r = { name: $("#name").value.trim().replace(/\s+/g, " "), dob: $("#dob").value, phone: normPhone($("#phone").value), shift: segVal("shift"), rest: $("#rest").value, idate: $("#idate").value, note: $("#note").value.trim(), slots: [], partNote: "", medDate: $("#medDate").value, docsDate: $("#docsDate").value };
+  const r = { name: $("#name").value.trim().replace(/\s+/g, " "), dob: $("#dob").value, phone: normPhone($("#phone").value), shift: segVal("shift"), rest: $("#rest").value, idate: $("#idate").value, note: $("#note").value.trim(), slots: [], partNote: "", medDate: $("#medDate").value, docsDate: $("#docsDate").value, ivPos: $("#ivPos").value, ivName: $("#ivName").value.trim().replace(/\s+/g, " ") };
   const bad = [];
   if (r.name.length < 3) bad.push("name");
   if (!r.dob || age(r.dob) < 14 || age(r.dob) > 80) bad.push("dob");
@@ -986,6 +993,8 @@ $("#f").onsubmit = e => { e.preventDefault(); withBtn($("#saveBtn"), async () =>
     if (!r.slots.length || r.slots.some(s => !s.days.length || !s.from || !s.to || s.from === s.to)) bad.push("slots"); }
   if (!r.rest) bad.push("rest");
   if (!r.idate) bad.push("idate");
+  if (!r.ivPos) bad.push("ivPos");
+  if (r.ivName.length < 2) bad.push("ivName");
   $$("#f [data-k]").forEach(w => w.classList.toggle("bad", bad.includes(w.dataset.k)));
   if (bad.length) { $(`#f [data-k="${bad[0]}"]`).scrollIntoView({ behavior: "smooth", block: "center" }); toast("Qırmızı xanaları doldurun", true); return; }
   const base = editId ? data.find(x => x.id === editId) : regFrom ? data.find(x => x.id === regFrom) : null;
@@ -995,16 +1004,16 @@ $("#f").onsubmit = e => { e.preventDefault(); withBtn($("#saveBtn"), async () =>
   const wasEdit = !!editId;
   const ok = await persist(rec, wasEdit ? "Dəyişikliklər yadda saxlanıldı" : dupe ? "Saxlanıldı (diqqət: bu nömrə artıq siyahıda var)" : `${r.name} qeydiyyata alındı`);
   if (!ok) return;
-  localStorage.setItem("musahibe_lastRest", r.rest);
+  localStorage.setItem("musahibe_lastRest", r.rest); localStorage.setItem(ivKey(), JSON.stringify({ pos: r.ivPos, name: r.ivName }));
   closeDlg($("#dReg")); const back = reopenId; resetForm(); if (back) setTimeout(() => openDetail(rec.id), 190);
 }); };
 function edit(id) { const r = data.find(x => x.id === id); if (!r) return; resetForm(); editId = id;
   $("#name").value = r.name; $("#dob").value = r.dob; $("#phone").value = r.phone; setSeg("shift", r.shift); $("#rest").value = r.rest; $("#idate").value = r.idate; $("#note").value = r.note || "";
   $("#slots").innerHTML = ""; (r.slots && r.slots.length ? r.slots : [{ days: [], from: "", to: "" }]).forEach(addSlot); $("#partNote").value = r.partNote || "";
-  $("#medDate").value = r.medDate || ""; $("#docsDate").value = r.docsDate || "";
+  $("#medDate").value = r.medDate || ""; $("#docsDate").value = r.docsDate || ""; ivFill("", r);
   reopenId = $("#dDetail").open ? id : null; $("#regTitle").textContent = "Redaktə"; $("#regSub").textContent = r.name; $("#saveBtn").textContent = "Dəyişiklikləri saxla"; closeDlg($("#dDetail")); setTimeout(() => showDrawer("#dReg"), 180); }
 function startReg(x) { resetForm(); regFrom = x.id; $("#name").value = x.name; $("#phone").value = x.phone; setSeg("shift", x.shift); $("#rest").value = x.rest; $("#idate").value = today(); $("#note").value = x.note || "";
-  if (x.partText) $("#partNote").value = x.partText; reopenId = $("#dDetail").open ? x.id : null; $("#regTitle").textContent = "Qeydiyyata al"; $("#regSub").textContent = `${x.name} · müsahibədən keçdi`; $("#saveBtn").textContent = "Qeydiyyata al";
+  if (x.partText) $("#partNote").value = x.partText; ivFill("", x); reopenId = $("#dDetail").open ? x.id : null; $("#regTitle").textContent = "Qeydiyyata al"; $("#regSub").textContent = `${x.name} · müsahibədən keçdi`; $("#saveBtn").textContent = "Qeydiyyata al";
   closeDlg($("#dDetail")); setTimeout(() => { showDrawer("#dReg"); if (canAutoFocus()) setTimeout(() => $("#dob").focus(), 280); }, 180); }
 
 // ── tibb / sənəd (təsdiqsiz, "Geri al" ilə) ──
@@ -1017,24 +1026,24 @@ async function del(id) { const r = data.find(x => x.id === id); if (!r || !(awai
   try { await api("delete", { id }); data = data.filter(x => x.id !== id); closeDlg($("#dDetail")); render(); toast("Silindi"); } catch (e) { toast("Silinmədi: " + e.message, true); } }
 
 // ── çağırış forması ──
-function resetInv() { $("#fi").reset(); setSeg("ishift", ""); fillRestVal("#irest"); $("#idt").value = today();
+function resetInv() { $("#fi").reset(); setSeg("ishift", ""); fillRestVal("#irest"); $("#idt").value = today(); ivFill("i");
   $$("#fi [data-k]").forEach(w => w.classList.remove("bad")); invEdit = null; reopenId = null; $("#invSave").textContent = "Siyahıya əlavə et"; $("#invTitle").textContent = "Müsahibəyə çağır"; $("#invSub").textContent = "Namizədi müsahibə gününə yazın"; }
 function openInvite() { resetInv(); showDrawer("#dInvite"); if (canAutoFocus()) setTimeout(() => $("#iname").focus(), 280); }
 $("#invSave").onclick = () => $("#fi").requestSubmit();
 $("#fi").onsubmit = e => { e.preventDefault(); withBtn($("#invSave"), async () => {
-  const r = { name: $("#iname").value.trim().replace(/\s+/g, " "), phone: normPhone($("#iphone").value), shift: segVal("ishift"), partText: $("#ipart").value.trim(), rest: $("#irest").value, inviteDate: $("#idt").value, inviteTime: $("#itm").value };
+  const r = { name: $("#iname").value.trim().replace(/\s+/g, " "), phone: normPhone($("#iphone").value), shift: segVal("ishift"), partText: $("#ipart").value.trim(), rest: $("#irest").value, inviteDate: $("#idt").value, inviteTime: $("#itm").value, ivPos: $("#iivPos").value, ivName: $("#iivName").value.trim().replace(/\s+/g, " ") };
   const nt = $("#inote").value.trim(); if (nt || invEdit) r.note = nt;
   if (r.shift !== "Part-time") r.partText = "";
-  const bad = []; if (r.name.length < 3) bad.push("iname"); if (!r.phone) bad.push("iphone"); if (!r.shift) bad.push("ishift"); if (r.shift === "Part-time" && !r.partText) bad.push("ipart"); if (!r.rest) bad.push("irest"); if (!r.inviteDate) bad.push("idt");
+  const bad = []; if (r.name.length < 3) bad.push("iname"); if (!r.phone) bad.push("iphone"); if (!r.shift) bad.push("ishift"); if (r.shift === "Part-time" && !r.partText) bad.push("ipart"); if (!r.rest) bad.push("irest"); if (!r.inviteDate) bad.push("idt"); if (!r.ivPos) bad.push("iivPos"); if (r.ivName.length < 2) bad.push("iivName");
   $$("#fi [data-k]").forEach(w => w.classList.toggle("bad", bad.includes(w.dataset.k)));
   if (bad.length) { toast("Qırmızı xanaları doldurun", true); return; }
   const base = invEdit ? data.find(y => y.id === invEdit) : null;
   const dupe = !base && data.find(x => x.phone === r.phone && x.stage === "invited");
   const rec = Object.assign({}, base || { id: newId(), created: Date.now() }, r, { stage: "invited" });
   if (!(await persist(rec, base ? "Yadda saxlanıldı" : dupe ? "Əlavə olundu (diqqət: bu nömrə artıq çağırılanlarda var)" : `${r.name} müsahibəyə çağırıldı`))) return;
-  localStorage.setItem("musahibe_lastRest", r.rest); closeDlg($("#dInvite")); const back = reopenId; resetInv(); if (back) setTimeout(() => openDetail(rec.id), 190);
+  localStorage.setItem("musahibe_lastRest", r.rest); localStorage.setItem(ivKey(), JSON.stringify({ pos: r.ivPos, name: r.ivName })); closeDlg($("#dInvite")); const back = reopenId; resetInv(); if (back) setTimeout(() => openDetail(rec.id), 190);
 }); };
-function loadInv(x, re) { resetInv(); invEdit = x.id; $("#iname").value = x.name; $("#iphone").value = x.phone; setSeg("ishift", x.shift); $("#ipart").value = x.partText || ""; $("#irest").value = x.rest; $("#inote").value = x.note || "";
+function loadInv(x, re) { resetInv(); invEdit = x.id; $("#iname").value = x.name; $("#iphone").value = x.phone; setSeg("ishift", x.shift); $("#ipart").value = x.partText || ""; $("#irest").value = x.rest; $("#inote").value = x.note || ""; ivFill("i", x);
   $("#idt").value = re ? "" : x.inviteDate; $("#itm").value = re ? "" : (x.inviteTime || ""); reopenId = $("#dDetail").open ? x.id : null; $("#invTitle").textContent = re ? "Yenidən çağır" : "Redaktə"; $("#invSub").textContent = x.name; $("#invSave").textContent = "Yadda saxla";
   closeDlg($("#dDetail")); setTimeout(() => { showDrawer("#dInvite"); if (re && canAutoFocus()) setTimeout(() => $("#idt").focus(), 280); }, 180); }
 async function iact(id, a) { const x = data.find(r => r.id === id); if (!x) return;
@@ -1137,7 +1146,7 @@ function renderCand() {
   const L = list.slice(0, 400);
   $("#ctBody").innerHTML = L.map(x => `<tr data-open="${x.id}" data-rid="${x.id}">
     <td class="c-name"><b>${esc(x.name)}</b><a href="${tel(x.phone)}">${esc(x.phone)}</a></td>
-    <td><span class="tag">${svg("store")}${esc(x.rest)}</span>${x.src && x.src !== x.rest ? `<span class="c-src">aparan: ${esc(x.src)}</span>` : ""}</td>
+    <td><span class="tag">${svg("store")}${esc(x.rest)}</span>${hasIv(x) ? `<span class="c-src">aparan: ${esc(srcText(x))}</span>` : ""}</td>
     <td class="c-date"><b>${relD(dateOf(x))}</b><small>${x.stage === "invited" && x.inviteTime ? x.inviteTime + " · " : ""}${esc(x.shift || "")}</small></td>
     <td>${chip(x)}</td>
     <td>${x.stage === "hired" ? `<div class="docs">${dk(x, "med")}${dk(x, "docs")}</div>` : `<span style="color:var(--g-300)">—</span>`}</td>
@@ -1145,7 +1154,7 @@ function renderCand() {
     <td><div class="qa">${x.stage === "hired" ? `<button class="btn q-no" data-id="${x.id}" data-ia="edit" title="Redaktə">${svg("edit")}</button>` : qa(x)}</div></td></tr>`).join("");
   $("#ccards").innerHTML = L.map(x => `<div class="cc" data-open="${x.id}" data-rid="${x.id}">
     <div class="cc-h"><div style="min-width:0"><b>${esc(x.name)}</b></div>${chip(x)}</div>
-    <div class="cc-meta"><span>${svg("phone")}<a href="${tel(x.phone)}">${esc(x.phone)}</a></span><span>${svg("cal")}${relD(dateOf(x))}${x.stage === "invited" && x.inviteTime ? " · " + x.inviteTime : ""}</span><span>${svg("store")}${esc(x.rest)}</span>${x.src && x.src !== x.rest ? `<span>aparan: ${esc(x.src)}</span>` : ""}</div>
+    <div class="cc-meta"><span>${svg("phone")}<a href="${tel(x.phone)}">${esc(x.phone)}</a></span><span>${svg("cal")}${relD(dateOf(x))}${x.stage === "invited" && x.inviteTime ? " · " + x.inviteTime : ""}</span><span>${svg("store")}${esc(x.rest)}</span>${hasIv(x) ? `<span>aparan: ${esc(srcText(x))}</span>` : ""}</div>
     <div class="cc-acts">${qa(x)}</div></div>`).join("") + (list.length > 400 ? `<p class="hint" style="text-align:center">İlk 400 nəticə göstərilir — axtarışı dəqiqləşdirin.</p>` : "");
 }
 function skeleton() {
@@ -1174,7 +1183,7 @@ function renderDetail() {
   const I = (l, v, w) => v ? `<div class="${w ? "w" : ""}"><span>${l}</span><b>${v}</b></div>` : "";
   const info = `<div class="info">${I("Telefon", `<a href="${tel(x.phone)}">${esc(x.phone)}</a>`)}${I("Restoran", esc(x.rest))}
     ${I("Müsahibə", iv ? `${fmtD(iv)}${x.inviteTime ? " · " + esc(x.inviteTime) : ""}` : x.idate ? fmtD(x.idate) : "")}${x.stage === "hired" && x.dob ? I("Doğum tarixi", `${fmtD(x.dob)} · ${age(x.dob)} yaş`) : ""}
-    ${I("İş imkanı", esc(shiftText(x)), true)}${x.src && x.src !== x.rest ? I("Müsahibəni aparan", esc(x.src) + " filialı", true) : ""}
+    ${I("İş imkanı", esc(shiftText(x)), true)}${I("Müsahibəni aparan", esc(srcText(x)), true)}
     ${x.stage === "hired" && x.idate && iv && x.idate !== iv ? I("Qeydiyyat tarixi", fmtD(x.idate)) : ""}</div>`;
   let acts = "";
   if (x.stage === "invited") acts = `<div class="sec-t">Müsahibənin nəticəsi</div><div class="act-grid"><button class="btn btn-ok wide" data-id="${x.id}" data-ia="came">${svg("check")}Keçdi — qeydiyyata al</button><button class="btn btn-sec" data-id="${x.id}" data-ia="noshow">${svg("x")}Gəlmədi</button><button class="btn btn-sec" data-id="${x.id}" data-ia="failed">Keçmədi</button></div>`;
@@ -1270,8 +1279,8 @@ function zip(files) {
 const X = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
 const colL = i => String.fromCharCode(65 + i);
 const serial = iso => { const [y, m, d] = String(iso).split("-").map(Number); return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5; };
-const HCOLS = [["№", 6], ["Ad Soyad", 28], ["Doğum tarixi", 14], ["Yaş", 7], ["Əlaqə nömrəsi", 17], ["İş imkanı", 12], ["Part-time saatları", 44], ["Restoran", 21], ["Müsahibəni aparan", 18], ["Müsahibə tarixi", 16], ["Tibbə göndərilmə tarixi", 17], ["Sənəd təhvil tarixi", 16], ["Status", 22], ["Qeyd", 30]];
-const ICOLS = [["№", 6], ["Ad Soyad", 28], ["Əlaqə nömrəsi", 17], ["İş saatı", 36], ["Restoran", 21], ["Müsahibəni aparan", 18], ["Müsahibə tarixi", 16], ["Saat", 9], ["Nəticə", 20]];
+const HCOLS = [["№", 6], ["Ad Soyad", 28], ["Doğum tarixi", 14], ["Yaş", 7], ["Əlaqə nömrəsi", 17], ["İş imkanı", 12], ["Part-time saatları", 44], ["Restoran", 21], ["Müsahibəni aparan", 36], ["Müsahibə tarixi", 16], ["Tibbə göndərilmə tarixi", 17], ["Sənəd təhvil tarixi", 16], ["Status", 22], ["Qeyd", 30]];
+const ICOLS = [["№", 6], ["Ad Soyad", 28], ["Əlaqə nömrəsi", 17], ["İş saatı", 36], ["Restoran", 21], ["Müsahibəni aparan", 36], ["Müsahibə tarixi", 16], ["Saat", 9], ["Nəticə", 20]];
 const hiredRow = (r, k) => [[k + 1, 4], [r.name, 2], [r.dob ? serial(r.dob) : "", 3], [r.dob ? age(r.dob, r.idate) : "", 4], [r.phone, 2], [r.shift, 4], [r.shift === "Part-time" ? slotText(r.slots, r.partNote) : "—", 2], [r.rest, 2], [srcText(r), 2],
   [r.idate ? serial(r.idate) : "", 3], [r.medDate ? serial(r.medDate) : "", 3], [r.docsDate ? serial(r.docsDate) : "", 3], [status(r), { "Sənəd təhvil verdi": 5, "Tibbdə": 7 }[status(r)] || 4], [r.note || "", 2]];
 const invRow = (r, k) => { const o = OUT[r.stage]; return [[k + 1, 4], [r.name, 2], [r.phone, 2], [r.shift + (r.partText ? " — " + r.partText : ""), 2], [r.rest, 2], [srcText(r), 2], [r.inviteDate ? serial(r.inviteDate) : "", 3], [r.inviteTime || "", 4], [o, { "Qeydiyyata alındı": 5, "Gəlmədi": 6, "Keçmədi": 6, "Gözlənilir": 7 }[o]]]; };

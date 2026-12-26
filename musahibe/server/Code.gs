@@ -16,7 +16,7 @@ const RESTORANLAR = ["Ağ Şəhər", "Əhmədli", "Fəvvarələr Meydanı", "Gə
 const SESSIYA_GUN = 30;
 
 const R_SHEET = "Namizədlər", U_SHEET = "İstifadəçilər";
-const R_COLS = ["id", "stage", "name", "phone", "dob", "shift", "slots", "partNote", "partText", "rest", "inviteDate", "inviteTime", "idate", "medDate", "docsDate", "note", "created", "updated", "by", "hiredAt", "src"];
+const R_COLS = ["id", "stage", "name", "phone", "dob", "shift", "slots", "partNote", "partText", "rest", "inviteDate", "inviteTime", "idate", "medDate", "docsDate", "note", "created", "updated", "by", "hiredAt", "src", "ivPos", "ivName"];
 const U_COLS = ["username", "salt", "hash", "role", "rest", "created"];
 const STAGES = ["invited", "noshow", "failed", "hired"];
 
