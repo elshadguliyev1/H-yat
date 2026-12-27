@@ -189,7 +189,7 @@ function makePost(typeId) {
   // consequences
   const extra = [];
   if (viral) { P.fame = clamp(P.fame + rnd(3, 8)); extra.push("🔥 Paylaşım viral oldu! Hər kəs səndən danışır."); }
-  if (T.id === "reklam") { const pay = Math.round(P.soc.followers * (0.004 + R() * 0.006)); P.money += pay; extra.push(`💸 Reklamdan ${fmtMoney(pay)} qazandın.`); if (chance(0.25)) { P.soc.followers = Math.round(P.soc.followers * 0.97); extra.push("Bəzi izləyicilər çox reklamdan bezib getdi."); } }
+  if (T.id === "reklam") { const qk = P.age * 4 + (P.q || 0), A = P.soc.adQ = P.soc.adQ && P.soc.adQ.k === qk ? P.soc.adQ : { k: qk, n: 0 }; const pay = Math.round(P.soc.followers * (0.004 + R() * 0.006) / (1 + A.n++)); P.money += pay; extra.push(`💸 Reklamdan ${fmtMoney(pay)} qazandın.`); if (chance(0.25)) { P.soc.followers = Math.round(P.soc.followers * 0.97); extra.push("Bəzi izləyicilər çox reklamdan bezib getdi."); } }
   if (T.risky) {
     if (P.job && ["polis", "muellim", "hekim"].includes(P.job.id) && chance(0.3)) { P.job.perf = clamp(P.job.perf - 25); extra.push(`⚠️ Müdiriyyət paylaşımını görüb sənə xəbərdarlıq etdi. ${P.job.id === "muellim" ? "Valideynlər şikayət yazıb." : ""}`); P.flags.xeberdarliq = (P.flags.xeberdarliq || 0) + 1; }
     else if (P.job && ["futbolcu", "mugenni", "aktyor"].includes(P.job.id) && chance(0.25)) { const fine = Math.round(salaryMonthly() * 0.5); P.money -= fine; P.fame = clamp(P.fame + 2); extra.push(`⚠️ Skandal! Mətbuat yazdı, ${fmtMoney(fine)} cərimə ödədin, amma adın daha çox eşidildi.`); }
@@ -281,6 +281,7 @@ function advanceQuarter() {
   const msgs = []; armyTick(msgs); familyTick();
   if (typeof kesfQuarter === "function") kesfQuarter(msgs); // expeditions on the road (js/expedition.js)
   if (typeof caseQuarter === "function") caseQuarter(); // investigations and research (js/case.js)
+  if (typeof gigQuarter === "function") gigQuarter(msgs); // side income: late payments, offers (js/gig.js)
   if (P.alive) { P.yearEvents.push(...Interp.takeScheduled(quarterEnd())); P.yearEvents.sort((a, b) => a.day - b.day); }
   save(); return { birthday: false, msgs };
 }
@@ -328,6 +329,7 @@ function ageUp() {
   investTick();
   // money: allowance, salary, costs
   moneyTick(true);
+  if (typeof gigYear === "function") { gigYear(msgs); gigQuarter(msgs); } // side income: tax check, shares, offers (js/gig.js)
   // job performance
   if (P.job) jobTick(msgs);
   sportTick(msgs);
@@ -594,15 +596,7 @@ function bankOffer(amount) {
 }
 function takeCashLoan(amount) { const o = bankOffer(amount); if (!o.ok) return o; P.money += amount; (P.loans = P.loans || []).push({ t: `Nağd kredit ${fmtMoney(amount)}`, left: Math.round(amount * (1 + RULES.bank.cash_rate * 0.6)), yearly: o.yearly, years: RULES.bank.cash_years, rate: RULES.bank.cash_rate, since: P.age }); log(`🏦 Bankdan ${fmtMoney(amount)} nağd kredit götürdü (ildə ${fmtMoney(o.yearly)}).`); return o; }
 function restructure() { for (const l of P.loans || []) { l.years += RULES.bank.restructure_extra_years; l.yearly = Math.round(l.left / Math.max(1, l.years) * 1.15); } P.credit = clamp((P.credit ?? 60) - 8); log("🏦 Kreditlər restrukturizasiya olundu: illik ödəniş azaldı, müddət uzandı."); }
-// ---------- side income (extra work) ----------
-const SIDE_JOBS = [
-  { id: "s_taksi", t: "Axşamlar taksi sür", icon: "🚕", if: () => P.age >= 18 && P.lic && P.lic.surucu && P.assets.some(a => a.type === "maşın"), money: [1200, 2500], fx: { happy: -2, health: -1 }, r: "Axşamlar sürdün, gecə yarısı evə qayıtdın." },
-  { id: "s_kuryer", t: "Həftəsonu kuryerlik", icon: "🛵", if: () => P.age >= 16 && P.age <= 55, money: [600, 1300], fx: { happy: -2, fitness: 1 }, r: "Şənbə-bazar sifariş daşıdın." },
-  { id: "s_repet", t: "Repetitorluq et", icon: "📚", if: () => P.age >= 18 && (P.edu.degree || P.st.smarts >= 65), money: [1500, 3500], fx: { happy: -1 }, r: "Üç şagirdə dərs verdin. Biri imtahanda yüksək bal topladı." },
-  { id: "s_usta", t: "Usta sifarişləri götür", icon: "🔧", if: () => P.age >= 18 && (P.flags.pese_kursu != null || P.flags.pese_mekteb != null || (P.job && P.job.id === "usta")), money: [1000, 3000], fx: { happy: -1, health: -1 }, r: "Qonşulara elektrik, santexnika işləri gördün." },
-  { id: "s_freel", t: "Freelance layihə et", icon: "💻", if: () => P.age >= 18 && (P.flags.kodYazir != null || (P.job && P.job.id === "proqramci") || P.edu.degree === "proqramci"), money: [2000, 6000], fx: { happy: -3, health: -1 }, r: "Gecələr xarici müştəri üçün sayt yazdın." },
-  { id: "s_satis", t: "Onlayn satış et", icon: "📦", if: () => P.age >= 18, money: [300, 1800], fx: { happy: -1 }, r: "Pıçıltı-da kiçik mağaza açdın: əl işləri və aksesuarlar." }
-];
+// ---------- side income (extra work): js/gig.js (GIGS, opportunities, delayed payments, financial pressure) ----------
 
 // ---------- children's weddings ----------
 // daughter: dowry (cehiz) and her share of the wedding; son: the couple's home and car, and the wedding itself
@@ -722,7 +716,7 @@ const ACTIONS = [
   { id: "al_kicik", t: "Öz pulunla al", icon: "🛍️", min: 12, max: 17, special: "shop_small", if: () => P.money >= 15 },
   { id: "al", t: "Alış-veriş: əşya, maşın, ev", icon: "🔑", min: 18, special: "shop" },
   { id: "bank", t: "Banka get", icon: "🏦", min: 18, special: "bank" },
-  { id: "elave", t: "Əlavə qazanc", icon: "💼", min: 16, special: "side", if: () => SIDE_JOBS.some(s => s.if()) },
+  { id: "elave", t: "Əlavə qazanc", icon: "💼", min: 16, special: "side", if: () => typeof gigAny === "function" && gigAny() },
   // ---- adulthood (26+): family, home, work, community
   { id: "q_valideyn", t: "Valideynlərini ziyarət et", icon: "🏘️", min: 26, if: () => !!(person("ana") || person("ata")), fx: () => ({ happy: 4 }), r: () => pick([`Ananın dolması, atanın köhnə hekayələri. Ev hələ də uşaqlığın kimi qoxuyur.`, "Atanla bağda alma ağaclarını budadınız.", "Anan yenə “arıqlamısan” dedi və bir çanta yemək qoydu."]), after: () => { relAdd("ana", 8); relAdd("ata", 8); } },
   { id: "q_piknik", t: "Ailəlikcə təbiətə çıx", icon: "🧺", min: 26, cost: 150, if: () => !!(person("həyat yoldaşı") || person("uşaq")), fx: () => ({ happy: rnd(6, 10) }), r: () => `${pick(["Quba meşəsində", "Qəbələdə göl kənarında", "Şamaxının dağlarında", "Nabranda dəniz kənarında"])} kabab, samovar, uşaqların səsi.`, after: () => { relAdd("həyat yoldaşı", 7); relAdd("uşaq", 7); } },
