@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
 <div id="app"></div>
@@ -39,6 +40,7 @@
 <script src="js/book.js"></script>
 <script src="js/soul.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/motion.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -176,6 +178,7 @@ function renderGame() {
   app.querySelectorAll(".stat").forEach(el => { el.onclick = () => toast(`${STAT_ICONS[el.dataset.k]} ${STAT_NAMES[el.dataset.k]}: ${el.querySelector(".n").textContent}/100`, 1500); });
   if (tab === "gov" && !isPres()) tab = "life";
   ({ life: panelLife, act: panelAct, gov: panelGov, soc: panelSoc, ppl: panelPpl, me: panelMe })[tab]();
+  Motion.game();
   if (dueEvents().length && !$(".modal")) showNextEvent();
 }
 const MAJOR_RX = /evlən|toy|doğuldu|dünyaya gəl|vəfat|rəhmət|dünyasını dəyiş|öldü|diplom|qəbul olun|məzun|həbs|azadlığa|çempion|medal|boşan|nişan|işə qəbul|vəzifə|təqaüdə|prezident|seçildi|💍|👶|🎓|🏆|⚰️|🕯️/i;
@@ -199,6 +202,7 @@ function nextYear() {
   const r = advanceQuarter();
   if (!P.alive) { renderEnd(); return; }
   tab = "life"; renderGame(); window.scrollTo({ top: 0 });
+  Motion.quarter(r);
   if (r.birthday) sparkle();
   typeof Sound !== "undefined" && Sound.play(r.birthday ? "bday" : "quarter");
   if (!dueEvents().length) toast(r.birthday ? `🎂 ${P.age} yaş! Ad günün mübarək.` : `${Cal.fmtMonth(P.day)}: sakit üç ay.`);
@@ -212,7 +216,7 @@ function fxChips(changes) {
 function sheet(html, cls = "") {
   const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="sheet ${cls}" role="dialog" aria-modal="true">${html}</div>`;
   document.body.append(m); document.body.style.overflow = "hidden";
-  const close = () => { m.remove(); document.body.style.overflow = ""; };
+  const close = () => { Motion.close(m); m.remove(); document.body.style.overflow = ""; };
   return { el: m.firstChild, close };
 }
 function showNextEvent() {
@@ -225,6 +229,7 @@ function showNextEvent() {
   const tone = /kom_|yumor/.test(e.id) || e.cat === "yumor" ? "joy" : e.tone === "rare" ? "rare" : e.tone === "dramatic" ? "dramatic" : "everyday";
   const s = sheet(`<div class="ribbon"><span>${{ joy: "Gülməli an", rare: "Nadir an", dramatic: "Taleyüklü an", everyday: "Həyatdan bir an" }[tone]}</span></div>${eventArt(e)}<div class="big" aria-hidden="true">${e.icon || "✨"}</div><div class="age-tag">${Cal.fmtMonth(P.day)} · ${P.age} yaş</div><p class="q">${esc(text)}</p><div class="choices">${choices.map((c, i) => `<button data-i="${i}">${esc(Interp.text(c.t))}</button>`).join("")}</div>`, "t-" + tone);
   typeof Sound !== "undefined" && Sound.play("ev_" + tone);
+  Motion.eventIn(s.el, tone);
   s.el.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, c = choices[i];
     P.seen[e.id] = P.age; P.yearEvents.splice(P.yearEvents.indexOf(ev), 1);
@@ -234,10 +239,11 @@ function showNextEvent() {
     if (res.text) log(`${e.icon || "•"} ${res.text}`);
     save();
     const showResult = () => { s.el.innerHTML = `${P.g === "k" && P.age < 60 ? sprite(emotionKey(res.changes), "emo") : `<div class="big" aria-hidden="true">${e.icon || "✨"}</div>`}<p class="q">${esc(res.text || "Həyat davam edir.")}</p><div class="fx">${fxChips(res.changes)}</div>${(res.next || []).map(n => `<p class="next">⏳ <b>Davamı var:</b> ${esc(n.text)} · ${n.months <= 0 ? "tezliklə" : "~" + n.months + " ay sonra"}</p>`).join("")}<button class="btn close" id="ok">${dueEvents().length ? "Növbəti →" : "Davam"}</button>`;
+    Motion.turn(s.el, res);
     s.el.querySelector("#ok").onclick = () => { s.close(); if (!P.alive) return renderEnd(); renderGame(); };
     s.el.querySelector("#ok").focus(); };
     if (P.pendingName) nameForm(s.el, (old, name) => { if (old) res.text = res.text.split(old).join(name); showResult(); });
-    else showResult();
+    else Motion.select(b, showResult);
   });
 }
 
@@ -905,6 +911,7 @@ function renderEnd() {
     ${(() => { const S = soulReport(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:6px">Sən necə insan idin?</h3><p style="margin:4px 0"><b>${esc(S.archetype.n)}.</b> ${esc(S.archetype.t)}</p><p class="small muted" style="margin:8px 0 0">Tam portret “Həyat kitabı”nın sonundadır.</p><p style="margin:12px 0 0;font-style:italic;text-align:center">“${esc(S.question)}”</p></div>`; })()}
     <button class="btn ghost" id="again" style="width:100%">Yeni həyat başlat 🌱</button>
     <button class="btn ghost" id="story" style="width:100%;margin-top:8px">İl-il xronika</button></section>`;
+  Motion.end();
   $("#again").onclick = () => { P.endSeen = true; save(true); renderCreate(); };
   $("#book").onclick = bookReader;
   $("#story").onclick = () => { const x = sheet(`<h3 style="margin-bottom:10px">Həyat hekayəsi</h3>${P.log.map(y => `<div class="yr"><h3>${y.age} yaş</h3>${y.items.map(t => `<p>${esc(t)}</p>`).join("")}</div>`).join("")}<button class="btn close">Bağla</button>`); x.el.querySelector(".close").onclick = x.close; };

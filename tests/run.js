@@ -17,7 +17,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -833,6 +833,16 @@ test("Expansion 3.0: dram zəncirləri, yumor, dilemmalar, nostalji, final və '
   ok(chains > 30, "zəncirlərin davamı gəlmir: " + chains);
   ok(Object.keys(archs).length >= 4, "arxetiplər müxtəlif deyil: " + JSON.stringify(archs));
   console.log(`      (120 həyat: ${seen.size}/${lib.length} yeni hadisə göründü, zəncir davamları ${chains}, yumor ${fun}; arxetiplər ${JSON.stringify(archs)})`);
+});
+test("Motion: DOM-suz sandbox-da çökmür, callback-ları ani çağırır, R()/rnd/pick/chance istifadə etmir", () => {
+  const M = S.Motion; if (!M) throw new Error("Motion yoxdur");
+  M.game(); M.quarter({ birthday: true }); M.eventIn(null, "joy"); M.turn(null, { changes: [] }); M.close(null); M.confetti(); M.end(); M.count(null, 0, 5);
+  let called = 0; M.select(null, () => called++); M.select({}, () => called++); eq(called, 2);
+  eq(M.reduced(), true);
+  eq(M._season(1)[0], "Qış"); eq(M._season(7)[0], "Yay"); eq(M._season(10)[0], "Payız"); eq(M._season(4)[0], "Yaz");
+  eq(M._split("Bir. İki! Üç?").length, 3);
+  const src = read("js/motion.js").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  if (/(^|[^.\w])(R|rnd|pick|chance)\s*\(/.test(src)) throw new Error("motion.js oyun təsadüfiliyini çağırır");
 });
 test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0; const careers = {};
