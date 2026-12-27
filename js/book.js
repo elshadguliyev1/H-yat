@@ -107,6 +107,7 @@ function storyFacts() {
   if (P.flags.prezident != null) add(P.flags.prezident, "president");
   if (P.fame >= 50 || (P.stats && P.stats.maxFollowers >= 100000)) add(Math.max(20, Math.min(P.age, 35)), "fame");
   if (P.flags.teqaud != null) add(P.flags.teqaud, "pension");
+  if (typeof intrigueFacts === "function") intrigueFacts(add); // js/intrigue.js
   // keep one of each kind per age (fall stages may repeat), sorted by age
   const seen = new Set();
   return F.filter(f => { const k = f.k + ":" + f.age; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.age - b.age);
