@@ -1402,6 +1402,10 @@ async function migrate() { const old = oldLocal();
   catch (e) { toast(e.message, true); } }
 
 // ══════════ TİBBİ MÜAYİNƏ (Admin və Banu statuslu hesablar) ══════════
+// 33 AZN geri ödəniş müqavilə tarixindən hesablanır: 2026-cı il oktyabrdan bağlanan hər müqavilə avtomatik "gözlənilir",
+// ödəniş vaxtı müqavilədən 2 ay sonra (oktyabr → dekabr, noyabr → yanvar …). Sarı rəng artıq şərt deyil, yalnız əlavə işarədir.
+const REF_FROM = "2026-10-01";
+function refNorm(e) { if (!e) return e; if (!e.refund && e.contract && e.contract >= REF_FROM) e.refund = "pending"; if (e.refund === "pending" && !e.refundDue && e.contract) e.refundDue = addM(e.contract, 2); return e; }
 let emps = [], watch = [], medLoaded = false, medTab = "med", medMonth = today().slice(0, 7), medRest = "", empEdit = null;
 const canMed = () => !!me && (me.role === "admin" || !!me.banu);
 const MONTHS = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "İyun", "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"];
@@ -1416,7 +1420,7 @@ function attIn(e, M) { const s = attBase(e); if (!s) return ""; const [y, m] = s
 function attNext(e) { const s = attBase(e); if (!s) return ""; const t = today(); let k = 1, d = ""; do { d = addM(s, 3 * k++); } while (d && d < t && k < 400); return d; }
 const attDone = (e, d) => !!d && !!e.attLast && e.attLast >= d;
 const daysTo = iso => Math.round((new Date(iso + "T00:00:00") - new Date(today() + "T00:00:00")) / 864e5);
-async function loadEmps(first) { try { const j = await api("empList"); emps = j.emps || []; watch = j.watch || []; medLoaded = true; render(); if (first && !imp()) autoNotif(); } catch (e) { if (view === "med") toast(e.message, true); } }
+async function loadEmps(first) { try { const j = await api("empList"); emps = (j.emps || []).map(refNorm); watch = j.watch || []; medLoaded = true; render(); if (first && !imp()) autoNotif(); } catch (e) { if (view === "med") toast(e.message, true); } }
 const medScopeRests = () => watch.length ? watch : RESTS;
 function medVis() { const rs = medScopeRests(); return emps.filter(e => e.status !== "left" && rs.includes(e.rest) && (!medRest || e.rest === medRest)); }
 function medBuckets(M) {
@@ -1483,7 +1487,7 @@ $("#mRest").onchange = () => { medRest = $("#mRest").value; renderMed(); };
 $("#mq").oninput = renderMed;
 // Tez əməliyyatlar (təsdiqsiz, "Geri al" ilə)
 async function saveEmp(e, msg, prev) {
-  try { const j = await api("empSave", { emp: e }); const i = emps.findIndex(x => x.id === j.emp.id); if (i >= 0) emps[i] = j.emp; else emps.push(j.emp); render();
+  try { const j = await api("empSave", { emp: e }); refNorm(j.emp); const i = emps.findIndex(x => x.id === j.emp.id); if (i >= 0) emps[i] = j.emp; else emps.push(j.emp); render();
     if (msg) toast(msg, false, prev ? () => saveEmp(prev, "Geri alındı") : null); return true; } catch (err) { toast("Saxlanmadı: " + err.message, true); return false; } }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-ea]");
@@ -1603,7 +1607,7 @@ $("#impFile").onchange = async () => {
     impRows = rows.slice(h + 1).filter(r => r && r[cName] && String(r[cName].v ?? "").trim()).map((r, i) => {
       const num = r[cN] && typeof r[cN].v === "number" ? r[cN].v : i + 1, med = parseDate(r[cMed] && r[cMed].v), con = parseDate(r[cCon] && r[cCon].v), att = parseDate(r[cAtt] && r[cAtt].v);
       const yel = (r[cCon] && r[cCon].yellow) || (r[cName] && r[cName].yellow) || (r[cN] && r[cN].yellow); // a highlighted name or № counts too
-      return { num, name: String(r[cName].v).trim().replace(/\s+/g, " "), med, con, att: att.d ? att : con, lead: false, refund: yel ? "pending" : "" };
+      return { num, name: String(r[cName].v).trim().replace(/\s+/g, " "), med, con, att: att.d ? att : con, lead: false, refund: yel || (con.d && con.d >= REF_FROM) ? "pending" : "" };
     });
     const cnt = {}; impRows.forEach(r => { const k = r.name.toLocaleLowerCase("az"); cnt[k] = (cnt[k] || 0) + 1; }); impRows.forEach(r => r.dup = cnt[r.name.toLocaleLowerCase("az")] > 1);
     if (!impRows.length) throw new Error("Faylda işçi tapılmadı — 'Ad Soyad' sütunu olmalıdır");
@@ -1627,7 +1631,7 @@ $("#impGo").onclick = () => withBtn($("#impGo"), async () => {
   const rest = $("#impRest").value; if (!rest) { toast("Restoranı seçin", true); return; }
   const list = impRows.map(r => ({ name: r.name, lead: r.lead, medLast: r.med.d, contract: r.con.d, attStart: r.lead ? "" : r.att.d, refund: r.refund, refundDue: r.refund ? addM(r.con.d, 2) : "",
     refundPaidAt: "", note: [r.med.err && "Tibbi müayinə: " + r.med.err, r.con.err && "Müqavilə: " + r.con.err, r.med.warn && "Tibbi müayinə tarixi təxminidir", r.con.plus && "Exceldə '+' işarəsi var idi"].filter(Boolean).join("; ") }));
-  try { const j = await api("empImport", { rest, emps: list }); emps = j.emps || emps; if (!watch.includes(rest)) { try { watch = (await api("watchSave", { watch: [...watch, rest] })).watch; } catch (e) { } }
+  try { const j = await api("empImport", { rest, emps: list }); emps = (j.emps || emps).map(refNorm); if (!watch.includes(rest)) { try { watch = (await api("watchSave", { watch: [...watch, rest] })).watch; } catch (e) { } }
     closeDlg($("#dImp")); medRest = ""; medTab = "all"; go("med"); toast(`${rest}: ${j.added} yeni işçi əlavə olundu${j.updated ? ", " + j.updated + " yeniləndi" : ""}`); }
   catch (e) { toast(e.message, true); }
 });
