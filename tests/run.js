@@ -1527,7 +1527,6 @@ test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   console.log(`      heç görünməyən hadisələr (${never.length}): ${never.join(", ") || "yoxdur"}`);
 });
 
-<<<<<<< HEAD
 // ---------- side income, opportunities, money pressure (js/gig.js, data/events/money.json) ----------
 function gigAdult(seed, age) {
   S.newLife("Gig", seed % 2 ? "q" : "k", "Bakı", "polis", seed); while (S.P.age < age && S.P.alive) S.playYear();
@@ -1650,7 +1649,6 @@ test("iqtisadiyyat simulyasiyası: 5 bot strategiyası, sonsuz pul dövrəsi yox
   ok(out.status === 0, "simulyasiya ekspluatasiya tapdı və ya çökdü:\n" + (out.stdout || "").split("\n").filter(l => /⚠️|Error|at /.test(l)).join("\n") + (out.stderr || "").slice(0, 400));
   const line = (out.stdout.match(/Passiv median.*$/m) || [""])[0]; console.log("      (" + line + ")");
 });
-=======
 test("intriqa: mafiya namusu, sui-qəsd, terrorla mübarizə — düzgün insanlara açılır, başqalarına yox", () => {
   const evs = S.Interp.lib.filter(e => /^(in|si|tx)_/.test(e.id)); ok(evs.length >= 25, "intriqa hadisəsi azdır: " + evs.length);
   for (const e of evs) { ok(e.age[0] >= 18, e.id + ": 18 yaşdan aşağı"); if (!e.scheduled_only) ok(e.p != null && e.p <= 0.25, e.id + ": giriş hadisəsi nadir deyil"); }
@@ -1719,7 +1717,6 @@ test("intriqa: mafiya namusu, sui-qəsd, terrorla mübarizə — düzgün insanl
   console.log(`      (terror: qarşısı alındı ${out.tx_qarsi}, qismən ${out.tx_qismen}, faciə ${out.tx_facie}, əməliyyatda həlak ${dead0.length}; sui-qəsd: sağ ${lived}, ölüm ${died})`);
 });
 
->>>>>>> worktree-agent-a789fbf117a3bbf9e
 test("səs modulu: brauzer/AudioContext olmayan mühitdə çökmür, ayarları saxlayır", () => {
   const store = {}, c = { Math, Date, JSON, Object, Array, String, Number, setTimeout, clearTimeout,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } } };
