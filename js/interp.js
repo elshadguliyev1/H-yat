@@ -328,7 +328,7 @@ const Interp = (() => {
   // delayed consequences that fall due during the coming quarter (between birthdays)
   // a heavy stretch (3+ serious events this or last year): story steps that are not urgent wait half a year
   const heavyNow = () => { const T = P.toneLog || {}; return (T[P.age] || 0) >= 3 || (T[P.age - 1] || 0) >= 3; };
-  const canWait = (e, s) => (!e.force || /^npc_/.test(e.id)) && e.tone && e.tone !== "everyday" && !(s.waited >= 2);
+  const canWait = (e, s) => (!e.force || /^npc_/.test(e.id)) && e.tone && e.tone !== "everyday" && !(s.waited >= 3);
   function takeScheduled(until) {
     const out = [], keep = [];
     for (const s of P.sched) {
@@ -458,6 +458,9 @@ const Interp = (() => {
     }
     return errs;
   }
+
+  // other modules (js/crime.js …) register their own conditions, actions and text variables: globalThis.INTERP_EXT = [{cond, act, text}]
+  for (const x of (typeof INTERP_EXT !== "undefined" ? INTERP_EXT : [])) { Object.assign(C, x.cond || {}); Object.assign(A, x.act || {}); Object.assign(TV, x.text || {}); for (const k of Object.keys(x.text || {})) KNOWN_PLACEHOLDERS.add(k); }
 
   return { load, check, run, text, pickYear, takeScheduled, choicesOf, choose, stillOk, validate, armyDue, armyMonths, get lib() { return LIB; }, byId: id => BY_ID[id] };
 })();

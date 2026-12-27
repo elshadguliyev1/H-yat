@@ -104,6 +104,11 @@
         ],
         "lawyer_cost": 6000
       },
+      "deste": {"t": "Mütəşəkkil cinayətkar dəstədə iştirak", "caught": 0.5, "years": [3, 9], "lawyer_cost": 5000},
+      "reket": {"t": "Hədə-qorxu ilə pul tələb etmə", "caught": 0.45, "years": [2, 6], "lawyer_cost": 2500},
+      "qacaqmal": {"t": "Qaçaqmalçılıq", "caught": 0.45, "years": [2, 7], "fine": [3000, 15000], "lawyer_cost": 4000},
+      "soygun": {"t": "Külli miqdarda talama", "caught": 0.55, "years": [3, 8], "lawyer_cost": 4500},
+      "deleduz": {"t": "Külli miqdarda dələduzluq", "caught": 0.4, "years": [2, 8], "fine": [5000, 30000], "lawyer_cost": 7000},
       "serxos": {
         "t": "Sərxoş halda nəqliyyat idarə etmə (nəticəsi ağır)",
         "caught": 0.6,

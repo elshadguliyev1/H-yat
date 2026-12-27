@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="css/meta.css">
 <link rel="stylesheet" href="css/kesf.css">
+<link rel="stylesheet" href="css/crime.css">
 </head>
 <body>
 <div id="app"></div>
@@ -48,6 +49,7 @@
 <script src="js/surprise.js"></script>
 <script src="js/expedition.js"></script>
 <script src="js/engineer.js"></script>
+<script src="js/crime.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -191,9 +193,9 @@ function renderGame() {
   ({ life: panelLife, act: panelAct, gov: panelGov, soc: panelSoc, ppl: panelPpl, me: panelMe })[tab]();
   Motion.game();
   if (dueEvents().length && !$(".modal")) showNextEvent();
-  Meta.afterRender();
   else if (!$(".modal") && typeof surpriseCalendarUI === "function") surpriseCalendarUI(); // real-date holidays (js/surprise.js)
   else if (!$(".modal") && typeof kesfPending === "function") kesfPending(); // expedition road decisions, finds, patents
+  Meta.afterRender();
 }
 const MAJOR_RX = /evlən|toy|doğuldu|dünyaya gəl|vəfat|rəhmət|dünyasını dəyiş|öldü|diplom|qəbul olun|məzun|həbs|azadlığa|çempion|medal|boşan|nişan|işə qəbul|vəzifə|təqaüdə|prezident|seçildi|💍|👶|🎓|🏆|⚰️|🕯️/i;
 const BAD_RX = /xəstə|itir|ağla|mübahisə|kədər|qəza|zədə|borc|cərimə|həbs|ayrıl|boşan|vəfat|öldü|rəhmət|xəyanət|😢|💔/i;
@@ -293,9 +295,11 @@ function showLegend() {
 // ---------- activities ----------
 function useAct() { if (P.acts <= 0) { toast("Bu üç ay üçün vaxtın bitdi. +3 ay bas."); return false; } P.acts--; return true; }
 let actTab = "all";
-const ACT_CATS = [["fam", "Ailə və sevgi", "💞"], ["fun", "Dostlar və əyləncə", "🎉"], ["health", "Sağlamlıq", "🌿"], ["mind", "İnkişaf", "📚"], ["soul", "Xeyir və yaddaş", "🕊️"], ["money", "Pul və iş", "💼"], ["other", "Digər", "✦"]];
+const ACT_CATS = [["fam", "Ailə və sevgi", "💞"], ["fun", "Dostlar və əyləncə", "🎉"], ["health", "Sağlamlıq", "🌿"], ["mind", "İnkişaf", "📚"], ["soul", "Xeyir və yaddaş", "🕊️"], ["money", "Pul və iş", "💼"], ["explore", "Kəşf və elm", "🧭"], ["crime", "Qaranlıq dünya", "🕶️"], ["other", "Digər", "✦"]];
 function actCat(a) {
   const id = a.id;
+  if (a.special === "crime") return "crime";
+  if (/^kx_|^mh_|^case_|^cs_/.test(id)) return "explore";
   if (/valideyn|nene|surpriz|qohum|s_park|aile|sevgi|yoldas|usaq|neve|s_gece|tanis|istek|s_toy|adgunu|piknik/.test(id)) return "fam";
   if (/idman|sport|futbol|zal|hekim|muayine|kurort|s_dag|reqs|yaris|gezinti|meditasiya|gorunus/.test(id)) return "health";
   if (/oxu|s_dil|kurs|sahmat|muellim|kod|musiqi|aktyor|hobbi|mentor|nerd/.test(id)) return "mind";
@@ -583,6 +587,7 @@ function doAction(a) {
   if (a.special === "wish") return itemPicker(true);
   if (a.special === "shop_small") return itemPicker(false);
   if (a.special === "love") return findLove();
+  if (a.special === "crime") return crimeAction(a); // js/crime.js
   if (!useAct()) return;
   typeof Sound !== "undefined" && Sound.play("action");
   const changes = apply(a.fx ? softenFx(a.fx()) : {});
@@ -974,7 +979,7 @@ function bookReader() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {
