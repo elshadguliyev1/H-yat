@@ -42,7 +42,7 @@ const Director = (() => {
       kids: by("uşaq", "nəvə"), friend: by("dost")[0] || syn("friend" + (me.id || ""), me.g || "k", me.age || 30), friend2: by("dost")[1] || syn("friend2" + (me.id || ""), og, me.age || 30),
       friend3: by("dost")[2] || syn("friend3" + (me.id || ""), me.g || "k", (me.age || 30) + 1),
       sibling: by("qardaş", "bacı")[0] || syn("sib" + (me.id || ""), og, Math.max(4, (me.age || 30) - 3)), grand: by("nənə", "baba")[0] || syn("grand" + (me.id || ""), "q", (me.age || 30) + 55),
-      boss: syn("boss" + (me.id || ""), "k", 48), doctor: syn("doctor" + (me.id || ""), "q", 44), stranger: syn("str" + (me.id || ""), og, me.age || 30)
+      boss: syn("boss" + (me.id || ""), "k", 48, { job: "ofis", role: "həmkar" }), doctor: syn("doctor" + (me.id || ""), "q", 44, { job: "hekim" }), stranger: syn("str" + (me.id || ""), og, me.age || 30)
     };
     const kidOf = (lo, hi, def) => W.kids.find(k => k.age >= lo && k.age <= hi) || syn("kid" + lo + (me.id || ""), (me.age || 30) % 2 ? "q" : "k", def);
     W.baby = kidOf(0, 1, 0.6); W.toddler = kidOf(2, 3, 2); W.kid = kidOf(4, 12, 7); W.teen = kidOf(13, 17, 15);
@@ -195,7 +195,7 @@ const Director = (() => {
       [0, s => s.cue("rain")], [3, s => { s.set(0, "sitdrink"); s.feel(0, { sad: .5, calm: .3 }); }], [6.6, s => { s.set(0, "sitsad"); s.feel(0, { sad: .7 }); }]] }) },
     oldphotos: { bg: "sofa", label: "Yaşlılıqda köhnə şəkillər", make: W => { const me = (W.me.age ?? 30) >= 55 ? W.me : W.grand; return { dur: 10, cast: [A(me, 120, { state: "sit", e: { joy: .3, sad: .3 } })], tl: [
       [0, s => { s.prop(0, "photo"); s.set(0, "sitthink"); s.prop(0, "photo"); }], [3, s => { s.set(0, "sit"); s.prop(0, "photo"); s.feel(0, { joy: .55, sad: .68, love: .3 }); s.cue("memory"); }], [7, s => { s.set(0, "sitlaugh"); s.feel(0, { joy: .8, sad: .4 }); }]] }; } },
-    waiting: { bg: "corridor", label: "Xəbər gözləyərkən həyəcan", make: W => ({ dur: 13, cast: [A(W.me, 100, { state: "nervous", e: { fear: .6 } }), A(W.partner, 70, { state: "sitnervous", e: { fear: .5 } }), A(W.doctor, 340, { dir: -1, outfit: "formal" })], tl: [
+    waiting: { bg: "corridor", label: "Xəbər gözləyərkən həyəcan", make: W => ({ dur: 13, cast: [A(W.me, 100, { state: "nervous", e: { fear: .6 } }), A(W.partner, 70, { state: "sitnervous", e: { fear: .5 } }), A(W.doctor, 340, { dir: -1, context: "iş" })], tl: [
       [.4, s => s.move(0, 220, { then: "nervous" })], [3, s => s.move(0, 110, { then: "call" })], [5.4, s => { s.set(0, "nervous"); s.move(0, 200, { then: "think" }); }], [7.4, s => { s.move(2, 250, { then: "talk" }); s.look(2, 0); }],
       [8.6, s => { s.look(0, 2); s.set(0, "surprise"); s.set(1, "standup"); s.look(1, 2); }], [10.2, s => { s.set(0, "cry"); s.feel(0, { joy: .9, sad: .72 }); s.move(1, 186, { then: "hug" }); s.cue("relief"); }]] }) },
     newborn: { bg: "hospital", label: "Yeni doğulmuş körpəni qarşılamaq", make: W => { const [m, f] = W.me.g === "q" ? [W.me, W.partner] : [W.partner, W.me]; return { dur: 11, cast: [A(m, 150, { state: "rock", e: { love: 1, tired: .4 } }), A(W.baby, 150, { state: "baby", carried: 1 }), A(f, 330, { dir: -1 })], tl: [
@@ -286,6 +286,7 @@ const Director = (() => {
     [/nəvə|neve/, W => W.me.age >= 50 ? "grandnap" : null]
   ];
   function pick(e, W) {
+    const pl = typeof ANIM !== "undefined" ? ANIM.matchEvent(e, W) : null; if (pl) return pl;
     const txt = [e.id, e.icon, e.cat, typeof e.t === "string" ? e.t : ""].join(" ").toLowerCase();
     for (const [re, f] of RULES) if (re.test(txt)) { const s = f(W, e); if (s && SCN[s]) return s; }
     const a = W.me.age ?? 30;
@@ -302,8 +303,9 @@ const Director = (() => {
     const W = o.who || who(g("P")), def = SCN[name]; if (!def) return null;
     const made = def.make(W);
     const ctx = { ...r.ctx, ...(made.ctx || {}) }; if (ctx.night) ctx.evening = 0;
-    made.cast = made.cast.map(c => bus.emit("cast:actor", { ...castCtx(c.person), ...c }));
-    let spec = { label: def.label, bgSvg: AnimWorld.bg(def.bg, ctx), cast: made.cast, tl: made.tl, dur: made.dur, loop: o.loop ?? made.loop, onTick: made.onTick, prio: o.prio || 3, cls: o.cls || "" };
+    const bc = typeof ANIM !== "undefined" ? ANIM.BGCTX[def.bg] || {} : {}, P0 = g("P"), yr = P0 && P0.birth ? P0.birth + (P0.age || 0) : undefined;
+    made.cast = made.cast.map(c => bus.emit("cast:actor", { ...castCtx(c.person), context: (made.ctx && made.ctx.context) || bc.context, outdoor: bc.outdoor, season: ctx.season, year: yr && c.person && c.person.age != null && P0 ? yr : undefined, ...c }));
+    let spec = { label: def.label, bgSvg: AnimWorld.bg(def.bg, ctx), cast: made.cast, tl: made.tl, dur: made.dur, loop: o.loop ?? made.loop, onTick: made.onTick, prio: o.prio || 3, cls: o.cls || "", light: typeof ANIM !== "undefined" ? ANIM.lightFor(ctx, def.bg) : "" };
     const chairs = def.bg === "sofa" || def.bg === "rainwin" || def.bg === "hospital" ? "" : made.cast.filter(c => Anim.STATES[c.state] && Anim.STATES[c.state].seat && !c.row).map(c => AnimWorld.chair(c.x - 6 * (c.dir || 1), G, c.dir || 1)).join("");
     spec.bgSvg += (made.bgx || "") + chairs + (def.bg === "rainwin" ? AnimWorld.armchair(168, G) : "");
     const fg = made.fg || def.fg; spec.fgSvg = (typeof fg === "string" && AnimWorld.FG[fg] ? AnimWorld.FG[fg]() : fg || "") + AnimWorld.vig;
@@ -313,8 +315,9 @@ const Director = (() => {
   function solo(state, o = {}) {
     const W = o.who || who(g("P")), r = bus.emit("scene:request", { event: o.event, ctx: o.ctx });
     const bgName = o.bg || "room";
-    const cast = [bus.emit("cast:actor", { ...castCtx(W.me), ...A(W.me, 160, { state, e: o.e }) })];
-    return bus.emit("scene:compose", { label: "", bgSvg: AnimWorld.bg(bgName, r.ctx), fgSvg: AnimWorld.vig, cast, tl: o.tl || [], prio: o.prio || 2, cls: o.cls || "" });
+    const bc = typeof ANIM !== "undefined" ? ANIM.BGCTX[bgName] || {} : {};
+    const cast = [bus.emit("cast:actor", { ...castCtx(W.me), context: bc.context, outdoor: bc.outdoor, season: r.ctx && r.ctx.season, ...A(W.me, 160, { state, e: o.e }) })];
+    return bus.emit("scene:compose", { label: "", bgSvg: AnimWorld.bg(bgName, r.ctx), fgSvg: AnimWorld.vig, cast, tl: o.tl || [], prio: o.prio || 2, cls: o.cls || "", light: typeof ANIM !== "undefined" ? ANIM.lightFor(r.ctx || {}, bgName) : "" });
   }
   // ---------- Reaction agent: a choice's result → the player's body ----------
   function reaction(changes) {
@@ -348,7 +351,7 @@ const Director = (() => {
     const c0 = { ...castCtx(p), person: p, x: 0, y: 0, s: 1, dir: 1, state: st };
     const c = bus.emit("cast:actor", c0);
     const D = Rig.dims(Rig.identity(p, c), p.age ?? 30), top = -(D.thigh + D.shin + D.ankle + D.hip + D.spine + D.chest + D.neck) - 12 * D.hs, w = 44 * D.hs + 6;
-    const vb = `${(1.2 - w / 2).toFixed(1)} ${(top - w * .5).toFixed(1)} ${w.toFixed(1)} ${w.toFixed(1)}`;
+    const vb = `${(5.4 - w / 2).toFixed(1)} ${(top - w * .46).toFixed(1)} ${w.toFixed(1)} ${w.toFixed(1)}`;
     const jail = me && typeof g("inPrison") === "function" && g("inPrison")();
     const spec = { label: p.name || "", viewBox: vb, bgSvg: `<rect x="-200" y="-400" width="400" height="500" fill="${["#e9d6b8", "#d6e3ea", "#ead6dc", "#dde6d2"][Rig.hash(p.id || p.name || "x") % 4]}"/>`, cast: [{ ...c, tl: null }], tl: [], prio: me ? 3 : 1,
       overlay: jail ? `<g fill="#2a2420" opacity=".85">${[-.35, -.15, .05, .25].map(k => `<rect x="${(1.2 + k * w).toFixed(1)}" y="${top - w}" width="${(w * .05).toFixed(1)}" height="${w * 2}"/>`).join("")}</g>` : "" };

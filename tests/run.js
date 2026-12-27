@@ -1466,10 +1466,11 @@ test("səs modulu: mərhələ musiqisi və muğam ladları", () => {
 });
 
 // ---------- canlı personajlar (js/anim/*): brauzersiz mühitdə təhlükəsiz, deterministik ----------
+function ANIM_FILES() { const m = /ANIM_PLUGINS = \[([^\]]*)\]/.exec(read("js/anim/plugins/index.js"))[1].match(/"([\w-]+)"/g).map(x => "js/anim/plugins/" + x.slice(1, -1) + ".js"); return ["js/anim/rig.js", "js/anim/wardrobe.js", "js/anim/anim.js", "js/anim/world.js", "js/anim/stage.js", "js/anim/director.js", "js/anim/registry.js", ...m]; }
 function animSandbox() {
   const c = { Math, JSON, Object, Array, String, Number, Map, Set, isFinite, console: { warn() { }, log() { } } };
   vm.createContext(c);
-  for (const f of ["js/anim/rig.js", "js/anim/anim.js", "js/anim/world.js", "js/anim/stage.js", "js/anim/director.js"]) vm.runInContext(read(f), c, { filename: f });
+  for (const f of ANIM_FILES()) vm.runInContext(read(f), c, { filename: f });
   return c;
 }
 test("animasiya: şəxsiyyət deterministikdir, ailə oxşarlığı, yaş morfu", () => {
@@ -1517,7 +1518,26 @@ test("animasiya: bütün ssenarilər qurulur və 12 saniyə səhvsiz oynayır", 
   eq(D.pick({ id: ev[0][0], icon: ev[0][1], tone: ev[0][2] }, W2), "funeral"); eq(D.pick({ id: ev[1][0], icon: ev[1][1] }, W2), "wedding"); eq(D.pick({ id: ev[2][0], icon: ev[2][1] }, W2), "birthday");
   eq(D.reaction([["happy", 12]])[0], "celebrate"); eq(D.reaction([["happy", -12]])[0], "cry");
   // the game sandbox loads the modules too without a DOM
-  for (const f of ["js/anim/rig.js", "js/anim/anim.js", "js/anim/world.js", "js/anim/stage.js", "js/anim/director.js"]) vm.runInContext(read(f), S);
+  for (const f of ANIM_FILES()) vm.runInContext(read(f), S);
+});
+
+test("animasiya: plagin API, qarderob seçimi, işıq", () => {
+  const A = animSandbox(), X = A.ANIM, R = A.Rig;
+  ok(X.plugins !== undefined && A.Anim.FX.disgust && A.Anim.CLIPS.shiver && A.Director.SCN.rainwalk && A.AnimWorld.BG.rooftop && R.PROPS.umbrella, "core_extras plagini qeydiyyatdan keçmədi");
+  eq(A.Anim.validate().join("; "), "");
+  eq(A.Director.pick({ id: "leysan_yagis", t: "Yağışda islandın" }, A.Director.who(null)), "rainwalk");
+  const sel = (p, c) => R.prepare(p, c).O.id;
+  eq(sel({ id: "w1", g: "k", age: 35, job: { id: "polis" } }, { context: "iş" }), "police");
+  eq(sel({ id: "w2", g: "q", age: 40, job: "Həkim" }, { context: "iş" }), "doctor");
+  eq(sel({ id: "w3", g: "k", age: 10 }, { context: "məktəb" }), "school_boy");
+  eq(sel({ id: "w4", g: "q", age: 28 }, { outfit: "bride" }), "bride");
+  ok(/^yas_/.test(sel({ id: "w5", g: "k", age: 50 }, { context: "yas" })), "yas");
+  eq(sel({ id: "w6", g: "k", age: 0.5 }, {}), "baby_onesie");
+  eq(sel({ id: "w7", g: "k", age: 60, job: "bazarda satıcı" }, { context: "iş" }), "bazaar_trader");
+  eq(sel({ id: "w1", g: "k", age: 35, job: { id: "polis" } }, { context: "iş" }), sel({ id: "w1", g: "k", age: 35, job: { id: "polis" } }, { context: "iş" }));
+  for (const [i, k] of Object.keys(A.Wardrobe.OUT).entries()) { const s = R.svg(R.prepare({ id: "o" + i, g: i % 2 ? "k" : "q", age: 30 }, { outfit: k }), { x: 0, y: 0, dir: 1, s: 1 }); ok(!/NaN|undefined/.test(s), k); }
+  eq(X.lightFor({ night: 1 }, "street"), "night"); eq(X.lightFor({ evening: 1 }, "dining"), "candle");
+  ok(R.M_HAIR.length >= 12 && R.F_HAIR.length >= 12, "saç stilləri");
 });
 
 console.log(`\n${passed} keçdi, ${failed} uğursuz`);

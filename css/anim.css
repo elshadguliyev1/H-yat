@@ -31,3 +31,8 @@
   .an-rf, .an-sf, .an-flame, .an-tw, .an-candle, .an-bob, .an-heart, .an-spark, .an-capfly, .an-plane, .an-ecg, .an-mobile, .an-flag, .an-tv, .an-shake > svg { animation: none !important }
   .an-heart, .an-spark, .an-capfly { opacity: 0 }
 }
+/* lighting presets (js/anim/registry.js LIGHTS): one tint layer multiplies characters + background together, a soft glow screens on top */
+.anim-stage .an-light { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none }
+.anim-stage .an-glow { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none; opacity: .55 }
+.anim-stage .rl { display: none; fill: none; stroke: var(--an-rim, #ffe2b0); stroke-width: 1.1; stroke-linecap: round; opacity: .85 }
+.anim-stage.an-rim .rl { display: inline }

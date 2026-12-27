@@ -33,7 +33,8 @@ const Stage = (() => {
       const body = order.map(a => `<g class="an-a${a.cheap ? " crowd" : ""}" data-u="${a.uid}"${a.hidden ? ' style="display:none"' : ""}>${Rig.svg(a.C, a.pose, a.face)}</g>`).join("");
       // static background and foreground live in their own SVG layers: a frame repaints only the people
       const L = (cls, inner) => `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
-      return `${L("an-bgl", s.bgSvg || "")}<svg class="an-svg" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${(s.label || "").replace(/"/g, "")}"><g class="an-cast">${body}</g><g class="an-fx"></g></svg>${s.fgSvg || s.overlay ? L("an-fgl", (s.fgSvg || "") + (s.overlay || "")) : ""}`;
+      const lt = typeof ANIM !== "undefined" && s.light ? ANIM.lightLayer(s.light) : "";
+      return `${L("an-bgl", s.bgSvg || "")}<svg class="an-svg" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${(s.label || "").replace(/"/g, "")}"><g class="an-cast">${body}</g><g class="an-fx"></g></svg>${s.fgSvg || s.overlay ? L("an-fgl", (s.fgSvg || "") + (s.overlay || "")) : ""}${lt}`;
     }
     order() { return this.actors.slice().sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.i - b.i)); }
     bind(root) {
@@ -68,6 +69,7 @@ const Stage = (() => {
       this.autoT -= dt; if (this.autoT > 0) return;
       const r = Rig.rng(Math.floor(this.t * 10) + 7); this.autoT = 2.2 + r() * 2.5;
       const a = auto[Math.floor(r() * auto.length)], others = this.actors.filter(b => b !== a && !b.hidden);
+      if (typeof ANIM !== "undefined") { if (ANIM.runCrowd(a, this, r)) return; const gs = ANIM.gestureFor(a, r); if (gs && r() < .5) { a.set(gs); return; } }
       const crying = others.find(b => b.emo.sad > .6), angry = others.find(b => b.emo.anger > .6 && Math.abs(b.x - a.x) < 40);
       if (crying && a.pers.warm > .4) { a.lookAt(crying); a.moveTo(crying.x - 16 * Math.sign(crying.x - a.x || 1), { then: "hug" }); cue("comfort"); }
       else if (angry) { a.moveTo(cl(a.x + Math.sign(a.x - angry.x || 1) * 30, 8, 312), { then: "armscross" }); }
@@ -135,7 +137,7 @@ const Stage = (() => {
   // ---------- public: build, then mount ----------
   function create(spec) {
     const id = "an" + (++seq); const S = new Scene(spec); specs.set(id, S); if (specs.size > 40) specs.delete(specs.keys().next().value);
-    return { id, scene: S, html: `<div class="anim-stage ${spec.cls || ""}" data-anim="${id}">${S.html()}</div>` };
+    const L = typeof ANIM !== "undefined" && spec.light && ANIM.LIGHTS[spec.light]; return { id, scene: S, html: `<div class="anim-stage ${spec.cls || ""}${L && L.rim ? " an-rim" : ""}${spec.light ? " an-l-" + spec.light : ""}" data-anim="${id}"${L && L.rim ? ` style="--an-rim:${L.rim}"` : ""}>${S.html()}</div>` };
   }
   function mount(el) {
     const S = specs.get(el.getAttribute("data-anim")); if (!S || el.__scene) return S;

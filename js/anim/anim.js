@@ -52,7 +52,7 @@ const Anim = (() => {
     celebrate: { dur: .95, loop: 1, k: { pelY: [2, 7, -10, 0], thN: [-4, -24, -10, -4], shN: [6, 40, 10, 6], thF: [4, -20, -6, 4], shF: [4, 36, 8, 4], uaN: [-160, -150, -172, -162], faN: [-14, -30, -6, -12], hnN: [20], uaF: [-150, -142, -166, -154], faF: [-16, -30, -6, -12], sp: [-4], hd: [-8, -4, -10, -8], fsm: [1], fop: [.6] } },
     disappoint: { dur: 4.5, loop: 1, upper: 1, k: { ch: [6, 8, 6, 7], sp: [3], nk: [5, 7, 5, 6], hd: [3], uaN: [6, 4, 6, 5], faN: [-4], uaF: [8], faF: [-4], fgy: [.8] } },
     wave: { dur: .9, loop: 1, upper: 1, k: { uaN: [-160, -158, -160, -158], faN: [-18, -52, -18, -52], hnN: [10, -20, 10, -20], hd: [-3] } },
-    hug: { dur: 2.4, loop: 1, upper: 1, k: { sp: [5, 6, 5, 6], ch: [3], nk: [8], hd: [10], uaN: [-66, -68, -66, -68], faN: [-38, -42, -38, -42], hnN: [-30], uaF: [-58, -60, -58, -60], faF: [-46], hnF: [-30], flid: [.15] } },
+    hug: { dur: 2.4, loop: 1, upper: 1, k: { sp: [5, 6, 5, 6], ch: [3], nk: [8], hd: [10], uaN: [-42, -44, -42, -44], faN: [-58, -61, -58, -61], hnN: [-24], uaF: [-38, -40, -38, -40], faF: [-64], hnF: [-24], flid: [.15] } },
     holdhand: { dur: 3, loop: 1, upper: 1, k: { uaN: [-22, -24, -22, -23], faN: [-8], hnN: [-20] } },
     reach: { dur: 2, loop: 1, upper: 1, k: { uaN: [-58], faN: [-12], hnN: [-10], sp: [6] } },
     kiss: { dur: 2.6, loop: 1, upper: 1, k: { sp: [7], nk: [9], hd: [6], uaN: [-12], faN: [-62], uaF: [-8], faF: [-58], flid: [.05], fsm: [.25], foo: [.5] } },
@@ -102,6 +102,7 @@ const Anim = (() => {
     shame: { sm: -.15, bi: .4, lid: .62, bl: .6, gy: .8, gx: -.5 }, tired: { sm: -.1, lid: .45, bi: .2 }, calm: { sm: .2, lid: .9 }
   };
   const EMO = Object.keys(FX);
+  const POSTURE = {}; // emotion → {bone: degrees at full intensity} (ANIM.registerEmotion)
 
   function sample(clip, t, out, w = 1, only) {
     if (!clip) return;
@@ -177,7 +178,7 @@ const Anim = (() => {
       }
       if (this.look && !this.target && this.look.x !== this.x && !this.lockDir) this.dir = this.look.x > this.x ? 1 : -1;
       // Emotion agent: approach targets (rise fast, fall slow)
-      for (const k of EMO) { const a = this.emo[k], b = this.emoT[k], r = b > a ? 2.2 : .7; this.emo[k] = a + (b - a) * Math.min(1, r * dt); }
+      for (const k of EMO) { const a = this.emo[k] || 0, b = this.emoT[k] || 0, r = b > a ? 2.2 : .7; this.emo[k] = a + (b - a) * Math.min(1, r * dt); }
       // layers
       const step = sp * (this.cheap ? 1 : 1);
       for (const l of ["b", "u"]) { const L = this.L[l]; L.t += dt * step; L.pt += dt * step; if (L.w < 1) L.w = Math.min(1, L.w + dt / L.fade); }
@@ -196,6 +197,7 @@ const Anim = (() => {
       const e = this.emo, P2 = this.pers, sadVis = e.sad * (P2.proud ? .55 : 1);
       const add = (k, v) => p[k] = (p[k] || 0) + v;
       add("nk", sadVis * 4 + e.shame * 6 - e.joy * 2 + e.anger * 3 + D.stoop * 12); add("ch", sadVis * 4 - e.joy * 2 - (P2.proud ? 2 : 0) + D.stoop * 6); add("sp", e.anger * 3 - e.fear * 3 + D.stoop * 8 + e.tired * 4);
+      for (const k in POSTURE) { const v = e[k] || 0; if (v > .01) for (const b in POSTURE[k]) add(b, POSTURE[k][b] * v); }
       add("uaN", e.fear * -6); add("uaF", e.fear * -6); add("hd", -e.joy * 2 + e.love * 3 + sadVis * 2);
       if (!ST[this.state].seat && !ST[this.state].lying) { add("shN", D.stoop * 10); add("thN", -D.stoop * 6); add("shF", D.stoop * 10); add("thF", -D.stoop * 6); add("pelY", D.stoop * 2.4); }
       // additive layer: breathing, fear tremble, anxious fidget
@@ -207,9 +209,9 @@ const Anim = (() => {
       p.propN = this.prop.N; p.propF = this.prop.F; if (this.flipProp) p.propNr = 0;
       if (this.attach) { const A = this.attach, W = Rig.solve(A.actor.C.D, A.actor.pose), m = W[A.bone || "hnN"]; p.x = m[4] + (A.dx || 0) * A.actor.dir; p.y = m[5] + (A.dy || 0); p.dir = A.dir ?? A.actor.dir; this.x = p.x; this.y = p.y; }
       // Face agent
-      const f = { ...FACE0 }; let sum = 0; for (const k of EMO) sum += this.emo[k];
+      const f = { ...FACE0 }; let sum = 0; for (const k of EMO) sum += this.emo[k] || 0;
       const nrm = sum > 1 ? 1 / sum : 1, ex = P2.expr;
-      for (const k of EMO) { const v = this.emo[k] * nrm * (k === "sad" && P2.proud ? .7 : 1) * (k === "calm" ? 1 : ex); if (v < .01) continue; const X = FX[k]; for (const c in X) f[c] = (f[c] ?? 0) + (X[c] - (FACE0[c] ?? 0)) * Math.min(1.2, v); }
+      for (const k of EMO) { const v = (this.emo[k] || 0) * nrm * (k === "sad" && P2.proud ? .7 : 1) * (k === "calm" ? 1 : ex); if (v < .01) continue; const X = FX[k]; for (const c in X) f[c] = (f[c] ?? 0) + (X[c] - (FACE0[c] ?? 0)) * Math.min(1.2, v); }
       f.tr = cl((this.emo.sad - .62) * 3, 0, 1) * (P2.proud ? .6 : 1);
       if (p.fsm !== undefined) f.sm = lerp(f.sm, p.fsm, .8); if (p.fop !== undefined) f.op = Math.max(f.op, p.fop); if (p.flid !== undefined) f.lid = Math.min(f.lid, p.flid);
       if (p.foo !== undefined) f.oo = p.foo; if (p.fgx !== undefined) f.gx = p.fgx; if (p.fgy !== undefined) f.gy = p.fgy; if (p.fht !== undefined) f.ht = p.fht;
@@ -244,6 +246,6 @@ const Anim = (() => {
     for (const [n, s] of Object.entries(ST)) { if (!C[s.b]) errs.push(n + ": baza klipi yoxdur"); if (s.u && !C[s.u]) errs.push(n + ": yuxarı klip yoxdur"); if (s.u && !C[s.u].upper) errs.push(n + ": yuxarı qatda tam-bədən klipi"); }
     return errs;
   }
-  return { Actor, CLIPS: C, STATES: ST, FX, EMO, sample, validate, personality, ease };
+  return { Actor, CLIPS: C, STATES: ST, FX, EMO, POSTURE, sample, validate, personality, ease };
 })();
 if (typeof globalThis !== "undefined") globalThis.Anim = Anim;
