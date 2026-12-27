@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/case.css">
 </head>
 <body>
 <div id="app"></div>
@@ -38,6 +39,8 @@
 <script src="js/fall.js"></script>
 <script src="js/book.js"></script>
 <script src="js/soul.js"></script>
+<script src="js/case.js"></script>
+<script src="js/case_ui.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -174,6 +177,7 @@ function renderGame() {
   if (tab === "gov" && !isPres()) tab = "life";
   ({ life: panelLife, act: panelAct, gov: panelGov, soc: panelSoc, ppl: panelPpl, me: panelMe })[tab]();
   if (dueEvents().length && !$(".modal")) showNextEvent();
+  else if (typeof caseInbox === "function") caseInbox(); // news from old cases and experiments (js/case_ui.js)
 }
 const MAJOR_RX = /evlən|toy|doğuldu|dünyaya gəl|vəfat|rəhmət|dünyasını dəyiş|öldü|diplom|qəbul olun|məzun|həbs|azadlığa|çempion|medal|boşan|nişan|işə qəbul|vəzifə|təqaüdə|prezident|seçildi|💍|👶|🎓|🏆|⚰️|🕯️/i;
 const BAD_RX = /xəstə|itir|ağla|mübahisə|kədər|qəza|zədə|borc|cərimə|həbs|ayrıl|boşan|vəfat|öldü|rəhmət|xəyanət|😢|💔/i;
@@ -329,6 +333,7 @@ function panelAct() {
     $("#panel").insertAdjacentHTML("afterbegin", `<p class="sec-h">Komanda: ${SPORTS[T.sport].icon} ${esc(club.t)} · ${esc(clubPlace(club))}</p><div class="acts">${TA.map(([id, i, t]) => `<button class="act" data-t="${id}" ${P.acts <= 0 && (id === "mates" || id === "contract") ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${esc(t)}</span></button>`).join("")}</div>`);
     $("#panel").querySelectorAll(".act[data-t]").forEach(b => b.onclick = () => teamAction(b.dataset.t));
   }
+  if (typeof caseActBlock === "function") caseActBlock($("#panel")); // investigations and research (js/case_ui.js)
   $("#panel").querySelectorAll(".act[data-id]").forEach(b => b.onclick = () => doAction(ACTIONS.find(a => a.id === b.dataset.id)));
   $("#panel").querySelectorAll(".act[data-w]").forEach(b => b.onclick = () => workAction(b.dataset.w));
 }
@@ -928,6 +933,7 @@ function bookReader() {
       <h4>Ən böyük peşmanlıq</h4><p>${esc(S.regret)}</p><h4>Ailəsinin xatırlayacağı</h4><p>${esc(S.remembered)}</p>
       <h4>Profil (şərti)</h4><div class="bk-bal">${S.scores.map(([t, v]) => `<span>${esc(t)}</span><i><b style="width:${v}%"></b></i><span>${v}</span>`).join("")}</div>
       <p class="bk-lesson">“${esc(S.question)}”</p></section>`; })()}
+    ${typeof caseBookHtml === "function" ? caseBookHtml() : ""}
     <section class="bk-an"><h3>Başqa cür yaşasaydım?</h3><p class="small">Bunlar baş verməyib. Sadəcə seçimlərin başqa olsaydı, açıla biləcək yollardır.</p><div class="bk-what">${whatIf().map(w => `<div><b>${esc(w.t)}</b>${esc(w.d)}</div>`).join("")}</div></section>
     <button class="btn close" style="width:100%">Kitabı bağla</button></div>`);
   s.el.querySelector(".close").onclick = s.close;
@@ -935,7 +941,7 @@ function bookReader() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/case.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {

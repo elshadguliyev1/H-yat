@@ -1,0 +1,191 @@
+{
+  "_doc": "Araşdırma mini-oyunları (js/case.js). detective: əl ilə yazılmış iş şablonları; generator (caseGen) şablon + seed-dən şübhəliləri, alibiləri, izləri və dəlilləri qurur. Hər şübhəlinin bir atributu (telefon, maşın, geyim, bank kartı) var; izlər adı yox, atributu göstərir. Müddətlər rüblə (3 ay). science: alim və həkim layihələrinin hipotezləri (base/eff/sd — şərti ölçü vahidində). Hamısı oyun abstraksiyasıdır, real şəxs və real təlimat yoxdur.",
+  "attrs": {
+    "phone": { "label": "Telefon", "trace": "Mobil operatorun cavabı: nömrəsi {attr} ilə bitən telefon saat {time} radələrində {near} şəbəkəyə qoşulub." },
+    "car": { "label": "Maşını", "vals": ["ağ Niva", "qırmızı Prius", "qara Mercedes", "boz Lada", "göy Hyundai", "sarı Opel", "yaşıl Jiguli", "gümüşü Toyota"], "trace": "Yol kamerası: {attr} saat {time} radələrində {near} görünüb." },
+    "coat": { "label": "Geyimi", "vals": ["yaşıl gödəkçə", "qırmızı şərf", "boz palto", "sarı yağışlıq", "qara dəri gödəkçə", "ağ kepka", "göy idman kostyumu", "qəhvəyi papaq"], "trace": "Bir şahid: saat {time} radələrində {near} {attr} geyinmiş birini görüb." },
+    "card": { "label": "Bank kartı", "trace": "Bank çıxarışı: sonu {attr} olan kartla saat {time} radələrində {near} ödəniş edilib." }
+  },
+  "alibi": [
+    { "at": "evdə", "src": "Qonşuların ifadəsi və ev internetinin qeydləri" },
+    { "at": "idman zalında", "src": "Zalın giriş kartı qeydləri və məşqçinin ifadəsi" },
+    { "at": "kinoteatrda", "src": "Bilet qəbzi və zalın kamerası" },
+    { "at": "anasıgildə", "src": "Həyətdəki kamera və iki qonşunun ifadəsi" },
+    { "at": "dostunun ad günündə", "src": "Ad günündən çəkilmiş video və qonaqların ifadəsi" },
+    { "at": "çayxanada", "src": "Çayxananın kassa çeki və sahibinin ifadəsi" },
+    { "at": "gecə növbəsində, iş yerində", "src": "Giriş jurnalı və növbətçinin ifadəsi" },
+    { "at": "xəstəxanada, xəstə qohumunun yanında", "src": "Palata jurnalı və tibb bacısının ifadəsi" }
+  ],
+  "secrets": [
+    { "near": "Nərimanovdakı gizli kart klubunun yaxınlığında", "why": "Yenə qumar oynayıram deyə ailəm bilməsin istəyirdim." },
+    { "near": "şəhərin o biri başındakı restoranın yaxınlığında", "why": "Orada həyat yoldaşımdan gizli biri ilə görüşürdüm. Xahiş edirəm, bu evə çatmasın." },
+    { "near": "lombardın yaxınlığında", "why": "Ananın qızıl sırğalarını girov qoyurdum. Borcum var, utandım." },
+    { "near": "Binəqədidəki narkoloji klinikanın yaxınlığında", "why": "Gizlicə müalicə alıram. İş yerində bilsələr, qovarlar." },
+    { "near": "rəqib şirkətin ofisinin yaxınlığında", "why": "İş müsahibəsində idim. Rəhbərim bilsə, məni elə bu gün çıxarar." }
+  ],
+  "detective": [
+    {
+      "id": "bag_evi", "kind": "qətl", "icon": "🔪", "title": "Bağ evində ölüm", "for": ["polis", "dedektiv"], "min_lv": 1, "tier": 3,
+      "span": [3, 5], "n": [4, 5], "attr": "phone", "hour": [20, 23],
+      "victims": ["təqaüdçü memar", "qədim əşya kolleksiyaçısı", "tanınmış diş həkimi"],
+      "scene": "Mərdəkandakı bağ evində {victim} {vname} ölü tapılıb. Qapı bağlıdır, pəncərələr salamatdır. Masada iki stəkan çay soyuyub.",
+      "near": "Mərdəkandakı bağ evinin yaxınlığında",
+      "means": { "clue": "Qapı sındırılmayıb: içəri açarla girilib.", "list": "Evin açarı bu adamlarda var" },
+      "suspects": [
+        { "rel": "qardaşı", "motive": "Bağ evinin mirası üstündə illərdir küsülü idilər." },
+        { "rel": "kürəkəni", "motive": "Ondan böyük məbləğdə borc almışdı, qaytara bilmirdi." },
+        { "rel": "bağbanı", "motive": "Keçən ay işdən qovulmuşdu, hamının yanında təhqir edilmişdi." },
+        { "rel": "qonşusu", "motive": "Torpaq sərhədi üstündə aralarında məhkəmə gedirdi." },
+        { "rel": "köhnə iş ortağı", "motive": "Birgə şirkət bağlananda pulun çoxu mərhuma qalmışdı." },
+        { "rel": "evinə baxan qadın", "motive": "Vəsiyyətnamədə adının olduğunu bilirdi." }
+      ]
+    },
+    {
+      "id": "zerger", "kind": "oğurluq", "icon": "💍", "title": "Zərgər dükanının seyfi", "for": ["polis", "dedektiv"], "min_lv": 0, "tier": 1,
+      "span": [2, 3], "n": [3, 4], "attr": "car", "hour": [1, 4],
+      "victims": ["zərgər", "qızıl dükanının sahibi"],
+      "scene": "Gecə {victim} {vname} dükanının seyfi boşaldılıb: üzüklər, sırğalar, bir də nənəsindən qalma qızıl saat. Siqnal işə düşməyib.",
+      "near": "zərgər dükanının yaxınlığında",
+      "means": { "clue": "Seyf sındırılmayıb, kodla açılıb.", "list": "Seyfin kodunu bilənlər" },
+      "suspects": [
+        { "rel": "kassiri", "motive": "Maaşı üç aydır gecikirdi, ev kirayəsini ödəyə bilmirdi." },
+        { "rel": "gecə mühafizəçisi", "motive": "Bir neçə bankda kredit borcu var idi." },
+        { "rel": "oğlu", "motive": "Atası onu biznesdən uzaqlaşdırmış, xərcliyini kəsmişdi." },
+        { "rel": "keçmiş satıcısı", "motive": "Oğurluqda şübhəli bilinib qovulmuşdu, amma sübut tapılmamışdı." },
+        { "rel": "qızıl təchizatçısı", "motive": "Dükan ona xeyli borclu idi və vədələr bitmişdi." }
+      ]
+    },
+    {
+      "id": "anbar_yangin", "kind": "qəsdən yandırma", "icon": "🔥", "title": "Gecə yanan anbar", "for": ["polis", "dedektiv", "jurnalist"], "min_lv": 0, "tier": 2,
+      "span": [2, 4], "n": [3, 5], "attr": "card", "hour": [0, 3],
+      "victims": ["anbar sahibi", "tikinti materialları anbarının sahibi"],
+      "scene": "Sumqayıt yolundakı anbar gecə yarısı yanıb. {victim} {vname} deyir ki, hər şey qəza idi. Yanğınsöndürənlər isə benzin qoxusu hiss ediblər.",
+      "near": "Sumqayıt yolundakı yanacaq məntəqəsinin yaxınlığında",
+      "means": { "clue": "Yanğın içəridən, ehtiyat qapının yanından başlayıb: qapının açarı olan biri.", "list": "Ehtiyat qapının açarı bunlardadır" },
+      "suspects": [
+        { "rel": "qardaşı", "motive": "Anbar iki həftə əvvəl böyük məbləğə sığortalanıb, pulun yarısı ona çatacaqdı." },
+        { "rel": "icarəçisi", "motive": "Sahib onu anbardan çıxarmaq istəyirdi, mallarını qaytarmırdı." },
+        { "rel": "anbardarı", "motive": "Maaş artımı istəmiş, hamının qabağında rədd edilmişdi." },
+        { "rel": "rəqib firmanın sahibi", "motive": "Böyük tender uğrunda yarışırdılar." },
+        { "rel": "ortağı", "motive": "Ortaqlıqdan çıxmaq istəyirdi, payını ala bilmirdi." }
+      ]
+    },
+    {
+      "id": "muzey_xalca", "kind": "oğurluq", "icon": "🧶", "title": "Muzeydən itən xalça", "for": ["polis", "dedektiv"], "min_lv": 1, "tier": 2,
+      "span": [3, 4], "n": [4, 5], "attr": "coat", "hour": [21, 23],
+      "victims": ["muzey direktoru", "fondun mühafizəçisi"],
+      "scene": "Şəhər muzeyindən XVIII əsrə aid xalça yoxa çıxıb. {victim} {vname} deyir ki, kameralar həmin axşam “texniki baxışda” imiş. Siqnalizasiya isə susub.",
+      "near": "muzeyin arxa həyətinin yaxınlığında",
+      "means": { "clue": "Siqnalizasiya söndürülməyib, kodla açılıb.", "list": "Siqnalizasiyanın kodu bu adamlara məlumdur" },
+      "suspects": [
+        { "rel": "bərpaçı rəssam", "motive": "Bərpa üçün söz verilən pul iki ildir ödənmirdi." },
+        { "rel": "gecə gözətçisi", "motive": "Oğlunun əməliyyatı üçün təcili pul lazım idi." },
+        { "rel": "direktor müavini", "motive": "Direktorun yerinə keçmək istəyirdi; qalmaqal onun işinə yarayırdı." },
+        { "rel": "antikvar dükanının sahibi", "motive": "Bu xalçanı illərdir almaq istəyirdi, satmırdılar." },
+        { "rel": "təcrübəçi tələbə", "motive": "Ona “burada gələcəyin yoxdur” demişdilər." }
+      ]
+    },
+    {
+      "id": "saxta_derman", "kind": "saxtakarlıq", "icon": "💊", "title": "Saxta dərman partiyası", "for": ["polis", "jurnalist", "dedektiv"], "min_lv": 1, "tier": 2,
+      "span": [4, 6], "n": [4, 5], "attr": "phone", "hour": [18, 21],
+      "victims": ["rayon aptekinin müdiri", "xəstəxananın baş həkimi"],
+      "scene": "Rayon apteklərində satılan təzyiq dərmanının içindən təbaşir çıxıb. Üç qoca xəstəxanaya düşüb. Siqnalı {victim} {vname} verib.",
+      "near": "mərkəzi dərman anbarının yaxınlığında",
+      "means": { "clue": "Saxta qutular rəsmi anbardan çıxıb: anbar sənədlərinə imza atmaq hüququ olan biri.", "list": "İmza hüququ olanlar" },
+      "suspects": [
+        { "rel": "distribyutor şirkətin müdiri", "motive": "Şirkət bu il böyük ziyana düşmüşdü." },
+        { "rel": "anbar müdiri", "motive": "Bahalı maşın alıb, maaşı isə buna çatmır." },
+        { "rel": "aptek şəbəkəsinin sahibi", "motive": "Ucuz mal alıb baha satmaq üçün təchizatçı dəyişmişdi." },
+        { "rel": "laborant", "motive": "Partiyanın yoxlama aktına o, baxmadan imza atmışdı." },
+        { "rel": "ekspeditor-sürücü", "motive": "Yolda qutuları dəyişmək imkanı hamıdan çox onda idi." }
+      ]
+    },
+    {
+      "id": "korpu_tender", "kind": "korrupsiya", "icon": "🌉", "title": "Çatlayan körpü", "for": ["polis", "jurnalist"], "min_lv": 2, "tier": 3, "bribe": true, "next": "sebeke_basi",
+      "span": [4, 8], "n": [4, 5], "attr": "card", "hour": [19, 22],
+      "victims": ["kənd sakini", "məktəb müəllimi"],
+      "scene": "Kənd körpüsü açılışdan bir il sonra çatlayıb. Tenderi bir şirkət rəqiblərdən düz bir manat ucuz təkliflə udub. İlk şikayəti {victim} {vname} yazıb.",
+      "near": "tender komissiyasının binasının yaxınlığındakı restoranda",
+      "means": { "clue": "Qalib təklif kiminsə əvvəlcədən bildiyi rəqəmə uyğunlaşdırılıb: zərflər açılmamış rəqəmləri görə bilən biri.", "list": "Zərflərə çıxışı olanlar" },
+      "suspects": [
+        { "rel": "tender komissiyasının katibi", "motive": "Bacısı qalib şirkətdə mühasib işləyir." },
+        { "rel": "tikinti şirkətinin direktoru", "motive": "Şirkət tenderdən əvvəl müflisləşmək üzrə idi." },
+        { "rel": "şöbə müdiri", "motive": "Son iki ildə üç mənzil alıb." },
+        { "rel": "layihə mühəndisi", "motive": "Smetada metalın miqdarını iki dəfə azaltmışdı." },
+        { "rel": "komissiya üzvü", "motive": "Səsverməyə gəlməmiş, sonra imzasını qoymuşdu." }
+      ]
+    },
+    {
+      "id": "sebeke_basi", "kind": "korrupsiya", "icon": "🕸️", "title": "Körpünün arxasındakı şəbəkə", "for": [], "chain_only": true, "min_lv": 0, "tier": 3, "bribe": true,
+      "span": [6, 10], "n": [3, 4], "attr": "phone", "hour": [21, 23],
+      "victims": ["əvvəlki işin şahidi"],
+      "scene": "Körpü işindən sonra pulun izi üç “boş” şirkətdən keçib eyni hesaba çıxır. {victim} {vname} qorxa-qorxa danışır: “Bu, sadəcə başlanğıc idi.”",
+      "near": "hökumət evinin arxasındakı dalanın yaxınlığında",
+      "means": { "clue": "Pullar üç şirkətdən keçib eyni hesaba gəlib.", "list": "O hesaba imza hüququ olanlar" },
+      "suspects": [
+        { "rel": "nazirlik məsləhətçisi", "motive": "Bütün boş şirkətlərin hüquqi ünvanı onun əmisi oğlunun ofisidir." },
+        { "rel": "bank filialının müdiri", "motive": "Böyük köçürmələri yoxlamadan keçirib." },
+        { "rel": "deputat köməkçisi", "motive": "Tenderdən bir həftə əvvəl yeni villa alıb." },
+        { "rel": "vəkil", "motive": "Şirkətlərin hamısını eyni gündə o qeydiyyata salıb." }
+      ]
+    },
+    {
+      "id": "sahmat_zeher", "kind": "qətl cəhdi", "icon": "♟️", "title": "Şahmat finalında zəhər", "for": ["polis", "dedektiv", "jurnalist"], "min_lv": 0, "tier": 2,
+      "span": [2, 4], "n": [3, 5], "attr": "coat", "hour": [16, 19],
+      "victims": ["şahmatçı", "gənc qrossmeyster"],
+      "scene": "Şəhər turnirinin finalında favorit {victim} {vname} fasilədə içdiyi çaydan zəhərlənib. Sağ qalıb, amma turnirdən çıxıb.",
+      "near": "turnir zalının bufetinin yaxınlığında",
+      "means": { "clue": "Zəhər çaya bufetdə qatılıb: piştaxtanın arxasına keçə bilənlər.", "list": "Bufetin arxasına keçə bilənlər" },
+      "suspects": [
+        { "rel": "final rəqibi", "motive": "Bu final onun son şansı idi: yaşı keçir, sponsoru gedir." },
+        { "rel": "rəqibin məşqçisi", "motive": "Şagirdi qalib gəlsə, böyük müqavilə imzalayacaqdı." },
+        { "rel": "bufetçi", "motive": "Mərcdə böyük pul qoymuşdu — favoritin əleyhinə." },
+        { "rel": "turnirin hakimi", "motive": "Bir il əvvəl favorit onu jurnalistlər qarşısında biabır etmişdi." },
+        { "rel": "keçmiş şagirdi", "motive": "Müəllimi onu komandadan çıxarmışdı." }
+      ]
+    },
+    {
+      "id": "bank_soygun", "kind": "soyğun (soyuq iş)", "icon": "🏦", "title": "Otuz il əvvəlki soyğun", "for": ["polis", "dedektiv", "jurnalist"], "min_lv": 2, "tier": 3,
+      "span": [6, 10], "n": [4, 5], "attr": "car", "hour": [8, 10], "old": true,
+      "victims": ["o vaxtkı kassir"],
+      "scene": "Otuz il əvvəl bankın arxa qapısından pul maşınına basqın olub; pul heç vaxt tapılmayıb. Arxivdən çıxan köhnə yol jurnalı işi yenidən açdırıb. O vaxtkı {victim} {vname} hələ də hər şeyi xatırlayır.",
+      "near": "bankın arxa qapısının yaxınlığında",
+      "means": { "clue": "Basqınçılar arxa qapının kodunu bilirdi.", "list": "O vaxt kodu bilən işçilər" },
+      "suspects": [
+        { "rel": "o vaxtkı mühafizə rəisi", "motive": "Basqından bir il sonra Avropada ev alıb." },
+        { "rel": "inkassator-sürücü", "motive": "Həmin səhər marşrutu səbəbsiz dəyişib." },
+        { "rel": "filialın keçmiş müdiri", "motive": "Bankın yoxlamasında böyük kəsir çıxmaq üzrə idi." },
+        { "rel": "kassanın təmirçisi", "motive": "Basqından sonra işdən çıxıb, izini itirib." },
+        { "rel": "müdirin kürəkəni", "motive": "O illərdə qumar borcları var idi." }
+      ]
+    }
+  ],
+  "science": {
+    "alim": [
+      { "id": "pambiq", "field": "Biologiya", "t": "Duzlu torpaqdan tapılan bakteriya pambığın məhsuldarlığını artırır", "unit": "sentner/ha", "base": 32, "eff": 4, "sd": 6 },
+      { "id": "suiti", "field": "Ekologiya", "t": "Xəzər suitisinin balalarının çəkisi suyun soyuq qışlarında artır", "unit": "kq", "base": 12, "eff": 1.6, "sd": 2.4 },
+      { "id": "beton", "field": "Materialşünaslıq", "t": "Vulkan külü qatılmış beton seysmik yükə daha çox davam gətirir", "unit": "MPa", "base": 38, "eff": 5, "sd": 7 },
+      { "id": "neft", "field": "Kimya", "t": "Yeni katalizator ağır neftdən benzin çıxımını artırır", "unit": "%", "base": 41, "eff": 3.5, "sd": 5 },
+      { "id": "yuxu", "field": "Psixologiya", "t": "Yatmazdan əvvəl kağız kitab oxumaq yaddaş testinin nəticəsini yaxşılaşdırır", "unit": "bal", "base": 60, "eff": 5, "sd": 9 },
+      { "id": "zelzele", "field": "Geofizika", "t": "Palçıq vulkanlarının püskürməsindən əvvəl quyularda radon səviyyəsi qalxır", "unit": "Bk/m³", "base": 80, "eff": 14, "sd": 20 },
+      { "id": "ari", "field": "Biologiya", "t": "Dağ arılarının balı yaraların sağalmasını sürətləndirir", "unit": "gün", "base": 14, "eff": 2, "sd": 3.5 }
+    ],
+    "hekim": [
+      { "id": "insult", "field": "Nevrologiya", "t": "Erkən başlanan fizioterapiya insultdan sonra bərpanı sürətləndirir", "unit": "bal", "base": 48, "eff": 6, "sd": 10 },
+      { "id": "seker", "field": "Endokrinologiya", "t": "Gündə 30 dəqiqəlik gəzinti diabetdə şəkər səviyyəsini aşağı salır", "unit": "mmol/l (azalma ×10)", "base": 20, "eff": 4, "sd": 7 },
+      { "id": "antibiotik", "field": "İnfeksion xəstəliklər", "t": "Qısa antibiotik kursu uşaqlarda uzun kurs qədər təsirlidir", "unit": "% sağalma", "base": 78, "eff": 3, "sd": 8 },
+      { "id": "tikis", "field": "Cərrahiyyə", "t": "Yeni tikiş üsulu əməliyyatdan sonra ağırlaşmaları azaldır", "unit": "% ağırlaşmasız", "base": 82, "eff": 5, "sd": 8 },
+      { "id": "vitamin", "field": "Kardiologiya", "t": "D vitamini infarktdan sonra ürəyin bərpasını yaxşılaşdırır", "unit": "% atım fraksiyası", "base": 45, "eff": 3, "sd": 6 }
+    ],
+    "samples": [
+      { "id": "s", "t": "Kiçik seçmə", "n": 12, "q": 1, "cost": 0 },
+      { "id": "m", "t": "Orta seçmə", "n": 40, "q": 2, "cost": 1500 },
+      { "id": "l", "t": "Böyük seçmə", "n": 120, "q": 3, "cost": 6000 }
+    ],
+    "journals": ["yerli elmi məcmuədə", "regional jurnalda", "nüfuzlu beynəlxalq jurnalda", "dünyanın ən nüfuzlu elmi jurnalında"]
+  },
+  "awards": {
+    "detective": [[3, "“Fərqlənən əməkdaş” fəxri fərmanı"], [7, "“Peşəsinin ustası” döş nişanı"], [12, "“İlin müstəntiqi” mükafatı"], [20, "“Əfsanəvi iz” — həmkarların həyat boyu nailiyyət mükafatı"]],
+    "science": [[2, "Gənc tədqiqatçı mükafatı"], [5, "Respublika Elm Mükafatı"], [9, "“Qızıl Spiral” beynəlxalq elm mükafatı"]]
+  }
+}
