@@ -130,6 +130,7 @@ const Interp = (() => {
     start_job(o) { startJob(o.id, o.lv || 0, o.note); },
     sport_join(id) { sportJoin(id); },
     team_transfer(kind) { if (!teamOn()) return; const T = P.team, cur = teamClub(T.club); const c = TEAM_CLUBS[T.sport].filter(x => x.id !== T.club && (kind === "foreign" ? !!x.country : !x.country) && x.tier <= Math.max(cur.tier + 1, 3)); if (c.length) teamTransfer(pick(c).id); },
+    sx(v, ctx) { if (typeof sxAction === "function") sxAction(v, ctx); }, // surprise systems (js/surprise.js)
     remember(o) { (P.mem = P.mem || []).push({ tag: o.tag, age: P.age, day: P.day, feel: o.feel || 0, t: o.t || "" }); },
     // the hidden sides of a relationship: {"uşaq": {"t": -10, "m": 20}} (t etibar, y yaxınlıq, m münaqişə, s bağlılıq)
     bond(o) { for (const [r, d] of Object.entries(o)) for (const p of people(r)) bondHit(p, d); },
@@ -279,6 +280,7 @@ const Interp = (() => {
       if (!p) return cs ? { acc: "onu", gen: "onun", dat: "ona" }[cs[1]] : "o";
       return cs ? { acc, gen, dat }[cs[1]](p.name) : p.name;
     }
+    if (k.startsWith("sx_") && typeof sxVar === "function") return sxVar(k); // surprise systems (js/surprise.js)
     if (k.startsWith("mem_age_")) { const t = k.slice(8), m = (P.mem || []).find(x => x.tag === t || x.tag.startsWith(t + "_")); return m ? String(m.age) : "uşaq"; }
     return null;
   }
@@ -326,7 +328,7 @@ const Interp = (() => {
   // delayed consequences that fall due during the coming quarter (between birthdays)
   // a heavy stretch (3+ serious events this or last year): story steps that are not urgent wait half a year
   const heavyNow = () => { const T = P.toneLog || {}; return (T[P.age] || 0) >= 3 || (T[P.age - 1] || 0) >= 3; };
-  const canWait = (e, s) => (!e.force || /^npc_/.test(e.id)) && e.tone && e.tone !== "everyday" && !(s.waited >= 2);
+  const canWait = (e, s) => (!e.force || /^npc_/.test(e.id)) && e.tone && e.tone !== "everyday" && !(s.waited >= 3);
   function takeScheduled(until) {
     const out = [], keep = [];
     for (const s of P.sched) {
@@ -419,7 +421,7 @@ const Interp = (() => {
   function validate(lists) {
     const errs = [], ids = new Set(), all = [].concat(...lists).map(normalize);
     const known = new Set(all.map(e => e.id));
-    const placeholders = t => [...String(t || "").matchAll(/\{(\w+)\}/g)].map(m => m[1]).filter(k => !k.startsWith("npc_") && !k.startsWith("mem_age_") && !KNOWN_PLACEHOLDERS.has(k) && !["qardas", "baci", "usaq"].includes(k));
+    const placeholders = t => [...String(t || "").matchAll(/\{(\w+)\}/g)].map(m => m[1]).filter(k => !k.startsWith("npc_") && !k.startsWith("sx_") && !k.startsWith("mem_age_") && !KNOWN_PLACEHOLDERS.has(k) && !["qardas", "baci", "usaq"].includes(k));
     const vCond = (c, where) => { if (!c) return; for (const [k, v] of Object.entries(c)) { if (!C[k]) errs.push(`${where}: naməlum şərt "${k}"`); if (k === "any") v.forEach((x, i) => vCond(x, where + ".any" + i)); if (k === "not") vCond(v, where + ".not"); } };
     const vFx = (fx, where) => { if (!fx) return; for (const k of Object.keys(fx)) if (!FX_KEYS.has(k)) errs.push(`${where}: naməlum effekt "${k}"`); };
     const vDo = (list, where) => { for (const step of list || []) for (const [k, v] of Object.entries(step)) { if (!A[k]) errs.push(`${where}: naməlum əməliyyat "${k}"`); if (k === "schedule" && !known.has(v.event)) errs.push(`${where}: planlanan hadisə tapılmadı "${v.event}"`); if (k === "start_job" && !CAREERS[v.id]) errs.push(`${where}: naməlum peşə "${v.id}"`); } };
@@ -456,6 +458,9 @@ const Interp = (() => {
     }
     return errs;
   }
+
+  // other modules (js/crime.js …) register their own conditions, actions and text variables: globalThis.INTERP_EXT = [{cond, act, text}]
+  for (const x of (typeof INTERP_EXT !== "undefined" ? INTERP_EXT : [])) { Object.assign(C, x.cond || {}); Object.assign(A, x.act || {}); Object.assign(TV, x.text || {}); for (const k of Object.keys(x.text || {})) KNOWN_PLACEHOLDERS.add(k); }
 
   return { load, check, run, text, pickYear, takeScheduled, choicesOf, choose, stillOk, validate, armyDue, armyMonths, get lib() { return LIB; }, byId: id => BY_ID[id] };
 })();

@@ -1371,6 +1371,8 @@
     "work": "Əlavə məşq et",
     "_doc": "Növ P.sport.id-dədir. Yüksəliş yarış nəticələri ilə (sportTick)."
   },
+  "muhendis": {"t": "Mühəndis", "icon": "🏗️", "track": "engineering", "lv": ["Stajyor mühəndis", "Mühəndis", "Aparıcı mühəndis", "Baş mühəndis", "Baş konstruktor"], "sal": [[600, 850], [900, 1300], [1400, 2000], [2100, 3000], [3000, 4500]], "minYears": [1, 3, 4, 5], "key": "smarts", "record_ok": false, "reqLv": {"3": {"stat": {"smarts": 68}}}, "paths": [{"deg": "muhendis", "hire": 0.8}, {"flag": "pese_mekteb", "stat": {"smarts": 72}, "hire": 0.15}], "employers": ["Xəzər Körpü Tikinti", "Abşeron Layihə İnstitutu", "Kür Enerji Təmir", "Dəmiryol Mühəndislik Mərkəzi"], "work": "Hesablamaları gecə bir də yoxla"},
+  "tedqiqatci": {"t": "Səyyah-tədqiqatçı", "icon": "🧭", "track": "explore", "lv": ["Ekspedisiya köməkçisi", "Sahə tədqiqatçısı", "Ekspedisiya rəhbəri", "Cəmiyyətin baş tədqiqatçısı", "Coğrafiya Cəmiyyətinin sədri"], "sal": [[550, 800], [800, 1150], [1200, 1800], [1900, 2700], [2700, 3800]], "minYears": [1, 2, 3, 4], "key": "fitness", "fame": 2, "reqLv": {"2": {"flag": "kx_kesf3"}}, "paths": [{"flag": "kx_kesf", "hire": 0.7}, {"master": true, "stat": {"fitness": 55}, "hire": 0.25}], "lock": "ən azı bir ekspedisiya kəşfi (Fəaliyyət → Ekspedisiya planla) və ya magistr dərəcəsi ilə yaxşı fiziki forma lazımdır", "employers": ["Coğrafiya Cəmiyyəti", "Təbiət Tarixi Muzeyi", "Dəniz Tədqiqatları İnstitutu"], "work": "Arxivdə köhnə xəritələri araşdır"},
   "siyasetci": {
     "t": "Siyasətçi",
     "icon": "🏛️",
@@ -1448,5 +1450,121 @@
       "Prezident Administrasiyası"
     ],
     "work": "Ölkəni idarə et"
+  },
+  "jurnalist": {
+    "t": "Jurnalist",
+    "icon": "📰",
+    "track": "media",
+    "lv": [
+      "Müxbir",
+      "Baş müxbir",
+      "Araşdırmaçı jurnalist",
+      "Redaktor müavini",
+      "Baş redaktor"
+    ],
+    "sal": [
+      [
+        450,
+        650
+      ],
+      [
+        650,
+        900
+      ],
+      [
+        900,
+        1300
+      ],
+      [
+        1300,
+        1800
+      ],
+      [
+        1800,
+        2800
+      ]
+    ],
+    "minYears": [
+      2,
+      3,
+      3,
+      4
+    ],
+    "key": "smarts",
+    "fame": 1,
+    "paths": [
+      {
+        "any_degree": true,
+        "stat": {
+          "smarts": 62
+        },
+        "hire": 0.15
+      }
+    ],
+    "employers": [
+      "“Səhər” qəzeti",
+      "“Paytaxt xəbərləri” saytı",
+      "“Mənbə” müstəqil portalı",
+      "İctimai radionun xəbərlər xidməti"
+    ],
+    "work": "Gecə yarısına qədər material yaz"
+  },
+  "dedektiv": {
+    "t": "Özəl dedektiv",
+    "icon": "🕵️",
+    "track": "detective",
+    "lv": [
+      "Köməkçi",
+      "Dedektiv",
+      "Baş dedektiv",
+      "Büro sahibi"
+    ],
+    "sal": [
+      [
+        500,
+        700
+      ],
+      [
+        800,
+        1200
+      ],
+      [
+        1300,
+        2000
+      ],
+      [
+        2000,
+        3500
+      ]
+    ],
+    "minYears": [
+      2,
+      3,
+      4
+    ],
+    "key": "smarts",
+    "record_ok": false,
+    "paths": [
+      {
+        "flag": "ex_polis",
+        "hire": 0.8
+      },
+      {
+        "stat": {
+          "smarts": 62
+        },
+        "age": [
+          23,
+          60
+        ],
+        "hire": 0.25
+      }
+    ],
+    "employers": [
+      "“Göz” özəl araşdırma bürosu",
+      "“Sirr” dedektiv agentliyi",
+      "“İz” hüquqi yardım bürosu"
+    ],
+    "work": "Müştərinin işini gecə də izlə"
   }
 }

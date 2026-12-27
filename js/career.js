@@ -37,6 +37,7 @@ function lockReason(id) {
   const c = CAREERS[id];
   if (c.never_convicted && everConvicted()) return "keçmişdə məhkum olunanlar bu xidmətə qəbul edilmir";
   if (c.record_ok === false && hasRecord()) return "məhkumluq qeydi olduğu üçün qəbul edilmir (ödənildikdən sonra mümkündür)";
+  if (c.lock) return c.lock; // a career can explain its own way in (data/careers.json "lock")
   const p = (c.paths || [])[0]; if (!p) return "bu yola yalnız hadisə ilə düşmək olar";
   if (p.deg) return `${(Object.values(FACULTIES).find(f => f.opens === p.deg) || {}).t || "uyğun"} diplomu lazımdır`;
   if (p.lic === "cpl") return "kommersiya pilotu lisenziyası (CPL) və tibbi uyğunluq lazımdır";

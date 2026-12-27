@@ -1,0 +1,46 @@
+[
+  {
+    "id": "cs_buro",
+    "cat": "work",
+    "w": 0.6,
+    "tone": "everyday",
+    "age": [27, 60],
+    "icon": "🕵️",
+    "once": true,
+    "cond": { "flag": "ex_polis", "job": false, "record": false },
+    "t": "Köhnə həmkarın zəng etdi: “Özəl araşdırma bürosu açıram. Polisdən çıxandan sonra da gözün iti qalıb. Gəl, birlikdə işləyək — müştərilər pulunu vaxtında ödəyir, bürokratiya da yoxdur.”",
+    "ch": [
+      { "t": "Razıyam: özəl dedektiv olacağam", "fx": { "happy": 6 }, "trait": { "risk": 4, "courage": 3 }, "do": [{ "start_job": { "id": "dedektiv", "lv": 1, "note": "Özəl dedektiv bürosuna qoşuldu" } }], "r": "Pəncərəsi küçəyə baxan kiçik otaq, köhnə masa, bir qəhvə aparatı. Qapıdakı lövhədə artıq sənin də adın var." },
+      { "t": "Yox, o həyatı arxada qoymuşam", "fx": { "happy": 1 }, "trait": { "patience": 1 }, "r": "“Fikrini dəyişsən, nömrəm səndə var.” Dəyişmədin. Amma bəzən küçədə qəribə bir maşın görəndə nömrəsini əzbərləyirsən." }
+    ]
+  },
+  {
+    "id": "cs_redaksiya",
+    "cat": "work",
+    "w": 0.35,
+    "tone": "everyday",
+    "age": [22, 45],
+    "icon": "📰",
+    "once": true,
+    "cond": { "job_not": ["jurnalist", "polis", "prezident", "siyasetci", "dedektiv"], "stat_gt": { "smarts": 72 }, "social": true, "in_prison": false },
+    "t": "Pıçıltı-da yazdığın uzun bir qeyd qəzet redaktorunun gözünə dəyib. “Faktları belə səliqəli düzən adam azdır. Bizdə araşdırma şöbəsi açılır. Maaş çox deyil, amma yazdıqların oxunacaq.”",
+    "ch": [
+      { "t": "Jurnalistikaya keçirəm", "fx": { "happy": 5 }, "trait": { "courage": 4, "risk": 2 }, "do": [{ "start_job": { "id": "jurnalist", "lv": 0, "note": "Qəzetdə müxbir kimi işə başladı" } }], "r": "İlk gün redaktor masana qalın bir qovluq qoydu: “Bu körpü niyə çatlayıb — tap.” Bu, sadəcə başlanğıc idi." },
+      { "t": "Təşəkkür edirəm, öz işimdə qalıram", "r": "Redaktor çiynini çəkdi: “Yazmağa davam et, heç olmasa.”" }
+    ]
+  },
+  {
+    "id": "cs_aspirant",
+    "cat": "work",
+    "tone": "dramatic",
+    "age": [30, 70],
+    "icon": "🧪",
+    "once": true,
+    "cond": { "job": ["alim", "hekim", "cerrah"] },
+    "t": "Gənc bir aspirant qapını döydü, əlində cədvəl: “Müəllim, bir şey tapmışam. Ölçmələr gözlədiyimiz kimi çıxmır. Amma rəhbərim deyir ki, ‘kənar dəyərləri’ atım, qrant hesabatı yaxınlaşır.”",
+    "ch": [
+      { "t": "“Heç nəyi atma. Məlumat nədirsə, odur.”", "fx": { "happy": 3 }, "trait": { "honesty": 4, "confront": 3 }, "r": "Aspirant rahat nəfəs aldı. Bir neçə ay sonra eşitdin ki, həmin “kənar” ölçmələrdən yeni bir layihə doğulub." },
+      { "t": "“Rəhbərin bilir, onu dinlə.”", "fx": { "happy": -2 }, "trait": { "honesty": -3, "confront": -2 }, "r": "Aspirant başını aşağı salıb getdi. Cədvəl düzəldi, hesabat qəbul olundu. Bir də onu laboratoriyada görmədin." }
+    ]
+  }
+]

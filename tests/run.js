@@ -7,21 +7,26 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
-for (const f of ["data/rules.json", "data/careers.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
+for (const f of ["data/rules.json", "data/careers.json", "data/achievements.json", "data/cases.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
+
+// strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 
 function sandbox() {
   const store = {};
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/case.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
+    loadCases(${read("data/cases.json")});
+    Object.defineProperty(globalThis, "CASES", { get: () => CASES });
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
     Interp.load(LISTS);
+    Meta.setData(${read("data/achievements.json")}); globalThis.Meta = Meta;
     // a bot that plays one year with seeded decisions (so a seed reproduces a whole life)
     globalThis.playYear = function (log) {
       // one year = four quarters: one action per quarter, the quarter's events, then +3 months (the 4th ends on the birthday)
@@ -64,7 +69,7 @@ function sandbox() {
     }
     Object.defineProperty(globalThis, "P", { get: () => P, set: v => { P = v; } });
     Object.defineProperty(globalThis, "RULES", { get: () => RULES });
-    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die; globalThis.FACULTIES = FACULTIES; globalThis.examTry = examTry; globalThis.teamClub = teamClub; globalThis.teamSetPos = teamSetPos; globalThis.teamOn = teamOn; globalThis.teamTransfer = teamTransfer; globalThis.TEAM_STATS = TEAM_STATS; globalThis.endJob = endJob; globalThis.sportsFor = sportsFor; globalThis.sportJoin = sportJoin; globalThis.sportTrain = sportTrain; globalThis.sportActive = sportActive; globalThis.clubBuy = clubBuy; globalThis.clubTick = clubTick; globalThis.clubInject = clubInject; globalThis.clubWithdraw = clubWithdraw; globalThis.clubUpgrade = clubUpgrade; globalThis.clubBuyPlayer = clubBuyPlayer; globalThis.clubSellPlayer = clubSellPlayer; globalThis.clubSell = clubSell; globalThis.clubWorth = clubWorth; globalThis.clubsForSale = clubsForSale; globalThis.teamSign = teamSign; globalThis.teamTerms = teamTerms; globalThis.teamAgent = teamAgent; globalThis.teamRetire = teamRetire; globalThis.teamCoach = teamCoach; globalThis.teamOffers = teamOffers; globalThis.salaryMonthly = salaryMonthly; globalThis.CLUB_FOUND = CLUB_FOUND;
+    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die; globalThis.FACULTIES = FACULTIES; globalThis.examTry = examTry; globalThis.teamClub = teamClub; globalThis.teamSetPos = teamSetPos; globalThis.teamOn = teamOn; globalThis.teamTransfer = teamTransfer; globalThis.TEAM_STATS = TEAM_STATS; globalThis.endJob = endJob; globalThis.sportsFor = sportsFor; globalThis.sportJoin = sportJoin; globalThis.sportTrain = sportTrain; globalThis.sportActive = sportActive; globalThis.clubBuy = clubBuy; globalThis.clubTick = clubTick; globalThis.clubInject = clubInject; globalThis.clubWithdraw = clubWithdraw; globalThis.clubUpgrade = clubUpgrade; globalThis.clubBuyPlayer = clubBuyPlayer; globalThis.clubSellPlayer = clubSellPlayer; globalThis.clubSell = clubSell; globalThis.clubWorth = clubWorth; globalThis.clubsForSale = clubsForSale; globalThis.teamSign = teamSign; globalThis.teamTerms = teamTerms; globalThis.teamAgent = teamAgent; globalThis.teamRetire = teamRetire; globalThis.teamCoach = teamCoach; globalThis.teamOffers = teamOffers; globalThis.salaryMonthly = salaryMonthly; globalThis.CLUB_FOUND = CLUB_FOUND; globalThis.mobJoin = mobJoin; globalThis.mobOn = mobOn; globalThis.crew = crew; globalThis.opTargets = opTargets; globalThis.opEstimate = opEstimate; globalThis.opRun = opRun; globalThis.OP_PLANS = OP_PLANS; globalThis.mobRank = mobRank; globalThis.crimeTick = crimeTick; globalThis.bribeTargets = bribeTargets; globalThis.bribe = bribe; globalThis.takeOptions = takeOptions; globalThis.takeBribe = takeBribe; globalThis.exitOptions = exitOptions; globalThis.doExit = doExit; globalThis.turfFight = turfFight; globalThis.mobDoor = mobDoor; globalThis.lifeBook = lifeBook; globalThis.ageUp = ageUp;
     globalThis.playLife = function (name, g, dream, seed, maxAge, log) { newLife(name, g, "Bakı", dream, seed); while (P.alive && P.age < (maxAge || 130)) playYear(log); return P; };
   `, ctx);
   return ctx;
@@ -444,7 +449,7 @@ test("biznes sahibi işçi kimi ixtisara düşmür və işçi hadisələri ona g
   let owners = 0, laidOff = 0, bizEvents = 0;
   for (let i = 0; i < 60; i++) {
     S.newLife("Sahibkar", i % 2 ? "q" : "k", "Bakı", "biznes", 160000 + i); while (S.P.age < 25 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
-    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.startJob("biznes", 1); owners++;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; delete S.P.dekret; S.P.sched = S.P.sched.filter(x => !/^dekret/.test(x.event)); S.startJob("biznes", 1); owners++;
     for (let y = 0; y < 15 && S.P.alive && S.P.job && S.P.job.id === "biznes"; y++) {
       S.playYear(e => { if (S.P.job && S.P.job.id === "biznes") { ok(!employeeOnly.includes(e.id), "biznes sahibinə işçi hadisəsi: " + e.id); if (/^biznes_/.test(e.id)) bizEvents++; } });
       if (S.P.jobs.some(j => j.id === "biznes" && j.reason === "ixtisar")) laidOff++;
@@ -834,14 +839,568 @@ test("Expansion 3.0: dram zəncirləri, yumor, dilemmalar, nostalji, final və '
   ok(Object.keys(archs).length >= 4, "arxetiplər müxtəlif deyil: " + JSON.stringify(archs));
   console.log(`      (120 həyat: ${seen.size}/${lib.length} yeni hadisə göründü, zəncir davamları ${chains}, yumor ${fun}; arxetiplər ${JSON.stringify(archs)})`);
 });
+test("Motion: DOM-suz sandbox-da çökmür, callback-ları ani çağırır, R()/rnd/pick/chance istifadə etmir", () => {
+  const M = S.Motion; if (!M) throw new Error("Motion yoxdur");
+  M.game(); M.quarter({ birthday: true }); M.eventIn(null, "joy"); M.turn(null, { changes: [] }); M.close(null); M.confetti(); M.end(); M.count(null, 0, 5);
+  let called = 0; M.select(null, () => called++); M.select({}, () => called++); eq(called, 2);
+  eq(M.reduced(), true);
+  eq(M._season(1)[0], "Qış"); eq(M._season(7)[0], "Yay"); eq(M._season(10)[0], "Payız"); eq(M._season(4)[0], "Yaz");
+  eq(M._split("Bir. İki! Üç?").length, 3);
+  const src = read("js/motion.js").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  if (/(^|[^.\w])(R|rnd|pick|chance)\s*\(/.test(src)) throw new Error("motion.js oyun təsadüfiliyini çağırır");
+});
+test("Görsəl dərinlik: hər şəhər, fəsil, vaxt və hava üçün canlı mənzərə SVG-si", () => {
+  const cities = ["Bakı", "Sumqayıt", "Gəncə", "Mingəçevir", "Naxçıvan", "Lənkəran", "Şəki", "Quba", "Şamaxı", "Qəbələ", "İsmayıllı", "Xaçmaz", "Lerik", "Yoxdur"];
+  let n = 0;
+  for (const city of cities) for (const season of ["qış", "yaz", "yay", "payız"]) for (const tod of ["səhər", "gündüz", "axşam", "gecə"]) for (const weather of ["aydın", "yağış", "qar", "duman"]) for (const stage of ["kid", "old"]) {
+    const s = S.heroScene(null, { city, season, tod, weather, stage }); n++;
+    ok(/^<svg[\s\S]*<\/svg>$/.test(s) && !/undefined|NaN/.test(s), city + "/" + season + "/" + tod + ": pis SVG");
+    ok(s.length < 6144, city + "/" + season + "/" + tod + "/" + weather + ": SVG böyükdür " + s.length);
+  }
+  S.newLife("Mənzərə", "q", "Şəki", "hekim", 9400); const rng0 = S.P.rng;
+  const live = S.heroScene(S.P, { hour: 22 }); ok(/hs-svg/.test(live), "aktiv həyat üçün mənzərə yoxdur");
+  ok(S.heroScene(S.P, { hour: 22 }) === live, "mənzərə deterministik deyil");
+  S.P.legal = { prison: { released: false } }; ok(S.heroScene(S.P, { hour: 12 }) !== S.heroScene(null, { city: "Şəki", hour: 12 }), "həbsxana fonu yoxdur"); S.P.legal = null;
+  ok(S.P.rng === rng0, "vizual kod oyunun R() ardıcıllığını dəyişdi");
+  console.log(`      (${n} mənzərə variantı yoxlandı)`);
+});
+test("Görsəl dərinlik: 20+ yeni hadisə səhnəsi (<6KB), avatarın yaşlanması, xatirə albomu", () => {
+  const th = S.sceneThemes(); ok(th.length >= 20, "səhnə azdır: " + th.length);
+  for (const t of th) for (const f of [false, true]) { const s = S.scSvg(t, f); ok(/^<svg class="art sc m-/.test(s) && !/undefined|NaN/.test(s), t + ": pis SVG"); ok(s.length < 6144, t + ": " + s.length + " bayt"); }
+  S.newLife("Səhnə", "k", "Bakı", "polis", 9500); const rng0 = S.P.rng;
+  ok(/sc m-ash/.test(S.eventArt({ id: "x", icon: "🖤", cat: "family", tone: "dramatic", t: "Dünən dünyasını dəyişdi." })), "yas hadisəsinə yas səhnəsi düşmür");
+  ok(!/m-ash/.test(S.eventArt({ id: "z", icon: "🕯️", cat: "family", tone: "dramatic", t: "Nənən xəstəxanadadır, səni çağırır." })), "hələ ölməmiş insana yas səhnəsi");
+  ok(/sc m-gold/.test(S.eventArt({ id: "y", icon: "🎂", cat: "family", tone: "everyday" })), "ad günü səhnəsi yoxdur");
+  const used = new Set(); for (const e of S.Interp.lib) { const t = S.themeOf(e); if (t) used.add(t); S.eventArt(e); }
+  ok(used.size >= 18, "kitabxanada yeni səhnələrdən az istifadə olunur: " + used.size);
+  S.P.age = 58; S.P.st.health = 12; S.P.st.happy = 10;
+  const L = S.avatarLook(S.P); ok(L.silver > 0 && L.pale === 2 && L.mood === "sad", "yaşlanma/xəstəlik qatları: " + JSON.stringify(L));
+  const a = S.avatarArt(); ok(/class="avx[^"]*pale2/.test(a) && /avx-silver/.test(a), "avatar qatları yoxdur");
+  S.P.legal = { prison: { released: false } }; ok(/jail/.test(S.avatarArt()), "həbs qatı yoxdur"); S.P.legal = null;
+  S.P.age = 30; S.P.st.health = 80; S.P.st.happy = 60; const L2 = S.avatarLook(S.P); ok(!L2.silver && !L2.pale, "gənc sağlam insanda solğunluq/ağ saç");
+  ok(S.P.rng === rng0, "vizual kod R() çağırdı");
+  const P2 = S.playLife("Albom", "q", "hekim", 9600, 75); if (P2.alive) S.die("qocalıq");
+  const m = S.memoryCollage(); ok((m.match(/<figure class="mc/g) || []).length >= 5 && !/undefined|NaN/.test(m), "xatirə albomu natamamdır");
+});
+test("nailiyyətlər: 60+ tərif, şərtlər 40 həyatda xətasız yoxlanır, həyatlar arası qalır", () => {
+  const M = S.Meta; M._reset();
+  const errs = M.validate(); if (errs.length) throw new Error(errs.slice(0, 8).join("; "));
+  const A = M.data.achievements; ok(A.length >= 60, "az nailiyyət: " + A.length);
+  for (const r of ["adi", "nadir", "gizli"]) ok(A.some(a => a.r === r), "nadirlik yoxdur: " + r);
+  for (const t of ["Yüz yaşın sahibi", "Heç vaxt yalan danışmadım", "Üç nəsil bir süfrədə", "Tərsinə xəyal"]) ok(A.some(a => a.t === t), "yoxdur: " + t);
+  const seen = new Set(); let perLife = 0;
+  for (let s = 1; s <= 40; s++) {
+    const P = S.playLife("Nail", s % 2 ? "k" : "q", ["polis", "hekim", "alim", "biznes"][s % 4], 4200 + s, 130);
+    ok(!P.alive || P.age >= 130, "həyat bitmədi");
+    ok(P.metaL && Array.isArray(P.metaL.ach), "həyatın nailiyyət siyahısı yoxdur");
+    for (const id of P.metaL.ach) { ok(M.store.ach[id], "qlobal yaddaşa düşmədi: " + id); seen.add(id); }
+    ok(new Set(P.metaL.ach).size === P.metaL.ach.length, "təkrar nailiyyət");
+    ok(M.store.lives[P.id] && M.store.lives[P.id].age === P.age, "ölüm qeydi yoxdur");
+    perLife += P.metaL.ach.length;
+    ok(P.goals && P.goals.list.every(g => g.st !== "active"), "ölümdən sonra aktiv məqsəd qaldı");
+  }
+  ok(seen.size >= 25, "40 həyatda az nailiyyət açıldı: " + seen.size);
+  ok(M.store.ach.a_bir_daha && M.store.livesN >= 40, "həyat sayğacı işləmir");
+  // achievements of a life do not depend on what was unlocked before (the same seed gives the same list)
+  const a1 = S.playLife("Nail", "k", "polis", 4201, 130).metaL.ach.join();
+  M._reset(); const a2 = S.playLife("Nail", "k", "polis", 4201, 130).metaL.ach.join();
+  eq(a1, a2, "nailiyyətlər qlobal vəziyyətdən asılıdır");
+  const recs = M.recordsFrom([{ id: "x1", name: "A", age: 91, money: 10, kids: 1 }, { id: "x2", name: "B", age: 40, money: 9e5, kids: 4 }, { name: null }]);
+  eq(recs.oldest.name, "A"); eq(recs.richest.name, "B"); eq(recs.kids.name, "B"); eq(recs.n, 2);
+  console.log(`      (40 həyat: ${seen.size}/${A.length} nailiyyət açıldı, həyat başına ${(perLife / 40).toFixed(1)})`);
+});
+
+test("meta: köhnə yaddaşda meta yoxdursa çökmür; bələdçi bir dəfə; məqsədlər və günün hadisəsi real təsir edir", () => {
+  const M = S.Meta;
+  for (const bad of [undefined, null, "x", 5, [], { ach: null, daily: "y", lives: [] }, { daily: { last: "z", streak: "3" } }]) {
+    const n = M.normalize(bad); ok(n.ach && typeof n.ach === "object" && n.daily && n.lives, "normalize: " + JSON.stringify(bad));
+  }
+  M.store = { ach: null }; M._reset();
+  // an old save without any meta fields keeps playing
+  S.playLife("Köhnə", "k", "polis", 31337, 30);
+  const old = JSON.parse(JSON.stringify(S.P)); delete old.metaL; delete old.goals;
+  S.P = S.migrateLife(old);
+  for (let i = 0; i < 5 && S.P.alive; i++) S.playYear();
+  ok(S.P.goals && S.P.metaL && S.P.metaL.lies === null, "köhnə həyat üçün meta yaradılmadı");
+  // tutorial: once
+  ok(M.needTutor(), "bələdçi ilk dəfə göstərilmir"); M.tutDone(true); ok(!M.needTutor(), "bələdçi ikinci dəfə göstərilir");
+  ok(M.store.tut && M.store.ach.a_beledci, "bələdçi nailiyyəti");
+  const saved = JSON.parse(JSON.stringify(M.store)); M._reset(); M.store = saved; ok(!M.needTutor(), "yaddaşdan sonra bələdçi yenə göstərilir");
+  // goals: an offer of 3 at the start, deterministic, and finishing one rewards
+  S.newLife("Hədəf", "q", "Bakı", "alim", 777);
+  const o = S.P.goals.offer; ok(o && o.ids.length === 3, "başlanğıc təklifi 3 məqsəd deyil");
+  S.newLife("Hədəf", "q", "Bakı", "alim", 777); eq(S.P.goals.offer.ids.join(), o.ids.join(), "təklif deterministik deyil");
+  const g = M.chooseGoal("g_agil" in M.GOALS && o.ids.includes("g_agil") ? "g_agil" : o.ids[0]);
+  ok(g && S.P.goals.list.length === 1, "məqsəd seçilmədi");
+  const G0 = M.GOALS[g.id], h0 = S.P.st.happy, p0 = M.points();
+  S.P.goals.list[0] = Object.assign(S.P.goals.list[0], { id: "g_agil" }); S.P.st.smarts = 70; S.P.st.happy = 50;
+  S.playYear();
+  eq(S.P.goals.list[0].st, "done", "məqsəd tamamlanmadı"); ok(M.points() > p0, "xal artmadı");
+  ok(S.P.mem.some(m => m.tag === "meqsed_g_agil"), "xatirə yazılmadı");
+  ok(S.P.goals.next === 15, "növbəti təklif 10 il sonra deyil");
+  while (S.P.age < 15) S.playYear(); ok(S.P.goals.offer && S.P.goals.offer.age === 15, "15 yaşında yeni təklif gəlmədi");
+  // daily event: chosen from the real date, once per day, streak
+  const d1 = new Date(2026, 0, 10), d2 = new Date(2026, 0, 11), d4 = new Date(2026, 0, 13);
+  eq(M.dailyFor(M.dayOf(d1).key, 30).id, M.dailyFor(M.dayOf(d1).key, 30).id);
+  let diff = 0; for (let i = 0; i < 20; i++) if (M.dailyFor("2026-02-" + (10 + i), 30).id !== M.dailyFor("2026-02-" + (11 + i), 30).id) diff++; ok(diff > 10, "günün hadisəsi dəyişmir");
+  M.store = {}; S.newLife("Gün", "k", "Bakı", "hekim", 55); while (S.P.age < 20) S.playYear();
+  const st0 = JSON.stringify(S.P.st) + S.P.log.length;
+  const r1 = M.claimDaily(0, d1); ok(r1 && r1.streak === 1, "ilk gün");
+  ok(JSON.stringify(S.P.st) + S.P.log.length !== st0, "günün hadisəsi heç nə dəyişmədi");
+  ok(M.claimDaily(0, d1) === null, "eyni gün iki dəfə");
+  eq(M.claimDaily(1, d2).streak, 2, "ardıcıllıq artmadı");
+  const acts = S.P.acts = 2; const r3 = M.claimDaily(0, new Date(2026, 0, 12)); eq(r3.streak, 3); eq(S.P.acts, acts + 1, "3 gün: +1 fəaliyyət yoxdur"); ok(r3.mult > 1);
+  ok(M.store.ach.a_ardicil_3, "ardıcıllıq nailiyyəti");
+  M.claimDaily(0, new Date(2026, 0, 20)); eq(M.store.daily.streak, 1, "buraxılan gün zənciri qırmadı");
+});
+
+// ---------- surprise systems (js/surprise.js, data/events/surprise.json) ----------
+const BAD_TXT = /\{[^}]+\}|undefined|NaN|null|(^|\s)\?(\s|$)/;
+const cleanTxt = (list, where) => { for (const t of list) ok(t && !BAD_TXT.test(t), `${where}: pis mətn: ${t}`); };
+const sxSeen = (fn) => (e) => fn(e.id);
+
+test("sürpriz 1 — başqa yol: eyni seed, bir qərar tərsinə; real həyat toxunulmaz qalır", () => {
+  let applied = 0, n = 0;
+  const ref = strip(S.playLife("Rəna", "q", "hekim", 4242));
+  for (let s = 0; s < 14; s++) {
+    const L = S.playLife(s % 2 ? "Tural" : "Leyla", s % 2 ? "k" : "q", "polis", 8800 + s);
+    const before = JSON.stringify(L);
+    const a = S.sxAltLife();
+    ok(S.P === L, "real P geri qaytarılmadı");
+    ok(!S.save.off, "save.off açıq qaldı");
+    const after = JSON.parse(JSON.stringify(L)); delete after.sx.alt;
+    const b0 = JSON.parse(before); delete b0.sx.alt;
+    eq(JSON.stringify(after), JSON.stringify(b0), "real həyat dəyişdi");
+    if (!a) continue;
+    n++; if (a.pivot) applied++;
+    ok(a.alt.age >= 5 && a.alt.name === L.name, "alternativ həyat düzgün deyil");
+    const story = S.sxAltStory(a); ok(story.length >= 4, "hekayə qısadır"); cleanTxt(story, "başqa yol");
+    delete L.sx.alt; const a2 = S.sxAltLife(); eq(JSON.stringify(a2), JSON.stringify(a), "eyni seed — eyni alternativ");
+  }
+  ok(n >= 12 && applied >= n * 0.6, `qərar çevrilmədi: ${applied}/${n}`);
+  eq(strip(S.playLife("Rəna", "q", "hekim", 4242)), ref, "simulyasiya qlobal vəziyyəti pozdu");
+  console.log(`      (${n} həyatdan ${applied}-də qərar tərsinə çevrildi)`);
+});
+
+test("sürpriz 2 — gecikmiş toxumlar: 20+ adi seçim 5–17 yaşda, nəticə 20–40 il sonra xəbərdarlıqsız", () => {
+  const lib = S.Interp.lib, seeds = lib.filter(e => /^sx_tx_/.test(e.id));
+  ok(seeds.length >= 20, "toxum azdır: " + seeds.length);
+  for (const e of seeds) {
+    ok(e.age[0] >= 5 && e.age[1] <= 17 && e.tone === "everyday" && !e.teaser, e.id + ": yaş/ton");
+    const sc = e.ch.flatMap(c => (c.do || []).filter(d => d.schedule).map(d => d.schedule));
+    ok(sc.length, e.id + ": planlanan nəticə yoxdur");
+    for (const x of sc) { const f = S.Interp.byId(x.event); ok(f && f.scheduled_only && !f.teaser, x.event); ok(x.after_years[0] >= 20 && x.after_years[1] <= 40, e.id + ": 20–40 il"); }
+  }
+  let planted = 0, fruits = 0;
+  for (let s = 0; s < 60; s++) {
+    const at = {};
+    S.playLife("X", s % 2 ? "k" : "q", "muellim", 9100 + s, 90, (e) => { if (/^sx_tx_/.test(e.id)) { planted++; at.seed = at.seed ?? S.P.age; } if (/^sx_bar_/.test(e.id)) { fruits++; ok(at.seed == null || S.P.age - at.seed >= 18, "nəticə tez gəldi: " + e.id); } });
+  }
+  ok(planted > 60 && fruits > planted * 0.3, `toxum ${planted}, bəhrə ${fruits}`);
+  console.log(`      (60 həyat: ${planted} toxum əkildi, ${fruits} bəhrə verdi)`);
+});
+
+test("sürpriz 3 — övladla davam: ad, yaş, soyad, miras, reputasiya, köhnə dost/düşmən, xatirələr", () => {
+  let done = 0, mem = 0;
+  for (let s = 0; s < 120 && done < 8; s++) {
+    const par = S.playLife("Vüqar", s % 2 ? "k" : "q", "biznes", 12000 + s);
+    const kid = S.sxHeirs()[0]; if (!kid) continue;
+    const fam = par.fam, E = S.estate(), pid = par.id;
+    S.sxContinueAs(kid.id);
+    const P = S.P; done++;
+    ok(P.id !== pid && P.name === kid.name && P.g === kid.g && P.age === kid.age, "övladın kimliyi");
+    eq(S.Cal.yearsBetween(P.birth, P.day), P.age, "təqvim yaşı");
+    eq(P.fam, fam, "soyad keçmədi");
+    ok(P.money >= 0 && (E.total <= 0 || P.money + P.assets.reduce((a, x) => a + x.value, 0) > 0 || !E.heirs.length), "miras");
+    ok(P.people.some(p => (p.role === "ana" || p.role === "ata") && !p.alive && p.name === par.name), "valideyn ailə ağacında yoxdur");
+    ok(P.sx.parent && ["good", "mid", "bad"].includes(P.sx.parent.rep) && P.sx.heir, "reputasiya");
+    ok(P.sched.some(x => x.event === "sx_irs_1") && P.sched.some(x => x.event === "sx_sirr_1"), "xatirə/sirr planı yoxdur");
+    while (P.alive && P.age < 130 && S.P === P) S.playYear((e, text) => { if (/^sx_irs_/.test(e.id)) { mem++; cleanTxt([text], e.id); } });
+    ok(!S.P.alive, "varis həyatı bitmədi");
+  }
+  ok(done >= 5, "yetkin övladlı həyat tapılmadı: " + done);
+  ok(mem >= done * 2, "valideyn haqqında xatirə gəlmədi: " + mem);
+  console.log(`      (${done} varis həyatı, ${mem} valideyn xatirəsi)`);
+});
+
+test("sürpriz 4 — keçmiş həyatların izləri: arxivdən küçə, nəvə, köhnə ev, foto; arxivsiz təhlükəsiz", () => {
+  S.surpriseArchive([]);
+  S.newLife("Arxivsiz", "k", "Bakı", "polis", 31337); ok(!S.P.sx.past, "boş arxivdə iz olmamalıdır");
+  const arch = [{ id: "A1", name: "Səməd Rzayev", g: "k", age: 81, became: "Xalq artisti", city: "Gəncə", kids: 0, followers: 50000, money: 90000, birth: S.Cal.fromYMD(1931, 4, 2), deathDay: S.Cal.fromYMD(2012, 9, 1) },
+    { id: "A2", name: "Gülnar Əliyeva", g: "q", age: 70, became: "Müəllim", city: "Bakı", kids: 2, followers: 0, money: 20000, birth: S.Cal.fromYMD(1940, 1, 5), deathDay: S.Cal.fromYMD(2010, 1, 9) },
+    { id: "A3", name: "Fuad Quliyev", g: "k", age: 64, became: "Satıcı", city: "Bakı", kids: 0, followers: 0, money: 5000 }];
+  S.surpriseArchive(arch);
+  const kinds = {}; let shown = 0;
+  for (let s = 0; s < 30; s++) {
+    S.playLife("İz", s % 2 ? "k" : "q", "muellim", 15000 + s, 60, (e, text) => { if (/^sx_iz_/.test(e.id)) { shown++; kinds[e.id] = (kinds[e.id] || 0) + 1; cleanTxt([text], e.id); ok(text.includes(S.P.sx.past.first) || text.includes(S.P.sx.past.last), "ad yoxdur"); } });
+    ok(S.P.sx.past && arch.some(a => a.id === S.P.sx.past.id), "keçmiş həyat seçilmədi");
+  }
+  S.surpriseArchive([]);
+  ok(shown >= 25 && Object.keys(kinds).length >= 3, "izlər görünmür: " + JSON.stringify(kinds));
+  console.log(`      (30 həyat: ${JSON.stringify(kinds)})`);
+});
+
+test("sürpriz 5 — ömür boyu sirr: 6 iz, kimlik yalnız ölümdə açılır", () => {
+  let full = 0, n = 0; const types = {};
+  for (let s = 0; s < 40; s++) {
+    let seen = 0;
+    const L = S.playLife("Sirr", s % 2 ? "k" : "q", "aktyor", 17000 + s, 130, (e, text) => { if (/^sx_sirr_/.test(e.id)) { seen++; cleanTxt([text], e.id); ok(!new RegExp("(^|[^\\p{L}])" + L0name() + "([^\\p{L}]|$)", "u").test(text), "kimlik vaxtından əvvəl açıldı"); } });
+    function L0name() { return S.P.sx.secret.name; }
+    eq(L.sx.clues, seen, "iz sayı");
+    if (L.age >= 60) { n++; if (seen >= 5) full++; }
+    const r = S.sxReveal();
+    if (seen) { ok(r && r.lines.length >= 2 && r.lines[0].includes(L.sx.secret.name), "açılış yoxdur"); cleanTxt(r.lines, "sirr"); types[r.title] = (types[r.title] || 0) + 1; } else ok(!r, "iz olmadan açılış");
+  }
+  ok(n && full >= n * 0.7, `uzun həyatlarda iz azdır: ${full}/${n}`);
+  ok(Object.keys(types).length >= 4, "sirr variantları: " + JSON.stringify(types));
+  console.log(`      (${JSON.stringify(types)}; 60+ yaşayan ${n} həyatdan ${full}-də 5–6 iz)`);
+});
+
+test("sürpriz 6 — gələcəyə məktub: 18 yaşda yazılır, 50 yaşda gəlir və həyatla müqayisə olunur", () => {
+  let wrote = 0, came = 0, at50 = 0;
+  for (let s = 0; s < 40; s++) {
+    const L = S.playLife("Məktub", s % 2 ? "k" : "q", "hekim", 19000 + s, 70, (e, text, c) => {
+      if (e.id === "sx_mektub_18") ok(S.P.age >= 17 && S.P.age <= 23, "18 yaş: " + S.P.age);
+      if (e.id === "sx_mektub_50") { came++; ok(S.P.age >= 49 && S.P.age <= 53, "50 yaş: " + S.P.age); ok(/gerçəkləşib|başqa bir həyat/.test(text), "müqayisə yoxdur: " + text); cleanTxt([text], e.id); }
+    });
+    if (L.sx.letter) wrote++;
+    if (L.age >= 54 && L.sx.letter) { at50++; ok(["yes", "part", "no"].includes(L.sx.letter.at50), "50 yaşda nəticə yazılmadı"); cleanTxt(S.sxLetterLines(), "məktub"); }
+  }
+  ok(wrote >= 30 && came >= at50 && at50 >= 15, `yazılan ${wrote}, gələn ${came}`);
+});
+
+test("sürpriz 7 — kitabı başqaları yazır: övladın sevgisi və ən pis münasibətin kini", () => {
+  let both = 0;
+  for (let s = 0; s < 30; s++) {
+    S.playLife("Kitab", s % 2 ? "k" : "q", "biznes", 21000 + s);
+    const o = S.sxOthers(); ok(o.length >= 1, "versiya yoxdur");
+    for (const x of o) { ok(x.text.length >= 3, "qısa"); cleanTxt([x.title, ...x.text], "kitab " + x.tone); }
+    if (o.some(x => x.tone === "love") && o.some(x => x.tone === "grudge")) both++;
+    if (S.P.people.some(p => p.role === "uşaq" && p.age >= 6)) ok(/gözü ilə: «(Atam|Anam)»/.test(o[0].title), "övladın versiyası birinci deyil");
+  }
+  ok(both >= 25, "iki versiya: " + both);
+});
+
+test("sürpriz 8 — real təqvim: Novruz, Yeni il, ad günü (deterministik, ildə bir dəfə)", () => {
+  S.newLife("Bahar", "q", "Bakı", "muellim", 555, { y: 1996, m: 3, d: 21 });
+  eq(S.sxCalendar(new Date(2027, 5, 10)).length, 0, "adi gün");
+  const k = S.sxCalendar(new Date(2027, 2, 21)).map(x => x.k).sort().join(",");
+  eq(k, "adgunu,novruz", "Novruz + ad günü");
+  eq(S.sxCalendar(new Date(2027, 2, 21))[0].text, S.sxCalendar(new Date(2027, 2, 21))[0].text, "mətn deterministik");
+  const h0 = S.P.st.happy, r0 = S.P.rng, got = S.sxCalendarApply(new Date(2027, 2, 21));
+  eq(got.length, 2); ok(S.P.st.happy > h0, "təsiri yoxdur"); eq(S.P.rng, r0, "təqvim R() işlətməməlidir");
+  eq(S.sxCalendarApply(new Date(2027, 2, 21)).length, 0, "ikinci dəfə tətbiq olundu");
+  eq(S.sxCalendarApply(new Date(2026, 11, 31)).length, 1, "Yeni il gecəsi");
+  eq(S.sxCalendarApply(new Date(2027, 0, 1)).length, 0, "Yeni il iki dəfə sayıldı");
+  eq(S.sxCalendarApply(new Date(2028, 2, 20)).length, 1, "gələn ilin Novruzu");
+  cleanTxt(got.map(x => x.text), "təqvim");
+});
+// ---------- kəşf və mühəndislik (js/expedition.js, js/engineer.js, data/events/explore.json) ----------
+const kxAdult = (seed, age = 26) => { S.newLife("Səyyah", seed % 2 ? "k" : "q", "Bakı", "alim", seed); while (S.P.age < age) S.playYear(); S.P.legal = { record: [], case: null, prison: null, history: [] }; if (S.P.army && !S.P.army.done) S.P.army.done = true; S.P.st.health = 90; S.P.money = 80000; };
+test("ekspedisiya: plan → yol qərarları → kəşf → muzey/xəritə açılır, iş və vaxt düzgün", () => {
+  let found = 0, revealed = 0, roads = 0, cycles = 0;
+  for (let s = 1; s <= 30; s++) {
+    kxAdult(11000 + s);
+    const K = S.kx(); ok(K.seen.burun != null && K.seen.qamis != null && K.seen.son == null, "başlanğıc xəritə səhvdir");
+    ok(S.kxStart({ node: "magara", team: [], sup: 1, sponsor: "oz" }).err, "gizli yerə getmək olmamalıdır");
+    S.P.money = 10; ok(S.kxStart({ node: "qamis", team: ["beledci"], sup: 1 }).err, "pulsuz ekspedisiya başladı"); S.P.money = 80000;
+    S.startJob("ofis", 0); const plan = { node: "qamis", team: ["beledci", "hekim", "arxeoloq"], sup: 2, sponsor: "oz" };
+    const cost = S.kxOwnCost(plan), m0 = S.P.money, r = S.kxStart(plan);
+    ok(!r.err && S.kxAway(), "başlamadı: " + r.err); eq(Math.round(m0 - S.P.money), cost, "büdcə tutmadı");
+    ok(!S.P.job, "6 aylıq yoxluqda adi iş qalmamalıdır");
+    let q = 0, d0 = S.P.day;
+    while (S.kxAway() && q < 12) {
+      S.advanceQuarter(); q++; ok(S.P.day >= d0, "zaman geri getdi"); d0 = S.P.day;
+      const C = S.P.kesf.cur;
+      if (C) ok(S.P.acts <= 1, "ekspedisiyada 3 fəaliyyət qaldı");
+      if (C && C.ev) { roads++; const ch = S.kxChoices(); ok(ch.length >= 1, "yol hadisəsində seçim yoxdur"); const res = S.kxRoadChoose(0); ok(res.text && !/undefined|NaN|\{/.test(res.text), "pis mətn: " + res.text); }
+      if (C && C.res) { ok(C.res.opts.includes("muzey"), "muzey seçimi yoxdur"); const r2 = S.kxFinalize("muzey", "ana"); ok(r2.found && /Muzey/.test(r2.text), "muzey nəticəsi"); }
+    }
+    ok(!S.kxAway() && q <= 6, "ekspedisiya bitmədi: " + q + " rüb");
+    cycles++;
+    if (S.P.kesf.done[0].found) { found++; ok(S.P.kesf.list.length === 1 && S.P.flags.kx_kesf != null, "kəşf siyahıya düşmədi"); if (S.P.kesf.seen.sehir != null) revealed++; ok(S.jobOptions().some(o => o.id === "tedqiqatci"), "kəşfdən sonra tədqiqatçı karyerası açılmadı"); }
+  }
+  ok(found >= 8 && found < 30, "kəşf ehtimalı qeyri-real: " + found + "/30");
+  eq(revealed, found, "tapıntı yeni yeri açmadı");
+  ok(roads >= 10, "yol qərarları azdır: " + roads);
+  console.log(`      (${cycles} ekspedisiya: ${found} kəşf, ${roads} yol qərarı)`);
+});
+test("ekspedisiya: mütəxəssis tələbi, sponsor, lənətli artefakt zənciri və illər sonra qayıdan sirr", () => {
+  kxAdult(12001); const K = S.kx(); K.seen.magara = S.P.age; K.seen.sehir = S.P.age;
+  ok(S.kxStart({ node: "magara", team: ["beledci"], sup: 1 }).err, "dalğıcsız sualtı mağaraya getdi");
+  ok(!S.kxSponsors("sehir").includes("cemiyyet"), "şöhrətsiz qrant verildi"); S.P.fame = 20; ok(S.kxSponsors("sehir").includes("cemiyyet"), "qrant yoxdur");
+  ok(S.kxOwnCost({ node: "sehir", team: ["arxeoloq"], sup: 1, sponsor: "cemiyyet" }) < S.kxOwnCost({ node: "sehir", team: ["arxeoloq"], sup: 1, sponsor: "oz" }), "sponsor xərci azaltmır");
+  // the cursed find kept at home: the chain starts, the yearly misfortune, then taking it back ends it
+  ok(!S.kxStart({ node: "sehir", team: ["arxeoloq", "beledci"], sup: 1, sponsor: "oz" }).err, "başlamadı");
+  const C = S.P.kesf.cur; C.qLeft = 1; C.ev = null; C.mor = 100; C.luck = 20;
+  S.kesfQuarter(); ok(C.res && C.res.ok, "tapıntı olmadı"); C.res.cursed = true;
+  const r = S.kxFinalize("saxla"); ok(r.found && S.P.kesf.curse && S.P.assets.some(a => a.cursed), "lənət başlamadı");
+  ok(S.P.sched.some(x => x.event === "kx_lenet_1"), "lənət zənciri planlanmadı");
+  ok(S.P.sched.some(x => x.event === "kx_lovhe_oxundu"), "illər sonra qayıdan sirr planlanmadı");
+  const e2 = S.Interp.byId("kx_lenet_2"); S.Interp.choose(e2, e2.ch[0]); ok(S.P.flags.kx_lenet_qaytar != null, "qaytarma qərarı");
+  S.P.st.health = 90; ok(!S.kxStart({ node: "sehir", team: ["arxeoloq"], sup: 1 }).err, "qaytarma ekspedisiyası başlamadı");
+  S.P.kesf.cur.qLeft = 1; S.P.kesf.cur.ev = null; S.kesfQuarter(); if (S.P.kesf.cur) S.kxFinalize(S.P.kesf.cur.res.opts[0]);
+  ok(!S.P.kesf.curse && !S.P.assets.some(a => a.cursed), "lənət qaytarılandan sonra qaldı");
+  const ev = S.Interp.byId("kx_lovhe_oxundu"); S.Interp.choose(ev, ev.ch[0]); S.kx(); ok(S.P.kesf.seen.son != null, "lövhələr adanı xəritədə açmadı");
+  for (const e of S.LISTS.find(l => l.some(x => x.id === "kx_lovhe_oxundu"))) ok(/^(kx|mh)_/.test(e.id), "explore.json-da yad id: " + e.id);
+});
+test("mühəndis hesabları: yoxlayıcı ən ucuz təhlükəsiz variantı tapır, səhvi və israfı ayırır", () => {
+  S.newLife("Mühəndis", "k", "Bakı", "muhendis", 13000); while (S.P.age < 23) S.playYear(); S.startJob("muhendis", 1);
+  ok(S.FACULTIES.muhendis && S.CAREERS.muhendis && S.CAREERS.tedqiqatci, "fakültə/karyera yoxdur");
+  const seenV = new Set();
+  for (const type of ["korpu", "sutun", "nasos", "bend"]) for (let i = 0; i < 25; i++) {
+    const pr = S.engNewProject(type), c = S.engCorrect(pr);
+    eq(S.engGrade(pr, c).v, "optimal", type + ": düzgün cavab optimal deyil");
+    if (pr.slider) { ok(S.engGrade(pr, Math.round((c - 0.1) * 10) / 10).v === "zəif" || S.engGrade(pr, Math.round((c - 0.1) * 10) / 10).sf >= 1.5, "bənd: nazik divar keçdi"); eq(S.engGrade(pr, 8).v, "israf"); eq(S.engGrade(pr, 1).v, "təhlükəli"); }
+    else pr.opts.forEach((o, j) => { const g = S.engGrade(pr, j); seenV.add(g.v); if (o.cap / pr.demand < pr.sfReq) ok(["zəif", "təhlükəli"].includes(g.v), type + ": zəif variant keçdi"); else ok(o.price >= pr.opts[c].price, type + ": daha ucuz təhlükəsiz variant var"); });
+    // the demand is the textbook formula
+    if (type === "nasos") { const Q = parseFloat(pr.data[0][1].replace(",", ".")), H = parseFloat(pr.data[1][1]); ok(Math.abs(pr.demand - 9.81 * Q * H / 0.7) < 1e-6, "nasos gücü səhv"); }
+    S.P.eng.cur = null;
+  }
+  ok(seenV.has("zəif") && seenV.has("optimal") && seenV.has("israf"), "variantlar müxtəlif deyil: " + [...seenV]);
+  const pr = S.engNewProject("korpu"), perf = S.P.job.perf, res = S.engAnswer(S.engCorrect(pr), false);
+  ok(res.v === "optimal" && S.P.job.perf > perf && S.P.sched.some(x => x.event === "mh_yubiley"), "düzgün hesabın mükafatı yoxdur");
+});
+test("gecikmiş nəticə: zəif hesab illər sonra çat → etiraf və ya gizlətmə → qəza, məhkəmə, lisenziya", () => {
+  let cracks = 0, hidden = 0;
+  for (let s = 1; s <= 8; s++) {
+    S.newLife("Mühəndis", "q", "Bakı", "muhendis", 14000 + s); while (S.P.age < 24) S.playYear(); S.P.legal = { record: [], case: null, prison: null, history: [] }; S.startJob("muhendis", 0);
+    let pr, w = -1; for (let k = 0; k < 20 && w < 0; k++) { pr = S.engNewProject("sutun"); w = pr.opts.findIndex(o => o.cap / pr.demand < pr.sfReq); }
+    ok(w >= 0, "zəif variant tapılmadı");
+    const r = S.engAnswer(w, false); ok(["zəif", "təhlükəli"].includes(r.v) && !/zəif|təhlükəli/.test(r.text), "zəif hesab dərhal üzə çıxmamalıdır");
+    const rec = S.P.eng.done[S.P.eng.done.length - 1]; rec.crack = true; ok(S.P.flags.mh_zeif_aciq != null, "açıq zəiflik bayrağı yoxdur");
+    let seen = null; const until = rec.crackAt + 3;
+    while (S.P.alive && S.P.age <= until && !seen) S.playYear((e, t, c) => { if (e.id === "mh_cat") { seen = c; ok(/\d+ yaşında/.test(t), "çat mətnində yaş yoxdur: " + t); } });
+    if (!S.P.alive || S.inPrison()) continue;
+    ok(seen, "çat gəlmədi (seed " + (14000 + s) + ")"); cracks++;
+    S.playYear();
+    const st = S.P.eng.done.find(d => d.id === rec.id).status;
+    ok(["etiraf edildi", "düzəldildi", "gizlədildi", "qəza"].includes(st), "çatdan sonra vəziyyət: " + st);
+    if (st === "gizlədildi" || st === "qəza") { hidden++; let acc = st === "qəza" || S.P.seen.mh_qeza != null; for (let y = 0; y < 6 && S.P.alive && !acc; y++) S.playYear(e => { if (e.id === "mh_qeza") acc = true; }); ok(acc || !S.P.alive || S.inPrison(), "gizlədilən çat qəzaya çevrilmədi"); if (acc && S.P.alive) { S.playYear(); ok(S.P.flags.mh_lisenziya_yox != null && !S.jobOptions().some(o => o.id === "muhendis"), "qəzadan sonra lisenziya qaldı"); } }
+  }
+  ok(cracks >= 5, "çatlar azdır: " + cracks);
+  console.log(`      (${cracks} çat, ${hidden} dəfə gizlədildi)`);
+});
+test("ixtira → patent → lisenziya qonorarı; köhnə yaddaş (kəşf/mühəndis sahəsi olmadan) işləyir", () => {
+  S.newLife("İxtiraçı", "k", "Bakı", "alim", 15000); while (S.P.age < 25) S.playYear(); S.P.st.smarts = 80; S.P.money = 20000;
+  for (let i = 0; i < 40 && !(S.P.eng && S.P.eng.idea && S.P.eng.idea.ready); i++) S.engIdeaWork();
+  ok(S.P.eng.idea.ready, "prototip hazır olmadı");
+  ok(S.engPatentApply(), "patent müraciəti olmadı");
+  for (let y = 0; y < 6 && !S.P.eng.patents.length; y++) { S.playYear(); if (S.P.eng.idea && S.P.eng.idea.ready && S.P.eng.idea.patentDue == null) S.engPatentApply(); if (!S.P.eng.idea && !S.P.eng.patents.length) break; if (S.P.eng.idea && !S.P.eng.idea.ready) for (let i = 0; i < 20 && !S.P.eng.idea.ready; i++) S.engIdeaWork(); }
+  ok(S.P.eng.patents.length === 1 && S.P.eng.patentPick === 0, "patent verilmədi");
+  ok(S.P.kesf.list.some(d => d.kind === "patent"), "patent Kəşflərimdə yoxdur");
+  S.engPatentUse("lisenziya"); const m0 = S.P.money; S.P.eng.royalty[0].yearly = 3000; S.playYear(); ok(S.P.money !== m0, "qonorar ödənmədi");
+  // an old save: no kesf/eng at all, created before this feature
+  S.playLife("Köhnə", "q", "hekim", 15100, 30); const old = JSON.parse(JSON.stringify(S.P)); delete old.kesf; delete old.eng;
+  const L = S.migrateLife(old); S.P = L;
+  ok(!S.kxAway() && Array.isArray(S.kesfThreads()) && S.kxBudget({ node: "burun", team: [], sup: 1 }) > 0, "köhnə həyatda ekspedisiya açılmır");
+  S.kesfQuarter(); S.kesfYear(); S.engYear(); ok(S.P.kesf == null && S.P.eng == null, "toxunulmayan köhnə həyata boş sahələr yazıldı");
+  ok(S.kx().seen.liman != null && S.eng().rep === 50, "tənbəl yaratma işləmir");
+  for (let i = 0; i < 5 && S.P.alive; i++) S.playYear();
+  const snap = JSON.stringify(S.P); ok(JSON.parse(snap).kesf, "kəşf sahəsi saxlanmır");
+});
+test("kriminal dünya: rütbə, nüfuz və isti, dəstə, əməliyyat planı, məhkəmə, çıxış yolları, həyat kitabı", () => {
+  const kinds = {}; let pend = 0, cases = 0, convicted = 0;
+  for (let s = 0; s < 80; s++) {
+    S.newLife("Küçə", s % 2 ? "q" : "k", "Bakı", "biznes", 230000 + s); while (S.P.age < 22 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.yearEvents = [];
+    S.mobJoin(); ok(S.mobOn() && S.crew().length === 1 && S.person("dəstə başçısı"), "dəstəyə qoşulma işləmədi");
+    S.mobRank(1 + (s % 3)); for (let i = 0; i < 3; i++) if (S.crew().length < 3) S.crew()[0] && S.P.people.push(Object.assign({}, S.crew()[0], { id: "x" + s + i, name: "Adam" + i }));
+    const rng0 = S.P.rng, t1 = S.opTargets().map(t => t.id), t2 = S.opTargets().map(t => t.id);
+    eq(t1.join(), t2.join(), "hədəflər sabit deyil"); eq(S.P.rng, rng0, "planlama lövhəsi təsadüfi ədəd çəkdi"); ok(t1.length >= 2, "hədəf azdır");
+    const team = S.crew().slice(0, 2).map(c => c.id), a = S.opEstimate(t1[0], team, "sessiz"), b = S.opEstimate(t1[0], team, "suretli");
+    ok(a.p >= b.p && a.heat < b.heat && a.p >= 0.08 && a.p <= 0.9, "plan təsiri səhvdir");
+    const r = S.opRun(t1[s % t1.length], team, S.OP_PLANS[s % 4].id); kinds[r.kind] = (kinds[r.kind] || 0) + 1;
+    ok(r.text && !/undefined|NaN|\{/.test(r.text), "pis mətn: " + r.text);
+    if (S.P.mob.pending.length) { pend++; ok(S.P.sched.some(x => x.event === "mob_op_pul"), "qalan pay planlanmadı"); }
+    if (S.P.legal.case) { cases++; ok(S.Interp.check({ legal_case: true }) && S.P.sched.some(x => x.event === "mob_taniq_teklif"), "uğursuzluq məhkəməyə bağlanmadı"); S.trial("dovlet", false); if (S.P.legal.record.length) convicted++; }
+    for (let y = 0; y < 6 && S.P.alive; y++) { S.ageUp(); const M = S.P.mob; ok(M.heat >= 0 && M.heat <= 100 && M.rep >= 0 && M.rep <= 100 && isFinite(S.P.money), "nüfuz/isti hüdud xaricində"); S.P.yearEvents = []; }
+    if (!S.P.alive || S.inPrison() || !S.mobOn()) continue;
+    const ex = S.exitOptions().map(o => o.id); ok(ex.includes("taniq") && ex.includes("qacis") && ex.includes(S.P.mob.rank >= 2 ? "leqal" : "terk"), "çıxış yolları: " + ex);
+    if (s % 4 === 0) { const c0 = S.P.city, r2 = S.doExit("taniq"); ok(!S.mobOn() && S.P.city !== c0 && S.P.sched.some(x => x.event === "mob_taniq_2") && S.crew().length === 0, "tanıqlıq işləmədi: " + r2.text); }
+    else if (S.P.mob.rank >= 2 && s % 4 === 1) { S.P.money = 60000; S.doExit("leqal"); ok(!S.mobOn() && S.P.job && S.P.job.id === "biznes", "leqallaşma biznes açmadı"); }
+    if (s % 8 === 2 && S.mobOn()) { S.mobRank(3); ok(S.P.flags.baron != null, "baron olmadı"); }
+    const B = S.lifeBook(), ch = B.chapters.find(c => /Qaranlıq fəsil|İki üzlü/.test(c.title)); ok(ch, "həyat kitabında kriminal fəsil yoxdur");
+    const all = B.chapters.map(c => c.title + c.text.join(" ")).join(" "); ok(!/undefined|NaN|null|\{[^}]*\}/.test(all), "kitabda pis mətn: " + ch.text.join(" "));
+  }
+  ok(Object.keys(kinds).length >= 3 && pend > 0 && cases > 0 && convicted > 0, "əməliyyat nəticələri müxtəlif deyil: " + JSON.stringify(kinds) + ` pay ${pend}, iş ${cases}`);
+  console.log(`      (80 əməliyyat: ${JSON.stringify(kinds)}; sonradan gələn pay ${pend}, cinayət işi ${cases}, hökm ${convicted})`);
+});
+test("rüşvət: vermək və almaq, ifşa, bəraətin qiyməti, korrupsiya araşdırması, siyasi nüfuz", () => {
+  let exposed = 0, acquit = 0, fixedTried = 0, probes = 0;
+  for (let s = 0; s < 60; s++) {
+    S.newLife("Zabit", "k", "Bakı", "polis", 240000 + s); while (S.P.age < 24 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.yearEvents = [];
+    S.startJob("polis", 1); ok(S.takeOptions().length === 2, "polisə rüşvət təklifi yoxdur");
+    for (let i = 0; i < 6 && S.P.job; i++) S.takeBribe(S.takeOptions()[i % S.takeOptions().length].id);
+    if (S.P.legal.case) { exposed++; ok(!S.P.job, "ifşa olunan polis işdə qaldı"); }
+    else { S.P.bribe.probe = null; for (let y = 0; y < 4 && !S.P.sched.some(x => x.event === "kor_arasdirma"); y++) S.crimeTick([]); if (S.P.sched.some(x => x.event === "kor_arasdirma")) probes++; }
+    // a bought judge: the case ends in acquittal at trial
+    S.P.legal = { record: [], case: { type: "ogurluq", day: S.P.day, age: S.P.age }, prison: null, history: [] }; S.P.money = 50000;
+    const T = S.bribeTargets().map(b => b.id); ok(T.includes("hakim") && T.includes("mustentiq"), "hakim/müstəntiq hədəfi yoxdur");
+    S.bribe("hakim"); if (S.P.legal.case && S.P.legal.case.fixed) { fixedTried++; S.trial("dovlet", false); if (!S.P.legal.record.length && !S.inPrison()) acquit++; }
+  }
+  ok(exposed > 3 && probes > 3 && fixedTried > 5 && acquit === fixedTried, `ifşa ${exposed}, araşdırma ${probes}, hakim ${fixedTried}/${acquit}`);
+  // a politician caught taking: the reputation falls, the office is lost
+  S.newLife("Deputat", "q", "Bakı", "biznes", 250000); while (S.P.age < 30) S.playYear(); S.P.legal = { record: [], case: null, prison: null, history: [] };
+  S.polJoin("ireli"); S.setOffice("meclis"); const rep0 = S.P.pol.rep; let n = 0;
+  while (!S.P.legal.case && n++ < 60) { if (!S.takeOptions().length) S.setOffice("meclis"); S.takeBribe("tender"); }
+  ok(S.P.legal.case && S.P.pol.rep < rep0 && !S.P.pol.office, "siyasətçinin ifşası nüfuza təsir etmədi");
+  console.log(`      (60 polis: ifşa ${exposed}, korrupsiya araşdırması ${probes}; satın alınmış hakim ${fixedTried} → bəraət ${acquit})`);
+});
+test("gizli agent: polis dəstənin içində, əməliyyat cinayət işi açmır, dosye tamamlanır, ikitərəfli seçim", () => {
+  let done = 0, promo = 0, turn = 0;
+  for (let s = 0; s < 30; s++) {
+    S.newLife("Agent", s % 2 ? "q" : "k", "Bakı", "polis", 260000 + s); while (S.P.age < 25 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.yearEvents = []; S.startJob("polis", 1); const lv0 = S.P.job.lv;
+    S.Interp.choose(S.Interp.byId("mob_gizli_agent"), S.Interp.byId("mob_gizli_agent").ch[0]); ok(S.mobOn() && S.P.mob.uc && S.P.job, "gizli agent başlamadı");
+    for (let i = 0; i < 4; i++) S.opRun(S.opTargets()[0].id, [], "suretli"); ok(!S.P.legal.case, "gizli agentə cinayət işi açıldı");
+    while (S.P.mob.ev < 100) S.crimeTick([]);
+    const e = S.Interp.byId("mob_agent_final"); ok(S.Interp.check(e.cond), "final şərti ödənmir");
+    if (s % 3 === 2) { const r = S.Interp.choose(e, e.ch[2]); ok(!S.P.job && S.mobOn() && !S.P.mob.uc && S.P.mob.rank === 2, "tərəf dəyişmə işləmədi"); turn++; continue; }
+    const r = S.Interp.choose(e, e.ch[0]); ok(!S.mobOn() && S.P.mob.exit.how === "agent" && /həbs olundu/.test(r.text), "əməliyyat bitmədi: " + r.text); done++;
+    if (S.P.job && S.P.job.lv > lv0) promo++;
+  }
+  ok(done > 10 && promo === done && turn > 3, `bitdi ${done}, yüksəliş ${promo}, tərəf dəyişən ${turn}`);
+});
+test("kriminal hadisələr: hər seçim düzgün mətn verir, ailə və vicdan zəncirləri işləyir", () => {
+  const evs = S.Interp.lib.filter(e => /^(mob_|kor_)/.test(e.id)); ok(evs.length >= 40, "kriminal hadisə azdır: " + evs.length);
+  let tried = 0, okCond = 0; const seenAct = new Set();
+  evs.forEach((e, k) => e.ch.forEach((c, i) => {
+    S.newLife("Hadisə", k % 2 ? "q" : "k", "Bakı", "polis", 270000 + k * 7 + i); while (S.P.age < 45 && S.P.alive) S.playYear(); if (!S.P.alive) return;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.yearEvents = []; S.P.money = 90000;
+    if (!S.person("həyat yoldaşı")) S.addPerson("həyat yoldaşı", S.P.g === "k" ? "q" : "k", 43); if (!S.people("uşaq").some(x => x.age >= 17)) S.addPerson("uşaq", "k", 18); S.addPerson("uşaq", "q", 9);
+    if (!S.person("ana")) S.addPerson("ana", "q", 68);
+    const uc = /agent/.test(e.id) && e.id !== "mob_agent_qisas";
+    if (e.id === "mob_gizli_agent") { S.startJob("polis", 1); }
+    else if (/^mob_(siyaset|tehdid)/.test(e.id) || e.id === "kor_jurnalist") { S.polJoin("ireli"); S.setOffice("meclis"); }
+    if (!/^(mob_qapi|mob_gizli_agent|mob_siyaset)/.test(e.id) && e.id !== "mob_siyaset_2") { if (uc) S.startJob("polis", 1); S.mobJoin(uc ? { uc: true, rank: 1 } : {}); S.mobRank(e.id === "mob_taxt" ? 2 : e.id === "mob_rutbe_2" ? 1 : e.id === "mob_rutbe_1" ? 0 : 2); }
+    if (e.id === "mob_rutbe_1" && S.P.mob) S.P.mob.rank = 0;
+    const M = S.P.mob; if (M) { M.rivals[0].feud = 2; M.ev = 120; M.pending = [3000]; M.trace = { t: "Test işi", crime: "ogurluq", p: 0.5 }; M.ops = 2; }
+    for (const f of ["mob_yalan", "mob_ana_soz", "mob_borclu", "mob_dost_soz", "qurbet", "mob_taniq"]) S.P.flags[f] = S.P.age;
+    S.P.bribe = { given: 1, gsum: 100, taken: 3, tsum: 9000, exposed: 0 };
+    S.P.npcFlags.mob_xain = (S.crew()[0] || {}).id; S.P.npcFlags.mob_kid = (S.people("uşaq")[0] || {}).id;
+    if (e.id === "mob_taniq_teklif") S.P.legal.case = { type: "deste", day: S.P.day, age: S.P.age };
+    if (/^mob_(kecmis|agent_qisas)$/.test(e.id) && M) { M.exit = { how: e.id === "mob_kecmis" ? "terk" : "agent", age: S.P.age }; }
+    if (e.prison) { S.P.legal.prison = { start: S.P.day, end: S.P.day + 900, years: 3, released: false, behavior: 50 }; }
+    if (e.id === "mob_usaq_sual") { for (const x of S.people("uşaq")) x.age = 9; }
+    tried++;
+    if (!S.Interp.check(e.cond) || !S.Interp.check(c.cond)) return; okCond++;
+    const text = S.Interp.text(e.t), r = S.Interp.choose(e, c);
+    for (const t of [text, r.text, S.Interp.text(c.t)]) ok(t && !/\{[^}]+\}|undefined|NaN|(^|\s)\?(\s|$)/.test(t), `pis mətn [${e.id}.${i}]: ${t}`);
+    ok(S.P.sched.every(x => isFinite(x.day)), `planlanan gün səhvdir [${e.id}.${i}]`);
+    for (const st of [...(c.do || []), ...((c.odds || []).flatMap(o => o.do || []))]) for (const kk of Object.keys(st)) seenAct.add(kk);
+  }));
+  ok(okCond / tried > 0.85, `şərti ödənən seçimlər azdır: ${okCond}/${tried}`);
+  console.log(`      (${evs.length} kriminal hadisə, ${okCond}/${tried} seçim yoxlandı)`);
+});
+// ---------- investigations (js/case.js) ----------
+const casePolice = (seed, lv = 2) => { S.newLife("Müstəntiq", "k", "Bakı", "polis", seed); S.P.age = 30; S.P.army = { done: true, months: 0 }; S.P.yearEvents = []; S.startJob("polis", lv); S.P.acts = 99; return S.P; };
+const caseSolveAll = c => { // a player who gathers every card (no peeking at the hidden culprit)
+  S.P.acts = 99; for (let k = 0; k < 40; k++) { const st = S.caseSteps(c); if (!st.length) break; const x = st[0]; S.caseDo(c, x.k, x.i); S.P.acts = 99; }
+};
+// picks the accused only from what the board shows: a statement placed at the scene by a trace, or two statements that disagree
+const caseDeduce = c => { const ids = c.found.slice(); for (const a of ids) for (const b of ids) if (a < b) S.caseCompare(c, a, b); const hits = c.suspects.map((s, i) => i).filter(i => (c.facts[i] || {}).scene); return hits; };
+test("araşdırma: 6+ iş şablonu, generator seed-ə bağlıdır və hər seed fərqli iş verir", () => {
+  const T = S.CASES.detective; ok(T.length >= 6, "şablon azdır: " + T.length);
+  let diff = 0;
+  for (const t of T) for (let seed = 1; seed <= 25; seed++) {
+    const a = JSON.stringify(S.caseGen(t.id, seed)), b = JSON.stringify(S.caseGen(t.id, seed)); eq(a, b, "eyni seed fərqli iş verdi: " + t.id);
+    const g = S.caseGen(t.id, seed); ok(g.suspects.length >= 3 && g.suspects.length <= 5, "şübhəli sayı: " + g.suspects.length);
+    ok(new Set(g.suspects.map(s => s.name)).size === g.suspects.length && new Set(g.suspects.map(s => s.attr)).size === g.suspects.length, "adlar/atributlar təkrarlanır: " + t.id);
+    ok(g.culprit !== g.herring && g.suspects.every(s => s.motive && s.place), "rollar səhvdir");
+    ok(!/undefined|NaN|\{\w+\}/.test(a), "pis mətn: " + t.id + " " + a.slice(0, 200));
+    if (JSON.stringify(S.caseGen(t.id, seed + 1000).suspects) !== JSON.stringify(g.suspects)) diff++;
+  }
+  ok(diff >= T.length * 25 - 2, "fərqli seed-lər eyni iş verir: " + diff);
+});
+test("araşdırma: dəlil toplayıb ziddiyyəti tapan işi həll edir; iş məntiqlə həll olunandır", () => {
+  let unique = 0, total = 0;
+  for (const t of S.CASES.detective) for (let seed = 1; seed <= 15; seed++) {
+    casePolice(700 + seed); const c = S.caseOpen(t.id, { seed: 5000 + seed, role: "polis" }); caseSolveAll(c);
+    const hits = caseDeduce(c); total++; if (hits.length === 1 && hits[0] === c.culprit) unique++;
+    ok(S.caseStrength(c, c.culprit) > S.caseStrength(c, c.herring), "əsl günahkarın sübutu yalançı izdən zəif çıxdı: " + t.id);
+  }
+  eq(unique, total, "lövhədəki məlumatla günahkar birmənalı tapılmır");
+  casePolice(42); const c = S.caseOpen("bag_evi", { seed: 77, role: "polis" }); const C = S.caseState();
+  const acts0 = S.P.acts; S.caseDo(c, "scene"); eq(S.P.acts, acts0 - 1, "addım fəaliyyət xərcləmir"); S.P.acts = 0; ok(S.caseDo(c, "tech").none, "fəaliyyətsiz addım atıldı");
+  caseSolveAll(c); const rep0 = C.rep, perf0 = S.P.job.perf, lvA = S.P.job.lv; caseDeduce(c);
+  const r = S.caseAccuse(c, c.culprit); ok(r.win, "doğru ittiham qəbul olunmadı: " + r.text);
+  ok(!C.active.includes(c) && C.done.some(d => d.id === c.id && d.outcome === "həll"), "iş həll olunmuş kimi saxlanmadı");
+  ok(C.rep > rep0 && (S.P.job.perf >= perf0 || S.P.job.lv > lvA), "nüfuz/performans artmadı"); ok(S.P.stats.casesSolved >= 1, "statistika");
+  const B = S.caseBook(); ok(B && B.cases.some(x => /həll olundu/.test(x.t)), "həyat kitabında 'Həll etdiyim işlər' yoxdur");
+  ok(S.openThreads().every(x => !/Bağ evində/.test(x.text)), "bağlanmış iş gözlənilənlərdə qaldı");
+  const c2 = S.caseOpen("zerger", { seed: 3, role: "polis" }); ok(S.openThreads().some(x => x.text.includes(c2.title)), "aktiv iş Gözlənilənlərdə görünmür");
+});
+test("araşdırma: səhv ittiham günahsızı həbs edir, həqiqət illər sonra üzə çıxır — karyera və vicdan", () => {
+  let c, r, seed = 0;
+  do { casePolice(900 + seed); c = S.caseOpen("bag_evi", { seed: 300 + seed, role: "polis" }); caseSolveAll(c); caseDeduce(c); r = S.caseAccuse(c, c.herring); seed++; } while (S.caseState().done[0].outcome !== "səhv" && seed < 60);
+  const C = S.caseState(), d = C.done[0]; eq(d.outcome, "səhv", "günahsız heç vaxt məhkum olunmadı"); ok(/Mən etməmişəm/.test(r.text), "hökm mətni");
+  ok(S.caseBook().cases[0].t.includes("həll olundu"), "oyunçu əvvəlcə həqiqəti bilməməlidir");
+  const lv0 = S.P.job.lv, rep0 = C.rep; S.P.st.health = 100;
+  for (let q = 0; q < 44 && !d.revealed; q++) { S.P.yearEvents = []; S.P.sched = []; S.P.st.health = 100; S.advanceQuarter(); }
+  ok(d.revealed, "həqiqət 11 ildə üzə çıxmadı");
+  ok(C.rep < rep0, "nüfuz düşmədi"); ok(!S.P.job || S.P.job.id !== "polis" || S.P.job.lv < lv0 || S.P.job.perf < 60, "karyera zərbəsi yoxdur");
+  ok((S.P.mem || []).some(m => m.tag.startsWith("gunahsiz_") && m.feel < 0), "vicdan xatirəsi yazılmadı");
+  const m = C.inbox.find(x => x.choices); ok(m, "seçimli xəbər yoxdur"); const res = S.caseInboxChoose(m.id, "uzr"); ok(res.text && !C.inbox.includes(m), "üzr seçimi işləmir");
+  ok(/günahsız yatdı/.test(S.caseBook().cases[0].t), "kitabda həqiqət görünmür");
+  // a journalist publishing about the wrong person pays for libel
+  S.newLife("Jurnalist", "q", "Bakı", "polis", 4444); S.P.age = 30; S.startJob("jurnalist", 1); S.P.money = 50000;
+  const j = S.caseOpen("saxta_derman", { seed: 9, role: "jurnalist" }); const m0 = S.P.money; const rj = S.caseAccuse(j, j.herring);
+  ok(S.P.money < m0 && /təzminat/.test(rj.text) && S.caseState().done[0].outcome === "böhtan", "böhtanın nəticəsi yoxdur");
+});
+test("araşdırma: rüşvət dilemması, zəncirli iş, köhnə yaddaşda P.cases olmadan çökmür", () => {
+  casePolice(1212, 3); const c = S.caseOpen("korpu_tender", { seed: 21, role: "polis" }); caseSolveAll(c); caseDeduce(c);
+  ok(c.bribe && c.bribe.open && c.bribe.amount > 0, "rüşvət təklifi gəlmədi");
+  const m0 = S.P.money; S.caseBribe(c, true); ok(S.P.money > m0 && S.caseState().done[0].outcome === "ört-basdır" && S.caseState().later.some(x => x.k === "bribe"), "rüşvətin gecikmiş riski yoxdur");
+  casePolice(1213, 3); const c2 = S.caseOpen("korpu_tender", { seed: 22, role: "polis" }); caseSolveAll(c2); caseDeduce(c2); S.caseBribe(c2, false);
+  ok(S.caseStrength(c2, c2.culprit) >= 4, "rədd edilən rüşvət sübut olmadı"); ok(S.caseAccuse(c2, c2.culprit).win, "həll olunmadı");
+  ok(S.caseState().queue.some(q => q.tpl === "sebeke_basi"), "davam işi planlanmadı");
+  // an old save: no P.cases at all, or a half-written one
+  for (const bad of [undefined, null, {}, { active: [] }]) {
+    S.newLife("Köhnə", "k", "Bakı", "polis", 31337); while (S.P.age < 24) S.playYear();
+    S.P.cases = bad; if (bad === undefined) delete S.P.cases;
+    const L = S.migrateLife(JSON.parse(JSON.stringify(S.P))); S.P = L;
+    ok(Array.isArray(S.openThreads()), "gözlənilənlər çökdü"); ok(S.caseBook() === null, "boş kitab bölməsi");
+    S.P.army = { done: true, months: 0 }; S.startJob("polis", 1); for (let y = 0; y < 3 && S.P.alive; y++) S.playYear();
+    ok(Array.isArray(S.caseState().active), "P.cases bərpa olunmadı");
+  }
+});
+test("elm: hipotez, dizayn, rəqəmləri oxumaq, nəşr, qrant, saxtakarlıq və illər sonra tanınma", () => {
+  eq(S.labVerdict({ mC: 30, mT: 34, eC: 1, eT: 1 }), "real"); eq(S.labVerdict({ mC: 30, mT: 30.5, eC: 1, eT: 1 }), "none"); eq(S.labVerdict({ mC: 30, mT: 31.5, eC: 1, eT: 1 }), "unclear");
+  let pubs = 0, wrongCaught = 0, frauds = 0, recog = 0;
+  for (let s = 0; s < 30; s++) {
+    S.newLife("Alim", s % 2 ? "q" : "k", "Bakı", "hekim", 8800 + s); S.P.age = 32; S.P.army = { done: true, months: 0 }; S.startJob(s % 3 ? "alim" : "hekim", 1); S.P.money = 20000; S.P.acts = 9;
+    const O = S.labOffers(); ok(O.length === 3 && O.every(o => ["zəif", "orta", "güclü"].includes(o.hint)), "hipotez təklifi");
+    eq(JSON.stringify(S.labOffers()), JSON.stringify(O), "təkliflər ekranı açanda dəyişir");
+    const r = S.labStart(0, { sample: "l", control: true, blind: true }); ok(!r.none, r.text); ok(S.openThreads().some(t => /Eksperiment/.test(t.text)), "eksperiment gözlənilənlərdə yoxdur");
+    S.labWork();
+    for (let q = 0; q < 6 && S.caseState().lab.proj.stage === "run"; q++) { S.P.yearEvents = []; S.advanceQuarter(); }
+    const p = S.caseState().lab.proj; eq(p.stage, "results", "nəticə gəlmədi");
+    const right = S.labVerdict(p.res), wrong = right === "real" ? "none" : "real";
+    if (S.labInterpret(wrong).wrong) wrongCaught++;
+    S.labInterpret(right);
+    if (right === "real") pubs++; else if (s % 2) { S.labPublish(true); frauds++; } else S.labNull(true);
+    if (S.caseState().later.some(x => x.k === "recog")) recog++;
+  }
+  eq(wrongCaught, 30, "səhv oxunuş tutulmadı"); ok(pubs > 3, "heç bir real effekt tapılmadı: " + pubs);
+  ok(frauds > 0 && recog >= 0, "saxtakarlıq yolu");
+  // a fraud is eventually exposed over a long career
+  let exposed = 0;
+  for (let s = 0; s < 20; s++) { S.newLife("Saxta", "k", "Bakı", "hekim", 6100 + s); S.P.age = 35; S.startJob("alim", 1); S.P.acts = 9; S.labStart(0, { sample: "s", control: false, blind: false }); const p = S.caseState().lab.proj; p.stage = "null"; S.labPublish(true);
+    for (let y = 0; y < 25 && S.P.alive; y++) { S.P.st.health = 100; for (let q = 0; q < 4; q++) { S.P.yearEvents = []; S.P.sched = []; S.advanceQuarter(); } } if (S.caseState().lab.pubs[0].exposed) exposed++; }
+  ok(exposed >= 5 && exposed < 20, "saxtakarlığın üzə çıxma tezliyi qeyri-realdır: " + exposed);
+  console.log(`      (30 layihə: ${pubs} real nəşr, ${frauds} saxta; 20 saxta karyeradan ${exposed}-i 25 ildə üzə çıxdı)`);
+});
 test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
-  const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0; const careers = {};
+  const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0, mobLives = 0, mobHigh = 0; const careers = {};
   const dreams = ["polis", "hekim", "futbolcu", "mugenni", "muellim", "proqramci", "biznes", "aktyor"];
   for (let i = 0; i < N; i++) {
     const P = S.playLife("Sim", i % 2 ? "q" : "k", dreams[i % 8], 100000 + i, 130, e => { tone[e.tone || "everyday"]++; seen.add(e.id); if (S.P.age <= 18) { kidAll++; if ((e.tone || "everyday") !== "everyday") kidSerious++; if (e.id.startsWith("arc_")) kidArcs++; } });
     ages += P.age; money.push(P.money); ok(Number.isInteger(P.fame), "şöhrət tam ədəd deyil: " + P.fame);
     for (const id of new Set([P.job && P.job.id, ...P.jobs.map(j => j.id)].filter(Boolean))) careers[id] = (careers[id] || 0) + 1;
     if (P.legal && P.legal.record && P.legal.record.some(r => r.verdict === "həbs")) jailedLives++;
+    if (P.mob) { mobLives++; if (P.mob.peak >= 2) mobHigh++; }
     if (P.age < 40) early++;
     if ([P.job && P.job.id, ...P.jobs.map(j => j.id)].includes(P.dream)) dream++;
   }
@@ -851,9 +1410,33 @@ test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   console.log(`      orta ömür ${Math.round(ages / N)}, median sərvət ${Math.round(money[N >> 1])} ₼, xəyal gerçəkləşdi ${Math.round(dream / N * 100)}%`);
   console.log(`      karyeralar: ${Object.entries(careers).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + " " + v).join(", ")}`);
   console.log(`      həbs yaşamış: ${jailedLives} həyat (bot cinayət təkliflərinin yarısını qəbul edir), 40 yaşdan əvvəl ölüm: ${early}`);
+  console.log(`      kriminal yol: ${mobLives} həyat dəstəyə düşdü (${mobHigh} sağ əl/baron)`); ok(mobLives >= 1 && mobLives <= N * 0.12, "kriminal yol balansı pozulub: " + mobLives);
   console.log(`      5–18 yaş: həyat başına ${(kidAll / N).toFixed(1)} hadisə, onlardan ${(kidSerious / N).toFixed(1)} ciddi (dramatik/nadir), ${(kidArcs / N).toFixed(1)} hekayə xətti fəsli`);
   console.log(`      ton: gündəlik ${pct("everyday")}% · dramatik ${pct("dramatic")}% · nadir ${pct("rare")}% (hədəf 60/30/10)`);
   console.log(`      heç görünməyən hadisələr (${never.length}): ${never.join(", ") || "yoxdur"}`);
+});
+
+test("səs modulu: brauzer/AudioContext olmayan mühitdə çökmür, ayarları saxlayır", () => {
+  const store = {}, c = { Math, Date, JSON, Object, Array, String, Number, setTimeout, clearTimeout,
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } } };
+  vm.createContext(c); vm.runInContext(read("js/sound.js") + "\nglobalThis.Sound = Sound;", c);
+  const Snd = c.Sound;
+  for (const id of [...Snd.FX, "yoxdur"]) Snd.play(id);
+  Snd.result([["happy", 5], ["money", -10]]); Snd.stage(70); Snd.mood("end"); Snd.settings(); Snd.book(null);
+  eq(Snd.ready, false, "AudioContext yaranmamalı idi");
+  Snd.set("music", false); Snd.set("vol", 3);
+  eq(JSON.parse(store["heyat-sound"]).music, false); eq(Snd.get("vol"), 1, "səviyyə 0–1 aralığında");
+  ok(Snd.button().includes("data-sound-settings"));
+  // the global sandbox (with the real game files) also loads it without errors
+  vm.runInContext(read("js/sound.js"), S);
+});
+test("səs modulu: mərhələ musiqisi və muğam ladları", () => {
+  const c = { Math, JSON, Object }; vm.createContext(c); vm.runInContext(read("js/sound.js") + "\nglobalThis.Sound = Sound;", c);
+  const Snd = c.Sound;
+  eq(Snd.stageMood(6), "child"); eq(Snd.stageMood(20), "youth"); eq(Snd.stageMood(45), "adult"); eq(Snd.stageMood(75), "old");
+  for (const [k, m] of Object.entries(Snd.MOODS)) ok(Snd.MODES[m.mode], k + ": lad yoxdur");
+  for (const [k, sc] of Object.entries(Snd.MODES)) { eq(sc[0], 0, k); eq(sc[sc.length - 1], 1200, k); ok(sc.every((x, i) => !i || x > sc[i - 1]), k + " artan deyil"); }
+  ok(Snd.MODES.shur.includes(150) && Snd.MODES.segah.includes(150), "muğam intervalı (3/4 ton) yoxdur");
 });
 
 console.log(`\n${passed} keçdi, ${failed} uğursuz`);

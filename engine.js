@@ -89,6 +89,8 @@ function newLife(name, gender, city, dream, seed, bdate) {
   for (let i = 0; i < sib; i++) { const g = pick(["k", "q"]); P.people.push(newPerson(g === "k" ? "qardaş" : "bacı", g, rnd(1, 12))); }
   log(`${name} ${city} şəhərində doğuldu. Anası ${who("ana")} (${person("ana").job.toLowerCase()}), atası ${who("ata")} (${person("ata").job.toLowerCase()}).`, 0);
   log(`İndi ${name} 5 yaşındadır və bağçaya gedir. Böyüyəndə ${dreamName()} olmaq istəyir.`);
+  if (typeof Meta !== "undefined" && !save.off) Meta.onNewLife(); // goals, achievements (js/meta.js)
+  if (typeof surpriseInit === "function") surpriseInit(); // hidden threads of a life (js/surprise.js)
   save();
 }
 const dreamName = () => (DREAMS.find(d => d.id === P.dream) || {}).t?.toLowerCase() || "?";
@@ -237,6 +239,8 @@ function advanceQuarter() {
   P.q = (P.q || 0) + 1; P.acts = QUARTER_ACTS;
   P.day = Math.max(P.day, quarterStart(P.q));
   const msgs = []; armyTick(msgs); familyTick();
+  if (typeof kesfQuarter === "function") kesfQuarter(msgs); // expeditions on the road (js/expedition.js)
+  if (typeof caseQuarter === "function") caseQuarter(); // investigations and research (js/case.js)
   if (P.alive) { P.yearEvents.push(...Interp.takeScheduled(quarterEnd())); P.yearEvents.sort((a, b) => a.day - b.day); }
   save(); return { birthday: false, msgs };
 }
@@ -248,6 +252,8 @@ function openThreads() {
   if (inPrison()) out.push({ icon: "🔒", text: "Azadlıq", months: m(P.legal.prison.end) });
   if (P.dekret && !P.dekret.back) out.push({ icon: "👶", text: "İşə qayıdış", months: m(P.dekret.until) });
   if (P.pres && !P.pres.ended) out.push({ icon: "🏛️", text: "Prezidentlik müddətinin sonu", months: m(P.pres.until) });
+  if (typeof kesfThreads === "function") out.push(...kesfThreads());
+  if (typeof caseThreads === "function") out.push(...caseThreads()); // open cases, experiments, grants (js/case.js)
   for (const s of P.sched) { const e = Interp.byId(s.event); if (e && e.teaser && s.day - P.day < 1100) out.push({ icon: e.icon || "⏳", text: Interp.text(e.teaser), months: m(s.day) }); }
   return out.sort((a, b) => a.months - b.months).slice(0, 6);
 }
@@ -290,6 +296,9 @@ function ageUp() {
   polTick(msgs);
   itemsTick(msgs);
   fallTick(msgs); // habits and the slide (js/fall.js)
+  if (typeof kesfYear === "function") kesfYear(msgs); // expeditions, curses (js/expedition.js)
+  if (typeof engYear === "function") engYear(msgs); // designs that age, patents, startup (js/engineer.js)
+  if (typeof crimeTick === "function") crimeTick(msgs); // the criminal world, bribes (js/crime.js)
   (P.snap = P.snap || []).push({ a: P.age, h: P.st.happy, he: P.st.health, m: Math.round(P.money), f: Math.round(P.fall || 0) }); // for the life book
   // family members aging / death
   peopleTick(msgs);
@@ -302,6 +311,7 @@ function ageUp() {
   if (P.soc && P.fame > 20) { P.soc.followers += Math.round(P.fame * P.fame * rnd(1, 3)); P.stats.maxFollowers = Math.max(P.stats.maxFollowers, P.soc.followers); }
   // death check
   deathCheck();
+  if (typeof caseQuarter === "function") caseQuarter(); // investigations and research (js/case.js)
   // events
   const n = P.age < 12 ? 2 : rnd(2, 3);
   // events happen on dates spread across the coming year; time only moves forward
@@ -310,6 +320,7 @@ function ageUp() {
   const days = ids.map(() => rnd(P.day, next)).sort((a, b) => a - b);
   P.yearEvents = ids.map((id, i) => ({ id, day: days[i] }));
   if (P.alive) { P.yearEvents.push(...Interp.takeScheduled(quarterEnd())); P.yearEvents.sort((a, b) => a.day - b.day); } // story steps due in the first quarter
+  if (typeof Meta !== "undefined" && !save.off) Meta.onYear(); // goals, achievements (js/meta.js)
   save();
   return msgs;
 }
@@ -488,8 +499,9 @@ function deathCheck() {
 function die(cause) {
   P.alive = false; P.cause = cause; P.deathDay = P.day;
   afterYears(); // the family's next years are fixed at the moment of death (js/kin.js)
+  if (typeof Meta !== "undefined" && !save.off) Meta.onDeath();
   log(`🕊️ ${P.name} ${P.age} yaşında dünyasını dəyişdi (${cause}).`);
-  if (typeof DB !== "undefined") DB.archive(Object.assign({ id: P.id, birth: P.birth, deathDay: P.day, city: P.city, log: P.log }, lifeSummary())).catch(() => {});
+  if (typeof DB !== "undefined" && !save.off) DB.archive(Object.assign({ id: P.id, birth: P.birth, deathDay: P.day, city: P.city, log: P.log }, lifeSummary())).catch(() => {});
   save(true);
 }
 // "Geridə qalanlar": facts from the save only — no invented relatives or events
@@ -731,7 +743,7 @@ function buyItem(it, credit) {
 }
 
 // ---------- save / load (js/db.js) ----------
-function save(now) { if (P && typeof DB !== "undefined") DB.saveLife(P, now); }
+function save(now) { if (P && !save.off && typeof DB !== "undefined") DB.saveLife(P, now); } // save.off: a "what if" simulation (js/surprise.js)
 async function loadLife(id) { const L = await DB.loadLife(id); P = L ? migrateLife(L) : null; return P; }
 // bring an older save up to the current life format (never loses data)
 function migrateLife(L) {
@@ -809,6 +821,7 @@ function recordChoice(eventId, choiceIdx, outcome, text) {
   const row = { day: P.day, age: P.age, e: eventId, c: choiceIdx, o: outcome };
   P.hist.push(row);
   if (typeof DB !== "undefined") DB.addHistory(Object.assign({ lifeId: P.id, seq: P.hist.length, result: text }, row));
+  if (typeof Meta !== "undefined" && !save.off) Meta.onChoice();
 }
 // university entrance exam (from the "imtahan" event)
 function examTry(fid) {
