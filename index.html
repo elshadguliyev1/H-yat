@@ -43,6 +43,7 @@
 <script src="js/fall.js"></script>
 <script src="js/book.js"></script>
 <script src="js/soul.js"></script>
+<script src="js/sound_state.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/scene.js"></script>
@@ -250,7 +251,7 @@ function showNextEvent() {
   const choices = Interp.choicesOf(e);
   const tone = /kom_|yumor/.test(e.id) || e.cat === "yumor" ? "joy" : e.tone === "rare" ? "rare" : e.tone === "dramatic" ? "dramatic" : "everyday";
   const s = sheet(`<div class="ribbon"><span>${{ joy: "Gülməli an", rare: "Nadir an", dramatic: "Taleyüklü an", everyday: "Həyatdan bir an" }[tone]}</span></div>${eventArt(e)}<div class="big" aria-hidden="true">${e.icon || "✨"}</div><div class="age-tag">${Cal.fmtMonth(P.day)} · ${P.age} yaş</div><p class="q">${esc(text)}</p><div class="choices">${choices.map((c, i) => `<button data-i="${i}">${esc(Interp.text(c.t))}</button>`).join("")}</div>`, "t-" + tone);
-  typeof Sound !== "undefined" && Sound.play("ev_" + tone);
+  typeof Sound !== "undefined" && Sound.play("ev_" + tone, e);
   Motion.eventIn(s.el, tone);
   s.el.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, c = choices[i];
@@ -602,7 +603,7 @@ function doAction(a) {
   if (a.special === "crime") return crimeAction(a); // js/crime.js
   const tired = fatigue(a.id);
   if (!useAct(actDays(a), a.id)) return;
-  typeof Sound !== "undefined" && Sound.play("action");
+  typeof Sound !== "undefined" && Sound.play("action", a);
   const changes = apply(a.fx ? tireFx(softenFx(a.fx()), tired) : {});
   if (a.cost && P.age >= 18) { P.money -= a.cost; changes.push(["money", -a.cost]); } // children: parents pay
   const text = typeof a.r === "function" ? a.r() : a.r;
