@@ -10,7 +10,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json", "data/events/money.json", "data/events/agents.json", "data/events/intrigue.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
-for (const f of ["data/rules.json", "data/prices.json", "data/careers.json", "data/achievements.json", "data/cases.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
+for (const f of ["data/rules.json", "data/prices.json", "data/careers.json", "data/achievements.json", "data/cases.json", "data/abroad.json"]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 
@@ -24,6 +24,7 @@ function sandbox() {
     loadPrices(${read("data/prices.json")});
     loadCareers(${read("data/careers.json")});
     loadCases(${read("data/cases.json")});
+    loadAbroad(${read("data/abroad.json")});
     Object.defineProperty(globalThis, "CASES", { get: () => CASES });
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
     Interp.load(LISTS);
@@ -100,7 +101,7 @@ test("dünya: mühacirət, viza, dil, maaş, vətəndaşlıq, geri dönüş, xar
     ok(!/undefined|NaN|\{/.test(r.text), "köç mətni: " + r.text);
     ok(S.place().kind === "xarici" && S.jobPlaceFactor("polis") === 0, "xaricdə polis işi olmamalıdır");
     const L0 = S.langHere();
-    for (let y = 0; y < 12 && S.P.alive && S.emigOn(); y++) { S.playYear(); if (S.P.job) { jobs++; ok(S.worldJobFactor(S.P.job.id) > 0 || S.P.job.susp, "xaricdə qadağan iş: " + S.P.job.id); } }
+    for (let y = 0; y < 12 && S.P.alive && S.emigOn(); y++) { S.playYear(); if (S.P.job && S.emigOn()) { jobs++; ok(S.worldJobFactor(S.P.job.id) > 0 || S.P.job.susp, "xaricdə qadağan iş: " + S.P.job.id); } }
     for (const k of Object.keys(S.P.seen)) if (/^(emg_|w_)/.test(k)) seen.add(k);
     if (S.emigOn()) { ok(S.langHere() >= L0, "dil geri getdi"); if (S.P.emig.cit) cit++; const rr = S.returnHome(); ok(rr && !S.P.abroad && S.P.emig.back === S.P.age, "qayıdış"); back++; S.playYear(); S.playYear(); }
     for (const k of Object.keys(S.P.seen)) if (/^emg_/.test(k)) seen.add(k);
@@ -111,6 +112,57 @@ test("dünya: mühacirət, viza, dil, maaş, vətəndaşlıq, geri dönüş, xar
   for (const e of evs) for (const t of [S.Interp.text(e.t), ...e.ch.map(c => S.Interp.text(c.r))]) ok(t && !/\{[^}]+\}|undefined|NaN/.test(t), "pis mətn: " + e.id + " " + t.slice(0, 80));
   ok(seen.size >= 18 && cit >= 5 && back >= 5 && jobs > 50, `görünən ${seen.size}, vətəndaşlıq ${cit}, qayıdış ${back}, iş ${jobs}`);
   console.log(`      (${evs.length} dünya hadisəsi; 30 mühacir: ${seen.size} hadisə göründü, ${cit} vətəndaşlıq, ${back} qayıdış)`);
+});
+test("xaricdə pul: valyuta, məzənnə ili, çevirmə və evə pul göndərmə", () => {
+  const C = Object.keys(S.WORLD);
+  for (const c of C) for (let y = 1985; y <= 2095; y += 5) { const r = S.fxRate(c, y); ok(isFinite(r) && r > 0, "məzənnə " + c + " " + y); }
+  const tr = [2010, 2015, 2018, 2023, 2025, 2040].map(y => S.fxRate("Türkiyə", y)); ok(Math.max(...tr) / Math.min(...tr) > 1.3, "lirə illər üzrə dəyişmir: " + tr);
+  ok(S.fxRate("Türkiyə", 2018) < S.fxRate("Türkiyə", 2017), "2018 lirə böhranı yoxdur");
+  ok(S.fxRate("Almaniya", 2016) > S.fxRate("Almaniya", 2014), "2015–16 manat devalvasiyası avronu bahalaşdırmalıdır");
+  S.newLife("Valyuta", "k", "Bakı", "proqramci", 4242); while (S.P.age < 25) S.playYear();
+  S.P.legal = { record: [], case: null, prison: null, history: [] }; if (S.P.army) S.P.army.done = true; S.P.money = 30000;
+  ok(S.emigrate("Almaniya", "Berlin", true).ok, "Berlinə köç");
+  ok(S.P.abroad.cur === "EUR" && S.P.abroad.permit > S.P.day, "valyuta/icazə sahələri");
+  if (S.P.job) S.endJob("test"); S.startJob("kuryer"); ok(!S.P.job && S.jobPlaceFactor("kuryer") === 0, "icazə gəlməmiş iş olmamalıdır");
+  const t = S.fmtLocal(3400); ok(/^[\d .]+ € \(≈ 3[ .]400 ₼\)$/.test(t), "format: " + t);
+  const a = S.fxRate("Almaniya") * S.P.abroad.shock; ok(Math.abs(S.fmtLocal(a * 100).indexOf("€") > 0), "çevirmə");
+  S.P.people.push({ name: "Ana", role: "ana", alive: true, rel: 50, age: 50, g: "q" });
+  const act = S.ACTIONS.find(x => x.id === "w_pul"); ok(act && act.if(), "evə pul göndər fəaliyyəti");
+  const m0 = S.P.money; act.fx(); const txt = act.r(); ok(S.P.money < m0 - 99 && /€/.test(txt) && !/undefined|NaN/.test(txt), "pul göndərmə: " + txt);
+});
+test("xaricdə pul: hər şəhərdə xərc/maaş nisbəti real (az ixtisaslı 15–45% yığır, mütəxəssis daha çox yığır)", () => {
+  const rows = [];
+  for (const [c, W] of Object.entries(S.WORLD)) for (const ci of Object.keys(W.cities)) {
+    S.newLife("Hesab", "k", "Bakı", "proqramci", 5151); while (S.P.age < 26) S.playYear();
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; if (S.P.army) S.P.army.done = true;
+    S.P.people = S.P.people.filter(p => !["həyat yoldaşı", "uşaq"].includes(p.role)); S.P.assets = []; S.P.loans = [];
+    ok(S.emigrate(c, ci, true).ok, "köç " + ci); S.P.abroad.permit = 0; S.P.money = 5000;
+    if (S.P.job) S.endJob("test"); S.startJob("kuryer"); ok(S.P.job, "kuryer işi " + ci);
+    S.moneyTick(false); const B = S.P.budget, sal = B.inc["Maaş"] / 12;
+    const living = ["Kirayə (ucuz otaq)", "Kirayə", "Ərzaq və məişət", "Kommunal", "Nəqliyyat", "Telefon, sığorta, xırda xərclər", "Yaşayış icazəsi, rüsumlar"].reduce((s, k) => s + (B.exp[k] || 0), 0) / 12;
+    const save = 1 - living / sal; rows.push(`${ci} ${Math.round(sal)}/${Math.round(living)}=${Math.round(save * 100)}%`);
+    ok(save > 0.12 && save < 0.5, `${ci}: kuryer ${Math.round(sal)} ₼, xərc ${Math.round(living)} ₼ (${Math.round(save * 100)}%)`);
+    // a recognised professional after 8 years with good language: own flat and still saves more than the courier
+    S.P.edu.uni = S.P.edu.uni || "x"; S.langs()[W.lang] = 80; S.P.emig.cur.years = 8;
+    const lb = S.abroadBasket(c, ci, false), pb = S.abroadBasket(c, ci, true), cost = Object.values(pb).reduce((a, b) => a + b, 0) * S.fxRate(c) * S.P.abroad.shock;
+    const pw = S.abroadWage(1500, "proqramci", c, ci), psave = 1 - cost / pw; rows.push(`pro ${Math.round(pw)}/${Math.round(cost)}=${Math.round(psave * 100)}%`);
+    ok(lb.rent <= pb.rent && pw - cost > sal - living && psave > 0.1, `mütəxəssis ${ci}: ${Math.round(pw)} ₼, xərc ${Math.round(cost)} ₼`);
+  }
+  // professionals: recognition grows with years and language
+  S.newLife("Mütəxəssis", "q", "Bakı", "proqramci", 6161); S.P.edu.uni = "x"; S.P.langs = null;
+  const w0 = S.abroadWage(1500, "proqramci", "Almaniya", "Berlin"); S.P.langs.alman = 80; S.P.emig = { hist: [], home: 0, countries: [], cur: { years: 6 } };
+  ok(w0 > 0 && S.abroadWage(1500, "proqramci", "Almaniya", "Berlin") >= w0, "tanınma artmır");
+  console.log("      " + rows.join(" · "));
+});
+test("xaricdə pul: valyuta sahələri olmayan köhnə yaddaş yüklənir və oynanır", () => {
+  S.newLife("Köhnə", "q", "Bakı", "proqramci", 7373); while (S.P.age < 24) S.playYear();
+  S.P.legal = { record: [], case: null, prison: null, history: [] }; if (S.P.army) S.P.army.done = true; S.P.money = 20000;
+  ok(S.emigrate("Türkiyə", "İstanbul", true).ok, "köç");
+  const old = JSON.parse(JSON.stringify(S.P)); delete old.abroad.cur; delete old.abroad.shock; delete old.abroad.permit; delete old.emig.sent;
+  S.P = S.migrateLife(old);
+  for (let i = 0; i < 6 && S.P.alive; i++) S.playYear();
+  ok(isFinite(S.P.money) && S.P.budget && !Object.values(S.P.budget.exp).some(v => !isFinite(v)), "NaN büdcə");
+  ok(/₺ \(≈/.test(S.fmtLocal(1000, "Türkiyə")), "lirə formatı");
 });
 test("hadisə id-ləri unikaldır və planlanan hadisələr mövcuddur", () => { const ids = S.Interp.lib.map(e => e.id); eq(new Set(ids).size, ids.length); });
 

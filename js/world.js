@@ -88,13 +88,113 @@ function worldPlace() {
   const L = langHere();
   return { kind: "xarici", cost: c.cost, wage: +(c.wage * (0.65 + 0.35 * Math.min(1, L / 80))).toFixed(3), d: c.d };
 }
-function worldJobFactor(id) {
+function worldJobFactor(id, raw) {
+  if (!raw && P.abroad && P.abroad.permit && P.day < P.abroad.permit && id !== "biznes") return 0; // waiting for the residence/work permit
   const tr = (CAREERS[id] || {}).track;
   if (["military", "law", "rescue", "politics", "detective"].includes(tr)) return 0; // a foreign state does not hire you
   const L = langHere(); let f = Math.min(1, 0.2 + L / 110);
   if (["medicine", "education", "media"].includes(tr)) f *= L >= 60 ? 0.6 : 0.15; // diploma recognition, the language of the trade
   if (["it", "engineering", "science"].includes(tr)) f = Math.min(1, f + 0.25); // skills that travel
   return f;
+}
+
+// ---------- money abroad (data/abroad.json) ----------
+// P.money stays in ₼ (game ₼ = 2025 prices). Abroad you earn and pay in the local currency: wages and costs come from
+// the city data (net, local, 2025), are turned into ₼ at the year's rate and shown as "1 700 € (≈ 3 270 ₼)".
+// The rate is a real exchange rate: nominal fx × local CPI ÷ Azerbaijan's CPI (so a falling lira really makes the
+// courier in Istanbul poorer in ₼), damped and clamped so a 2000 or 2080 life stays playable; after 2025 it drifts.
+// Shocks (crashes, strong years, the 2015 manat devaluation) multiply it. Without the data file the old multipliers stay.
+let ABROAD = null;
+function loadAbroad(d) {
+  ABROAD = d || null; if (!ABROAD) return;
+  for (const [c, a] of Object.entries(ABROAD.countries)) if (WORLD[c]) WORLD[c].cit = a.nat || 99; // naturalisation years from data
+}
+globalThis.loadAbroad = loadAbroad;
+const abC = c => ABROAD && ABROAD.countries[c || (P.abroad || {}).country] || null;
+const abCity = (c, ci) => { const a = abC(c); return a && a.cities[ci] || null; };
+function tableAt(t, y) { // log-linear between the table's years, flat before the first
+  const ks = Object.keys(t).map(Number).sort((a, b) => a - b);
+  if (y <= ks[0]) return t[ks[0]]; if (y >= ks[ks.length - 1]) return t[ks[ks.length - 1]];
+  for (let i = 1; i < ks.length; i++) if (y <= ks[i]) { const a = ks[i - 1], b = ks[i], f = (y - a) / (b - a); return Math.exp(Math.log(t[a]) * (1 - f) + Math.log(t[b]) * f); }
+}
+// ₼ (game) per 1 unit of local money in year y, before player-specific shocks
+function fxRate(country, y) {
+  const a = abC(country); if (!a) return 1; y = y ?? yearNow();
+  const base = a.fx["2025"]; let q;
+  if (y <= 2025) q = tableAt(a.fx, y) * tableAt(a.cpi, y) / (base * tableAt(ABROAD.az_cpi, y));
+  else q = Math.pow((1 + a.fx_drift / 100) * (1 + a.inflation / 100) / (1 + ABROAD.az_inflation / 100), y - 2025);
+  const sh = ((ABROAD.shocks || {})["*"] || {})[y] || 1, shc = ((ABROAD.shocks || {})[country] || {})[y] || 1;
+  return base * Math.max(0.7, Math.min(1.45, Math.pow(q, 0.6))) * sh * shc;
+}
+globalThis.fxRate = fxRate;
+const fxNow = c => fxRate(c) * (emigOn() && (!c || c === P.abroad.country) ? (P.abroad.shock || 1) : 1);
+const toAzn = (local, c) => local * fxNow(c);
+const toLocal = (azn, c) => azn / fxNow(c);
+const groupNum = v => Math.round(v).toLocaleString("az").replace(/,/g, " ");
+// what the price tag says in that year's money (local CPI back to 2000, inflation after 2025)
+function fmtLocal(azn, c) {
+  const a = abC(c); if (!a) return fmtMoney(azn);
+  const y = yearNow(), nom = y <= 2025 ? tableAt(a.cpi, y) : Math.pow(1 + a.inflation / 100, Math.min(65, y - 2025));
+  const v = toLocal(azn, c) * nom;
+  return `${v < 0 ? "−" : ""}${groupNum(Math.abs(v))} ${a.sym} (≈ ${fmtMoney(azn)})`;
+}
+globalThis.fmtLocal = fmtLocal;
+const LOW_TRACKS = ["plain", "unstable"];
+const lowJob = id => !id || LOW_TRACKS.includes((CAREERS[id] || {}).track) || (CAREERS[id] || {}).plain;
+// monthly ₼ for a job paying s at home: low-skill jobs follow the migrant wage, the rest the city average once
+// the diploma is recognised (grows with years and language)
+function abroadWage(s, id, country, city) {
+  const c = abCity(country, city); if (!c) return null;
+  const here = emigOn() && P.abroad.country === country, L = here ? langHere() : langOf(country), yrs = here ? ((P.emig || {}).cur || {}).years || 0 : 0, B = ABROAD.baku;
+  if (lowJob(id)) return toAzn(c.low, country) * Math.pow(Math.max(0.3, s / B.low), 0.4) * (0.85 + 0.15 * Math.min(1, L / 40));
+  const recog = P.edu && P.edu.uni ? Math.min(1.1, 0.55 + 0.08 * yrs + L / 250) : Math.min(0.9, 0.5 + 0.06 * yrs + L / 300);
+  return toAzn(c.avg, country) * Math.pow(Math.max(0.3, s / B.avg), 0.6) * recog;
+}
+globalThis.abroadWage = abroadWage;
+// a month of living (local money): a bed in a shared flat for migrant jobs, a flat of your own for the rest
+function abroadBasket(country, city, pro, fam) {
+  const c = abCity(country, city); if (!c) return null;
+  const own = pro || fam, room = own ? c.rent : Math.min(0.5 * c.rent, 0.25 * c.low), food = pro ? c.food : Math.min(c.food, 0.24 * c.low);
+  return { rent: Math.round(room), food: Math.round(food * (fam ? 1.6 : 1)), util: Math.round(own ? c.rent * 0.12 : Math.min(0.04 * c.rent, 0.03 * c.low)), transport: c.transport, misc: Math.round(pro ? c.avg * 0.08 : c.low * 0.06) };
+}
+globalThis.abroadBasket = abroadBasket;
+const basketSum = b => b.rent + b.food + b.util + b.transport + b.misc;
+// salaries abroad: the job's home pay → the city's wage (wrap; state jobs never run abroad)
+if (typeof salaryMonthly === "function") { const _sal = salaryMonthly; salaryMonthly = function () {
+  const r = _sal(); if (!r || !emigOn() || !ABROAD || !P.job || P.job.id === "biznes" || (P.team && P.team.contract)) return r;
+  const w = abroadWage(r / (place().wage || 1), P.job.id, P.abroad.country, P.abroad.city); return w == null ? r : Math.round(w * (P.age < 18 ? 0.5 : 1));
+}; }
+// living costs abroad replace the home lines (rent, food, utilities, transport, family share) with the city's
+if (typeof localCosts === "function") { const _lc = localCosts; localCosts = function (exp) {
+  if (!emigOn() || !ABROAD || !abCity(P.abroad.country, P.abroad.city)) return _lc(exp);
+  for (const k of LOCAL_COSTS) delete exp[k];
+  const co = P.abroad.country, fam = !!person("həyat yoldaşı"), pro = !!P.job && !P.job.susp && !lowJob(P.job.id) && salaryMonthly() > toAzn(abCity(co, P.abroad.city).low, co) * 1.3;
+  const b = abroadBasket(co, P.abroad.city, pro, fam), y = v => Math.round(toAzn(v, co) * 12);
+  exp[pro || fam ? "Kirayə" : "Kirayə (ucuz otaq)"] = y(b.rent); exp["Ərzaq və məişət"] = y(b.food); exp["Kommunal"] = y(b.util);
+  exp["Nəqliyyat"] = y(b.transport); exp["Telefon, sığorta, xırda xərclər"] = y(b.misc);
+  if (!(P.emig && P.emig.cit === co)) exp["Yaşayış icazəsi, rüsumlar"] = Math.round(toAzn(abC(co).permit_yearly, co)); // yearly
+  if (exp["Geyim və əyləncə"]) exp["Geyim və əyləncə"] = Math.round(exp["Geyim və əyləncə"] * 0.4); // the migrant saves to send home
+  if (exp["Uşaqlar (geyim, məktəb, dərnək)"]) exp["Uşaqlar (geyim, məktəb, dərnək)"] = Math.round(exp["Uşaqlar (geyim, məktəb, dərnək)"] * Math.max(1, toAzn(b.food, co) / 350));
+}; }
+// sending money home: the service decides the commission; a friend carrying cash is free but not always safe
+let lastSend = null;
+function sendHome() {
+  const co = P.abroad.country, a = abC(co), y = yearNow(), ru = co === "Rusiya" && y >= 2022;
+  const amt = Math.max(100, Math.min(Math.round(P.money * 0.3), Math.round(Math.max(salaryMonthly(), 600) * 0.5)));
+  const S = [["bank köçürməsi", 0.03, 15], ["pul köçürmə xidməti", ru ? 0.04 : 0.015, 3], ...(y >= 2012 && !ru ? [["kartdan karta tətbiqlə", 0.01, 0]] : []), ["tanış vasitəsilə nağd", 0, 0]];
+  const [name, pct, fix] = pick(S), fee = Math.round(amt * pct + fix * (a ? fxNow(co) / a.fx["2025"] : 1));
+  const lost = name.startsWith("tanış") && chance(0.08);
+  P.money -= amt + fee;
+  const who = P.people.find(p => p.alive && ["ana", "ata"].includes(p.role)) || P.people.find(p => p.alive && ["həyat yoldaşı", "qardaş", "bacı", "nənə", "baba"].includes(p.role));
+  if (who && !lost) { who.rel = clamp(who.rel + 5); if (typeof who.money === "number") who.money += amt; }
+  const E = emig(); E.sent = (E.sent || 0) + (lost ? 0 : amt); E.home = clamp(E.home - 3);
+  lastSend = { amt, fee, name, lost, who: who ? who.name : "ailə" };
+  return lost ? { happy: -4 } : { happy: rnd(2, 4) };
+}
+function sendText() {
+  const s = lastSend; if (!s) return "Evə pul göndərdin.";
+  if (s.lost) return `${fmtLocal(s.amt)} bir tanışla evə yolladın. Tanış “yolda itdi” dedi, telefonunu da söndürdü. Pul getdi.`;
+  return `${s.who} üçün ${fmtLocal(s.amt)} göndərdin (${s.name}). Komissiya: ${s.fee ? fmtLocal(s.fee) : "yoxdur"}. Axşam səsli mesaj gəldi: “Çatdı, bala. Özünü də unutma.”`;
 }
 
 // ---------- leaving ----------
@@ -110,7 +210,8 @@ function visaChance(country) {
 }
 function emigCost(country, city) {
   const W = WORLD[country], c = W.cities[city];
-  return Math.round(W.move * Math.sqrt(c.cost) + (person("həyat yoldaşı") ? W.move * 0.5 : 0) + people("uşaq").filter(k => k.alive && k.age < 18).length * W.move * 0.25);
+  const ab = abCity(country, city), fees = ab ? (abC(country).visa_fee + ab.rent * 2) * fxRate(country) : 0; // visa/permit fee + deposit and first month
+  return Math.round(W.move * Math.sqrt(c.cost) + fees + (person("həyat yoldaşı") ? W.move * 0.5 : 0) + people("uşaq").filter(k => k.alive && k.age < 18).length * W.move * 0.25);
 }
 function emigrate(country, city, free) {
   const W = WORLD[country]; if (!W || !W.cities[city]) return { text: "Belə yer yoxdur.", changes: [], ok: false };
@@ -126,7 +227,8 @@ function emigrate(country, city, free) {
   let jobNote = "";
   if (P.job && !P.job.susp && P.job.id !== "biznes") { const t = jobTitle(); endJob(wasAbroad ? "başqa ölkəyə köçdü" : "xaricə köçdü"); jobNote = ` ${t} işindən ayrıldın: orada iş axtarmalı olacaqsan.`; }
   if (!wasAbroad) for (const p of P.people.filter(x => x.alive && ["dost", "sevgili", "ana", "ata", "nənə", "baba", "qardaş", "bacı"].includes(x.role))) p.rel = clamp(p.rel - (p.role === "dost" ? 10 : p.role === "sevgili" ? 18 : 5));
-  P.abroad = { city, country, since: P.age, emig: true };
+  const AC = abC(country), cit = emig().cit === country;
+  P.abroad = { city, country, since: P.age, emig: true, cur: AC ? AC.cur : null, shock: 1, permit: AC && !cit ? P.day + AC.permit_days : 0 };
   E.cur = { country, city, age: P.age, years: 0 }; if (!E.countries.includes(country)) E.countries.push(country);
   E.home = wasAbroad ? E.home : 10; E.first = E.first ?? P.age;
   P.flags.muhacir = P.flags.muhacir ?? P.age;
@@ -134,7 +236,8 @@ function emigrate(country, city, free) {
   log(`✈️ ${W.flag} ${dat(city)} köçdü (${country}). Yeni ölkə, yeni dil, yeni həyat.`);
   for (const [ev, m] of [["emg_ilk_hefte", 1], ["emg_dil", 5], ["emg_hesret", 11]]) if (!P.seen[ev]) P.sched.push({ event: ev, day: Cal.addMonths(P.day, m), from: "emig" });
   const L = langOf(country), kids = people("uşaq").some(k => k.alive && k.age >= 6 && k.age < 18) ? " Uşaqlar yerli məktəbə yazıldı: ilk aylar onlara da çətin olacaq." : "";
-  return { ok: true, changes: ch, text: `${W.flag} Təyyarə endi. ${city}: ${W.cities[city].d}. ${LANG_T[W.lang][0].toUpperCase() + LANG_T[W.lang].slice(1)} biliyin: ${L}/100${L < 30 ? ", əvvəlcə dil lazımdır" : ""}.${jobNote}${kids}` };
+  const money = AC ? ` Pul: ${AC.cur} (${AC.sym}). Kuryer burada ayda təxminən ${fmtLocal(abroadWage(550, "kuryer", country, city))} qazanır, şərikli otaq ${fmtLocal(toAzn(abroadBasket(country, city).rent, country))}.${P.abroad.permit ? ` Yaşayış/iş icazəsi təxminən ${AC.permit_days} gün çəkəcək: o vaxta qədər işə götürülməyəcəksən.` : ""}` : "";
+  return { ok: true, changes: ch, text: `${W.flag} Təyyarə endi. ${city}: ${W.cities[city].d}.${money} ${LANG_T[W.lang][0].toUpperCase() + LANG_T[W.lang].slice(1)} biliyin: ${L}/100${L < 30 ? ", əvvəlcə dil lazımdır" : ""}.${jobNote}${kids}` };
 }
 function returnHome() {
   if (!emigOn()) return null;
@@ -155,10 +258,11 @@ function worldTick(msgs) {
   if (!emigOn() || !P.alive) return;
   const E = emig(), W = wHere(), c = E.cur || (E.cur = { country: P.abroad.country, city: P.abroad.city, age: P.abroad.since, years: 0 });
   c.years++;
+  if (ABROAD && abC()) fxYear(msgs, W);
   const before = langHere();
   langAdd(rnd(2, 5) + (P.age < 30 ? 1 : 0) + (P.job ? 2 : 0));
   // a foreign state does not keep you in its police, army, courts or politics
-  if (P.job && !P.job.susp && worldJobFactor(P.job.id) === 0) { msgs.push(`📄 ${W.loc} əcnəbi kimi ${jobTitle()} işində qala bilməzsən. İşdən ayrıldın.`); endJob("xaricdə bu iş olmur"); }
+  if (P.job && !P.job.susp && worldJobFactor(P.job.id, true) === 0) { msgs.push(`📄 ${W.loc} əcnəbi kimi ${jobTitle()} işində qala bilməzsən. İşdən ayrıldın.`); endJob("xaricdə bu iş olmur"); }
   const now = langHere();
   if (before < 50 && now >= 50) msgs.push(`🗣️ Artıq ${LANG_T[W.lang]} ilə rahat danışırsan: telefonda, aptekdə, iş müsahibəsində.`);
   // homesickness: strongest in the first years, eased by friends and calls home
@@ -174,6 +278,18 @@ function worldTick(msgs) {
   if (!P.job && P.age < 60 && chance(0.4)) msgs.push(`📄 ${P.abroad.city}-də iş axtarışı: ${now < 40 ? "dil zəif olanda yalnız sadə işlər qalır." : "elanlar çoxdur, rəqabət də."}`);
 }
 
+// the year's money news: the local currency against the manat (historic shocks from data, random crashes/booms)
+function fxYear(msgs, W) {
+  const co = P.abroad.country, a = abC(co), y = yearNow(), S = ABROAD.shocks || {};
+  P.abroad.shock = 1 + ((P.abroad.shock || 1) - 1) * 0.5; // last year's jolt fades
+  const hist = ((S["*"] || {})[y] || 1) * ((S[co] || {})[y] || 1);
+  const vol = (ABROAD.volatility || {})[co] ?? (ABROAD.volatility || {})["*"] ?? 0.015;
+  if (hist < 0.95) msgs.push(`💱 ${W.flag} ${a.cur} manata qarşı kəskin ucuzlaşdı (${y}). Maaşın yerində qaldı, amma evə göndərdiyin pul ${Math.round((1 - hist) * 100)}% az manat edir.`);
+  else if (hist > 1.05) msgs.push(`💱 ${y}: ${(S["*"] || {})[y] ? "manat devalvasiya olundu" : a.cur + " bahalaşdı"}. Göndərdiyin hər ${a.sym} evdə daha çox manat edir: ana bazarda fərqi hiss etdi.`);
+  else if (chance(vol)) { P.abroad.shock *= 0.72 + R() * 0.12; msgs.push(`📉 ${W.flag} ${a.cur} bir gecədə dəyər itirdi. Mağazada qiymətlər həftədə bir dəyişir, maaş isə yox. Manatla hesablayanda ${P.abroad.city}-dəki qazancın xeyli azaldı.`); }
+  else if (chance(vol * 0.6)) { P.abroad.shock *= 1.08 + R() * 0.08; msgs.push(`📈 ${a.cur} güclənib: bu il evə göndərdiyin pul daha çox manat edir.`); }
+  if (P.abroad.permit && P.day >= P.abroad.permit) P.abroad.permit = 0;
+}
 // no event or offer can put an emigrant into a foreign state's police, army, courts or politics
 if (typeof startJob === "function") { const _startJob = startJob; startJob = function (id, ...rest) { if (emigOn() && worldJobFactor(id) === 0) return null; return _startJob(id, ...rest); }; }
 
@@ -216,6 +332,8 @@ const wLocal = g => { const W = wHere() || WORLD["Türkiyə"]; return pick(W.nam
 if (typeof ACTIONS !== "undefined") ACTIONS.push(
   { id: "w_gez", t: "Şəhəri kəşf et", icon: "🗺️", min: 18, days: 3, if: () => emigOn(), fx: () => ({ happy: rnd(3, 6), smarts: rnd(0, 1) }),
     r: () => pick(WORLD[P.abroad.country].cities[P.abroad.city].sights), after: () => { emig().home = clamp(emig().home - 2); } },
+  { id: "w_pul", t: "Evə pul göndər", icon: "💸", min: 18, days: 1, if: () => emigOn() && !!ABROAD && P.money >= 300 && P.people.some(p => p.alive && ["ana", "ata", "həyat yoldaşı", "qardaş", "bacı", "nənə", "baba"].includes(p.role)),
+    fx: () => sendHome(), r: () => sendText() },
   { id: "w_dil", t: "Yerli dil kursu", icon: "🗣️", min: 18, days: 10, cost: 80, if: () => emigOn() && langHere() < 95, fx: () => ({ smarts: rnd(1, 2), happy: -1 }),
     r: () => `${LANG_T[wHere().lang][0].toUpperCase() + LANG_T[wHere().lang].slice(1)} kursu: sözlər, qrammatika, səhv tələffüzə gülən sinif yoldaşları.`, after: () => { if (((P.qIds || {}).w_dil || 0) <= 1) langAdd(rnd(2, 4)); } }, // one course a quarter counts
   { id: "w_zeng", t: "Evə video zəng et", icon: "📱", min: 18, days: 2, if: () => emigOn() && P.people.some(p => p.alive && ["ana", "ata", "nənə", "baba", "qardaş", "bacı"].includes(p.role)),
@@ -242,7 +360,7 @@ function emigPicker() {
   s.el.querySelectorAll("[data-co]").forEach(b => b.onclick = () => {
     const co = b.dataset.co, W = WORLD[co], cs = Object.entries(W.cities).filter(([ci]) => !(emigOn() && P.abroad.city === ci));
     s.el.innerHTML = `<div class="big">${W.flag}</div><p class="q">${esc(co)}: hansı şəhər?</p>
-      <div class="cities">${cs.map(([ci, x]) => `<button data-ci="${esc(ci)}"><span style="font-size:24px;text-align:center">🏙️</span><b>${esc(ci)}</b><small>maaş ${pct(x.wage)} · xərc ${pct(x.cost)} · köç ${fmtMoney(emigCost(co, ci))}</small><small>${esc(x.d)}</small></button>`).join("")}</div>
+      <div class="cities">${cs.map(([ci, x]) => `<button data-ci="${esc(ci)}"><span style="font-size:24px;text-align:center">🏙️</span><b>${esc(ci)}</b><small>${abCity(co, ci) ? `kuryer ${fmtLocal(abroadWage(550, "kuryer", co, ci), co)} · otaq+yemək ${fmtLocal(toAzn(basketSum(abroadBasket(co, ci)), co), co)}/ay · vergi ${Math.round(abC(co).tax * 100)}% · vətəndaşlıq ${abC(co).nat < 50 ? abC(co).nat + " il" : "yoxdur"}` : `maaş ${pct(x.wage)} · xərc ${pct(x.cost)}`} · köç ${fmtMoney(emigCost(co, ci))}</small><small>${esc(x.d)}</small></button>`).join("")}</div>
       <button class="btn ghost close">Geri</button>`;
     s.el.querySelector(".close").onclick = () => { s.close(); emigPicker(); };
     s.el.querySelectorAll("[data-ci]").forEach(bb => bb.onclick = () => {
