@@ -99,7 +99,7 @@ const dreamName = () => (DREAMS.find(d => d.id === P.dream) || {}).t?.toLowerCas
 const person = role => P.people.find(p => p.role === role && p.alive);
 const people = role => P.people.filter(p => p.role === role && p.alive);
 const who = role => { const p = person(role); return p ? p.name : "?"; };
-function relAdd(role, d) { for (const p of people(role)) p.rel = clamp(p.rel + d); }
+function relAdd(role, d) { for (const p of people(role)) p.rel = clamp(p.rel + d); if (typeof agRelHook === "function") agRelHook(role, d); }
 function addPerson(role, gender, age, extra) { const p = newPerson(role, gender, age, extra); P.people.push(p); return p; }
 function removeRole(role, note) { for (const p of people(role)) { p.role = "keçmiş " + role; if (note) p.note = note; } }
 
@@ -279,6 +279,7 @@ function advanceQuarter() {
   P.q = (P.q || 0) + 1; newQuarterTime();
   P.day = Math.max(P.day, quarterStart(P.q));
   const msgs = []; armyTick(msgs); familyTick();
+  if (typeof agentsTick === "function") agentsTick(msgs, false); // NPCs live their own lives (js/agents.js)
   if (typeof kesfQuarter === "function") kesfQuarter(msgs); // expeditions on the road (js/expedition.js)
   if (typeof caseQuarter === "function") caseQuarter(); // investigations and research (js/case.js)
   if (P.alive) { P.yearEvents.push(...Interp.takeScheduled(quarterEnd())); P.yearEvents.sort((a, b) => a.day - b.day); }
@@ -344,6 +345,7 @@ function ageUp() {
   // family members aging / death
   peopleTick(msgs);
   npcLifeTick(msgs);
+  if (typeof agentsTick === "function") agentsTick(msgs, true); // NPC agents, the economy cycle, reputation, class (js/agents.js)
   // fame slowly fades without activity
   if (P.fame > 0 && (!P.job || !CAREERS[P.job.id].fame)) P.fame = clamp(P.fame - 1);
   if (P.job && CAREERS[P.job.id].fame) P.fame = clamp(P.fame + Math.round(CAREERS[P.job.id].fame * (P.job.lv + 1) / 4));
@@ -690,6 +692,7 @@ function runInteraction(p, it) {
   const ch = [];
   if (it.cost && P.age >= 18) { P.money -= it.cost; ch.push(["money", -it.cost]); }
   p.rel = clamp(p.rel + it.rel + rnd(-2, 2));
+  if (typeof agOnInteract === "function") agOnInteract(p, it); // the person remembers (js/agents.js)
   ch.push(...apply({ happy: it.happy }));
   return { text: pick(it.texts), changes: ch };
 }

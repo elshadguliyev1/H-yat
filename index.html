@@ -42,6 +42,7 @@
 <script src="js/trade.js"></script>
 <script src="js/fall.js"></script>
 <script src="js/book.js"></script>
+<script src="js/agents.js"></script>
 <script src="js/soul.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/motion.js"></script>
@@ -253,6 +254,7 @@ function showNextEvent() {
   typeof Sound !== "undefined" && Sound.play("ev_" + tone);
   Motion.eventIn(s.el, tone);
   s.el.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
+    if (s.done) return; s.done = true; // a double tap during the selection animation must not apply the choice twice
     const i = +b.dataset.i, c = choices[i];
     P.seen[e.id] = P.age; P.yearEvents.splice(P.yearEvents.indexOf(ev), 1);
     const res = Interp.choose(e, c);
@@ -839,7 +841,7 @@ function personSheet(p) {
   const b = bondOf(p), L = p.life || {};
   const kidInfo = p.role === "uşaq" && p.age >= 17 ? `<br><span class="small muted">${[L.edu ? { ali: "Ali təhsil", "peşə": "Peşə təhsili", orta: "Orta təhsil" }[L.edu] : "", p.job ? p.job : p.age >= 18 ? "işləmir" : "", L.moved ? L.moved.replace(/(y?a|y?ə)$/, "") + "da yaşayır" : "", L.house ? "öz evi var" : ""].filter(Boolean).map(esc).join(" · ")}</span>` : "";
   const bondHtml = `<div class="bond">${Object.entries(BOND).map(([k, t]) => `<span>${t}</span><i><b class="${k === "m" ? "m" : ""}" style="width:${b[k]}%"></b></i><span class="muted">${bondWord(k, b[k])}</span>`).join("")}</div>`;
-  const s = sheet(`${avatarArt(p, "big-ava")}<p class="q">${esc(p.name)} <span class="muted">· ${esc(p.role)}, ${p.age} yaş</span><br><span class="small muted">Münasibət: ${p.rel}%</span>${kidInfo}</p>${bondHtml}<div class="choices">${opts.map(o => `<button data-id="${o.id}" ${o.cost && P.money < o.cost ? "disabled style='opacity:.45'" : ""}>${o.t}</button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
+  const s = sheet(`${avatarArt(p, "big-ava")}<p class="q">${esc(p.name)} <span class="muted">· ${esc(p.role)}, ${p.age} yaş</span><br><span class="small muted">Münasibət: ${p.rel}%</span>${kidInfo}${typeof agPersonHtml === "function" ? agPersonHtml(p) : ""}</p>${bondHtml}<div class="choices">${opts.map(o => `<button data-id="${o.id}" ${o.cost && P.money < o.cost ? "disabled style='opacity:.45'" : ""}>${o.t}</button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
   s.el.querySelector(".close").onclick = s.close;
   s.el.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
     if (!useAct()) return;
@@ -858,6 +860,7 @@ function personSheet(p) {
       else { text = max > 10 ? `${p.name} başını sığalladı: “Pensiyam gələndə, bala. Get, sənə çay süzüm.”` : means <= 1 ? `${p.name} köks ötürdü: “Bu ay pul çox azdır, bala.”` : `${p.name}: “Pul ağacda bitmir!”`; }
     }
     if (id === "baby") { if (pregnant()) text = "Artıq körpə gözləyirsiniz."; else if (chance(.5) && pregStart()) { ch = apply({ happy: 12 }); text = P.g === "q" ? "Test: iki zolaq! Əlində tutub uzun-uzun baxırsan. Doqquz ay sonra hər şey dəyişəcək. Oğlan, yoxsa qız?" : `${p.name} vanna otağından çıxdı, əlində test: iki zolaq! Doqquz ay sonra ata olursan. Oğlan, yoxsa qız?`; } else { text = "Bu dəfə alınmadı. Səbr… Həkim deyir ki, hər şey qaydasındadır."; } }
+    if (typeof agOnSheet === "function") agOnSheet(p, id);
     log("💬 " + text); save();
     const show = () => { s.el.innerHTML = `<div class="big">${ROLE_ICON[p.role] || "🙂"}</div><p class="q">${esc(text)}</p><div class="fx">${fxChips(ch)}</div><button class="btn close">Yaxşı</button>`;
       s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); }; };
@@ -897,6 +900,7 @@ function panelMe() {
       ${P.legal && P.legal.record && P.legal.record.length ? `<dt>Məhkumluq</dt><dd>${P.legal.record.map(r => { const t = RULES.justice.crimes[r.type] ? RULES.justice.crimes[r.type].t : r.type; const term = (P.legal.terms || []).find(x => x.start >= r.day && x.start <= r.day + 400); const st = r.expunged ? `<span style="color:var(--good)">ödənilib (${Cal.fmt(r.expunged)})</span>` : r.expires ? `<span style="color:var(--bad)">aktiv, silinəcək: ${Cal.fmt(r.expires)}</span>` : `<span style="color:var(--bad)">aktiv (azad olunduqdan sonra sayılır)</span>`; return `<div style="margin-bottom:6px">⚖️ ${t}: ${r.verdict}${r.years ? ", " + r.years + " il" : ""} (${r.age} yaşda)${term ? `<br><small>Həbs: ${Cal.fmt(term.start)} → ${term.out ? Cal.fmt(term.out) + (term.out < term.end ? " (vaxtından əvvəl)" : "") : "bitəcək " + Cal.fmt(term.end)}</small>` : ""}<br><small>${st}</small></div>`; }).join("")}</dd>` : ""}
       ${fallStage().id ? `<dt>Həyat yolu</dt><dd style="color:var(--bad)">${fallStage().icon} ${fallStage().t}${P.flags.dirceli_s != null ? " · 🌱 dirçəliş yolundasan" : ""}</dd>` : P.flags.dirceldi != null ? `<dt>Həyat yolu</dt><dd style="color:var(--good)">🌱 ${P.flags.dirceldi} yaşında dibdən çıxdın</dd>` : ""}
       ${typeof kesfMeHtml === "function" ? kesfMeHtml() : ""}
+      ${typeof agMeHtml === "function" ? agMeHtml() : ""}
       <dt>Doğum tarixi</dt><dd>${Cal.fmt(P.birth)}</dd>
       ${P.edu.master ? `<dt>Magistr</dt><dd>Var ✔︎</dd>` : ""}
       ${P.army ? `<dt>Hərbi xidmət</dt><dd>${P.army.months} ay · ${P.army.done ? "keçib ✔︎" : "bitir: " + Cal.fmt(P.army.end)}</dd>` : ""}
@@ -993,7 +997,7 @@ function bookReader() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json"];
+const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json", "data/events/agents.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {

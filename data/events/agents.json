@@ -1,0 +1,1725 @@
+[
+ {
+  "id": "npc_ag_varl",
+  "cat": "money",
+  "tone": "everyday",
+  "age": [
+   18,
+   99
+  ],
+  "icon": "💰",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "varl",
+   "npc_flag_alive": "ag_varl"
+  },
+  "t": "{ag_varl_Rw} {npc_ag_varl} indi hamının dilindədir. {ag_varl_x}",
+  "ch": [
+   {
+    "t": "Ürəkdən təbrik et",
+    "do": [
+     {
+      "ag": "varl:tebrik"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "İş barədə soruş: bəlkə yeri var?",
+    "do": [
+     {
+      "ag": "varl:is"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Borc istə",
+    "do": [
+     {
+      "ag": "varl:borc"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "not": {
+      "ag": "varl:owe"
+     }
+    }
+   },
+   {
+    "t": "Paxıllıqla uzaqlaş",
+    "do": [
+     {
+      "ag": "varl:paxil"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_biz",
+  "cat": "money",
+  "tone": "dramatic",
+  "age": [
+   20,
+   75
+  ],
+  "icon": "💼",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "biz",
+   "npc_flag_alive": "ag_biz"
+  },
+  "t": "{ag_biz_Rw} {npc_ag_biz} {ag_biz_x} açmaq qərarına gəlib. Gecə saat on birdə zəng etdi: “Ortaq ol. {ag_biz_amt} lazımdır. Riskdir, bilirəm, amma mən bu işə inanıram.”",
+  "ch": [
+   {
+    "t": "Bütün məbləği qoy ({ag_biz_amt})",
+    "do": [
+     {
+      "ag": "biz:full"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "biz:can"
+    }
+   },
+   {
+    "t": "Yarısını qoy ({ag_biz_half})",
+    "do": [
+     {
+      "ag": "biz:half"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "biz:half"
+    }
+   },
+   {
+    "t": "Nəzakətlə imtina et",
+    "do": [
+     {
+      "ag": "biz:no"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Bu iş batacaq” de",
+    "do": [
+     {
+      "ag": "biz:warn"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_bizr",
+  "cat": "money",
+  "tone": "everyday",
+  "age": [
+   20,
+   99
+  ],
+  "icon": "📊",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "bizr",
+   "npc_flag_alive": "ag_bizr"
+  },
+  "t": "İki il keçdi. {npc_ag_bizr} ilə ortaq olduğunuz işin hesabı bağlandı. {ag_bizr_x}",
+  "ch": [
+   {
+    "t": "Payını götür",
+    "do": [
+     {
+      "ag": "bizr:take"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "bizr:ok"
+    }
+   },
+   {
+    "t": "Pulu işdə saxla, daha da böyüsün",
+    "do": [
+     {
+      "ag": "bizr:keep"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "bizr:ok"
+    }
+   },
+   {
+    "t": "“Pul getdi, dostluq qalsın”",
+    "do": [
+     {
+      "ag": "bizr:forgive"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "bizr:fail"
+    }
+   },
+   {
+    "t": "“Pulumu qaytar”",
+    "do": [
+     {
+      "ag": "bizr:demand"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "bizr:fail"
+    }
+   }
+  ],
+  "teaser": "Ortaq işin taleyi bəlli olacaq"
+ },
+ {
+  "id": "npc_ag_borc",
+  "cat": "money",
+  "tone": "everyday",
+  "age": [
+   20,
+   99
+  ],
+  "icon": "🤲",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "borc",
+   "npc_flag_alive": "ag_borc"
+  },
+  "t": "Axşam qapı döyüldü. {ag_borc_Rw} {npc_ag_borc} idi, gözlərini qaçırırdı. {ag_borc_x} “{ag_borc_amt} lazımdır. Qaytaracağam, and içirəm.”",
+  "ch": [
+   {
+    "t": "Hamısını ver ({ag_borc_amt})",
+    "do": [
+     {
+      "ag": "borc:full"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "borc:can"
+    }
+   },
+   {
+    "t": "Yarısını ver ({ag_borc_half})",
+    "do": [
+     {
+      "ag": "borc:half"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "borc:half"
+    }
+   },
+   {
+    "t": "“İndi özüm də çətindəyəm”",
+    "do": [
+     {
+      "ag": "borc:soft"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Məndən niyə istəyirsən?”",
+    "do": [
+     {
+      "ag": "borc:hard"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_borcq",
+  "cat": "money",
+  "tone": "everyday",
+  "age": [
+   20,
+   110
+  ],
+  "icon": "💌",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "borcq",
+   "npc_flag_alive": "ag_borcq"
+  },
+  "t": "{ag_borcq_y} il əvvəl {ag_borcq_rw} {npc_ag_borcq_dat} {ag_borcq_amt} borc vermişdin. Çoxdan unutmuşdun. Bu gün o, qapında dayanıb, əlində bir zərf.",
+  "ch": [
+   {
+    "t": "Zərfi al, təşəkkür et",
+    "do": [
+     {
+      "ag": "borcq:take"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Saxla, sənə lazımdır”",
+    "do": [
+     {
+      "ag": "borcq:gift"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_borcu",
+  "cat": "money",
+  "tone": "everyday",
+  "age": [
+   20,
+   110
+  ],
+  "icon": "🫥",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "borcu",
+   "npc_flag_alive": "ag_borcu"
+  },
+  "t": "{ag_borcu_y} il keçib. {ag_borcu_Rw} {npc_ag_borcu} {ag_borcu_amt} borcu hələ də qaytarmayıb. Hər dəfə görüşəndə söhbəti dəyişir, gözlərini qaçırır.",
+  "ch": [
+   {
+    "t": "Yumşaq-yumşaq xatırlat",
+    "do": [
+     {
+      "ag": "borcu:remind"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Halal olsun” de, unut",
+    "do": [
+     {
+      "ag": "borcu:halal"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Hamıya danış ki, borcunu qaytarmır",
+    "do": [
+     {
+      "ag": "borcu:public"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_issiz",
+  "cat": "career",
+  "tone": "everyday",
+  "age": [
+   18,
+   99
+  ],
+  "icon": "📭",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "issiz",
+   "npc_flag_alive": "ag_issiz"
+  },
+  "t": "{ag_issiz_Rw} {npc_ag_issiz} işsiz qalıb. {ag_issiz_x} Telefonda səsi yorğun idi: “Heç nə, düzələr…”",
+  "ch": [
+   {
+    "t": "İş yerində onun üçün söz danış",
+    "do": [
+     {
+      "ag": "issiz:soz"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "issiz:job"
+    }
+   },
+   {
+    "t": "Bir az pulla kömək et (300 ₼)",
+    "do": [
+     {
+      "ag": "issiz:pul"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "money_gte": 300
+    }
+   },
+   {
+    "t": "Zəng et, ürək-dirək ver",
+    "do": [
+     {
+      "ag": "issiz:zeng"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Hər kəs öz yükünü daşıyır”",
+    "do": [
+     {
+      "ag": "issiz:ozu"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_xeste",
+  "cat": "health",
+  "tone": "dramatic",
+  "age": [
+   18,
+   99
+  ],
+  "icon": "🏥",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "xeste",
+   "npc_flag_alive": "ag_xeste"
+  },
+  "t": "{ag_xeste_Rw} {npc_ag_xeste} xəstəxanadadır. Həkim dəhlizdə səni kənara çəkdi: “Ciddi müalicə lazımdır. Özəl klinikada təxminən {ag_xeste_amt} tutacaq. Dövlət xəstəxanasında növbə uzundur.”",
+  "ch": [
+   {
+    "t": "Ən yaxşı klinikaya apar ({ag_xeste_amt})",
+    "do": [
+     {
+      "ag": "xeste:pay"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Xərci qardaş-bacı ilə böl",
+    "do": [
+     {
+      "ag": "xeste:share"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "xeste:sib"
+    }
+   },
+   {
+    "t": "İşdən məzuniyyət al, özün bax",
+    "do": [
+     {
+      "ag": "xeste:leave"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "xeste:job"
+    }
+   },
+   {
+    "t": "Dövlət xəstəxanasında müalicə etdir",
+    "do": [
+     {
+      "ag": "xeste:dovlet"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_qayid",
+  "cat": "family",
+  "tone": "everyday",
+  "age": [
+   16,
+   110
+  ],
+  "icon": "✈️",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "qayid",
+   "npc_flag_alive": "ag_qayid"
+  },
+  "t": "{ag_qayid_Rw} {npc_ag_qayid} {ag_qayid_y} illik qürbətdən sonra qayıdıb. {ag_qayid_x}",
+  "ch": [
+   {
+    "t": "Hava limanında qarşıla, süfrə aç (150 ₼)",
+    "do": [
+     {
+      "ag": "qayid:qonaq"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Yerləşməyinə kömək et (500 ₼)",
+    "do": [
+     {
+      "ag": "qayid:kom"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "money_gte": 500
+    }
+   },
+   {
+    "t": "“Bizi niyə atıb getmişdin?”",
+    "do": [
+     {
+      "ag": "qayid:sual"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_qdost",
+  "cat": "social",
+  "tone": "everyday",
+  "age": [
+   28,
+   110
+  ],
+  "icon": "🧸",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "qdost",
+   "npc_flag_alive": "ag_qdost"
+  },
+  "t": "Küçədə biri arxadan adını çağırdı. Döndün: {npc_ag_qdost}. Uşaqlıq dostun. Axırıncı dəfə {ag_qdost_y} yaşında bir-birinizi doğru-dürüst görmüşdünüz. {ag_qdost_x}",
+  "ch": [
+   {
+    "t": "“Gəl, oturaq, çay içək”",
+    "do": [
+     {
+      "ag": "qdost:cay"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Nömrə al: “Zəng edərəm”",
+    "do": [
+     {
+      "ag": "qdost:sonra"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Tələsirəm, sonra görüşərik”",
+    "do": [
+     {
+      "ag": "qdost:tez"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_ex",
+  "cat": "love",
+  "tone": "everyday",
+  "age": [
+   18,
+   90
+  ],
+  "icon": "💍",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "ex",
+   "npc_flag_alive": "ag_ex"
+  },
+  "t": "Telefonda bir şəkil gördün: {npc_ag_ex} evlənib. Toy paltarında, gülümsəyir. {ag_ex_x}",
+  "ch": [
+   {
+    "t": "Qısa, səmimi bir təbrik yaz",
+    "do": [
+     {
+      "ag": "ex:tebrik"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Şəkilə uzun-uzun bax",
+    "do": [
+     {
+      "ag": "ex:bax"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Köhnə yazışmaları aç",
+    "do": [
+     {
+      "ag": "ex:yazis"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Səhifəni blokla",
+    "do": [
+     {
+      "ag": "ex:blok"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_sirket",
+  "cat": "career",
+  "tone": "dramatic",
+  "age": [
+   18,
+   99
+  ],
+  "icon": "🏢",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "sirket",
+   "job": true
+  },
+  "t": "İşdə pıçıltılar gəzir. {ag_sirket_x} Son iki ayda maaşlar gecikir, mühasibatlıqda qapılar bağlı danışılır.",
+  "ch": [
+   {
+    "t": "Gizlicə iş axtarmağa başla",
+    "do": [
+     {
+      "ag": "sirket:axtar"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Sona qədər qal, sadiq ol",
+    "do": [
+     {
+      "ag": "sirket:qal"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Rəhbərlə açıq danış",
+    "do": [
+     {
+      "ag": "sirket:danis"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_sirket2",
+  "cat": "career",
+  "tone": "dramatic",
+  "age": [
+   18,
+   99
+  ],
+  "icon": "🏛️",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "sirket2",
+   "job": true
+  },
+  "t": "Bu gün hamını böyük zala yığdılar. Direktor kağızdan oxuyurdu, səsi titrəyirdi.",
+  "ch": [
+   {
+    "t": "Dinlə",
+    "do": [
+     {
+      "ag": "sirket2:son"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ],
+  "teaser": "Şirkətin taleyi"
+ },
+ {
+  "id": "npc_ag_haqsiz",
+  "cat": "career",
+  "tone": "dramatic",
+  "age": [
+   18,
+   99
+  ],
+  "icon": "😤",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "haqsiz",
+   "npc_flag_alive": "ag_haqsiz",
+   "job": true
+  },
+  "t": "Yuxarıda vəzifə boşaldı. Hamı bilirdi ki, sıra sənindir: göstəricilərin ən yaxşısı idi. Amma əmr {ag_haqsiz_rw} {npc_ag_haqsiz_gen} adına çıxdı. {ag_haqsiz_x}",
+  "ch": [
+   {
+    "t": "Sus, işinə davam et",
+    "do": [
+     {
+      "ag": "haqsiz:sus"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Müdirə şikayət et",
+    "do": [
+     {
+      "ag": "haqsiz:sikayet"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Başqa iş axtarmağa başla",
+    "do": [
+     {
+      "ag": "haqsiz:get"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Sənədləri yığıb üst rəhbərliyə yaz",
+    "do": [
+     {
+      "ag": "haqsiz:yuxari"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_mezun",
+  "cat": "career",
+  "tone": "dramatic",
+  "age": [
+   20,
+   30
+  ],
+  "icon": "🎓",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "mezun",
+   "job": false
+  },
+  "t": "Diplom əlində, otuz yerə CV göndərilib. Cavab verən üç yerin üçü də “təcrübə lazımdır” yazıb. {ag_mezun_x}",
+  "ch": [
+   {
+    "t": "İxtisasdan kənar işə gir",
+    "do": [
+     {
+      "ag": "mezun:asagi"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Pulsuz təcrübəyə razılaş",
+    "do": [
+     {
+      "ag": "mezun:konullu"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Tanışlara zəng et",
+    "do": [
+     {
+      "ag": "mezun:tanis"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Bazarın düzəlməsini gözlə",
+    "do": [
+     {
+      "ag": "mezun:gozle"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_tenha",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   38,
+   110
+  ],
+  "icon": "🏛️",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "tenha"
+  },
+  "t": "Böyük evdə səs yoxdur. {ag_tenha_x} Hesabında pul var, telefonda yüzlərlə nömrə. Amma bu axşam ürəyini aça biləcəyin bir nəfər belə ağlına gəlmir.",
+  "ch": [
+   {
+    "t": "Köhnə bir dosta zəng et",
+    "do": [
+     {
+      "ag": "tenha:zeng"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Bütün ailəni böyük süfrəyə çağır (600 ₼)",
+    "do": [
+     {
+      "ag": "tenha:sufre"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "İşə qayıt, fikirləşmə",
+    "do": [
+     {
+      "ag": "tenha:is"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_sans",
+  "cat": "career",
+  "tone": "everyday",
+  "age": [
+   18,
+   50
+  ],
+  "icon": "🍀",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "sans",
+   "npc_flag_alive": "ag_sans"
+  },
+  "t": "{npc_ag_sans} səni yanına çağırdı: “Sənin necə çalışdığını illərdir görürəm. Bir tanışım adam axtarır. Diplom soruşmur, adam soruşur. Getmək istəyirsən?”",
+  "ch": [
+   {
+    "t": "Minnətdarlıqla qəbul et",
+    "do": [
+     {
+      "ag": "sans:qebul"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Utan, imtina et",
+    "do": [
+     {
+      "ag": "sans:utan"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Bunun əvəzində nə istəyirsən?”",
+    "do": [
+     {
+      "ag": "sans:niye"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_yaxsi",
+  "cat": "social",
+  "tone": "everyday",
+  "age": [
+   18,
+   99
+  ],
+  "icon": "🕊️",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "yaxsi",
+   "npc_flag_alive": "ag_yaxsi"
+  },
+  "t": "{ag_yaxsi_y} il əvvəl {ag_yaxsi_x}. Çoxdan unutmuşdun. İndi, ən çətin günündə qapını {npc_ag_yaxsi} döydü: “Eşitdim. Mən buradayam.”",
+  "ch": [
+   {
+    "t": "Əlini sıx, köməyini qəbul et",
+    "do": [
+     {
+      "ag": "yaxsi:qebul"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Lazım deyil, özüm bacararam”",
+    "do": [
+     {
+      "ag": "yaxsi:qurur"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_xeyanet",
+  "cat": "social",
+  "tone": "dramatic",
+  "age": [
+   18,
+   99
+  ],
+  "icon": "🗡️",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "xeyanet",
+   "npc_flag_alive": "ag_xeyanet"
+  },
+  "t": "{ag_xeyanet_x}",
+  "ch": [
+   {
+    "t": "Üzünə de",
+    "do": [
+     {
+      "ag": "xeyanet:uz"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Əlaqəni kəs",
+    "do": [
+     {
+      "ag": "xeyanet:kes"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Heç nə demə, bağışla",
+    "do": [
+     {
+      "ag": "xeyanet:bagisla"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Sən də onun sirlərini danış",
+    "do": [
+     {
+      "ag": "xeyanet:qisas"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_kin",
+  "cat": "family",
+  "tone": "everyday",
+  "age": [
+   20,
+   110
+  ],
+  "icon": "🌩️",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "kin",
+   "npc_flag_alive": "ag_kin"
+  },
+  "t": "{ag_kin_x} {npc_ag_kin} stəkanı yerə qoyub sənə baxdı. {ag_kin_y} il əvvəlki o söhbəti hamı unutmuşdu. O, unutmamışdı: “Sən o vaxt nə etdin, yadındadır?”",
+  "ch": [
+   {
+    "t": "“Səhv etmişdim, bağışla”",
+    "do": [
+     {
+      "ag": "kin:uzr"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Öz həqiqətini de",
+    "do": [
+     {
+      "ag": "kin:mudafie"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Bir söz demədən qalx, get",
+    "do": [
+     {
+      "ag": "kin:ged"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_dava",
+  "cat": "family",
+  "tone": "everyday",
+  "age": [
+   14,
+   110
+  ],
+  "icon": "⚡",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "dava",
+   "npc_flag_alive": "ag_dava"
+  },
+  "t": "Ailədə küsülülük var: {npc_ag_dava} ilə {ag_dava_y} danışmırlar. {ag_dava_x} İkisi də ayrı-ayrılıqda sənə zəng edib öz haqlı olduğunu danışır.",
+  "ch": [
+   {
+    "t": "Hər ikisini bir süfrəyə çağır",
+    "do": [
+     {
+      "ag": "dava:barisdir"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "{npc_ag_dava_gen} tərəfini tut",
+    "do": [
+     {
+      "ag": "dava:bu"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "{ag_dava_yg} tərəfini tut",
+    "do": [
+     {
+      "ag": "dava:o"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Qarışma",
+    "do": [
+     {
+      "ag": "dava:qarisma"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_usaq",
+  "cat": "family",
+  "tone": "everyday",
+  "age": [
+   30,
+   99
+  ],
+  "icon": "🎯",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "usaq",
+   "npc_flag_alive": "ag_usaq"
+  },
+  "t": "Axşam yeməyində {ag_usaq_rw} {npc_ag_usaq} birdən qaşığı yerə qoydu: “{ag_usaq_x}”",
+  "ch": [
+   {
+    "t": "“Sənin həyatındır, arxandayam”",
+    "do": [
+     {
+      "ag": "usaq:destek"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Mən sənin yaxşılığını istəyirəm” de, öz yolunu israr et",
+    "do": [
+     {
+      "ag": "usaq:israr"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Əvvəl diplom, sonra istədiyin”",
+    "do": [
+     {
+      "ag": "usaq:orta"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_tanis",
+  "cat": "love",
+  "tone": "everyday",
+  "age": [
+   20,
+   48
+  ],
+  "icon": "💞",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "tanis:single",
+   "npc_flag_alive": "ag_tanis"
+  },
+  "t": "{ag_tanis_Rw} {npc_ag_tanis} sirli-sirli gülümsəyirdi: “Bir nəfər var, adı {ag_tanis_x}. Çox yaxşı insandır. Bir dəfə görüşün, nə itirirsən?”",
+  "ch": [
+   {
+    "t": "Razılaş, görüşə get",
+    "do": [
+     {
+      "ag": "tanis:gorus"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Hələ hazır deyiləm”",
+    "do": [
+     {
+      "ag": "tanis:yox"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_geri",
+  "cat": "money",
+  "tone": "everyday",
+  "age": [
+   18,
+   110
+  ],
+  "icon": "💸",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "geri",
+   "npc_flag_alive": "ag_geri"
+  },
+  "t": "{ag_geri_y} il əvvəl {npc_ag_geri} sənə {ag_geri_amt} borc vermişdi. Bu gün zəng etdi. Əvvəl hal-əhval, sonra bir az sükut, sonra: “O məsələ yadındadır?” {ag_geri_x}",
+  "ch": [
+   {
+    "t": "Borcu qaytar ({ag_geri_amt})",
+    "do": [
+     {
+      "ag": "geri:ode"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "ag": "geri:can"
+    }
+   },
+   {
+    "t": "Bir az möhlət istə",
+    "do": [
+     {
+      "ag": "geri:mohlet"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Hansı borc? O, hədiyyə idi”",
+    "do": [
+     {
+      "ag": "geri:yox"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_amb15",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   15,
+   17
+  ],
+  "icon": "🌠",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "amb:15"
+  },
+  "t": "{ag_amb_ver} Bu gün özünə sual verdin: böyüyəndə nə istəyirəm, doğrudan?",
+  "ch": [
+   {
+    "t": "Yaxşı universitetə girmək",
+    "do": [
+     {
+      "ag": "amb=uni"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Tez pul qazanmaq",
+    "do": [
+     {
+      "ag": "amb=pul"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Məşhur olmaq",
+    "do": [
+     {
+      "ag": "amb=sohret"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Xaricdə yaşamaq",
+    "do": [
+     {
+      "ag": "amb=xaric"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_amb25",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   25,
+   27
+  ],
+  "icon": "🧭",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "amb:25"
+  },
+  "t": "{ag_amb_ver} İyirmi beş yaş: yolların ayrıldığı yer. Qarşıdakı on ildən nə istəyirsən?",
+  "ch": [
+   {
+    "t": "Karyerada yüksəlmək",
+    "do": [
+     {
+      "ag": "amb=karyera"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Ailə qurmaq, uşaq böyütmək",
+    "do": [
+     {
+      "ag": "amb=aile"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Xaricdə yaşamaq",
+    "do": [
+     {
+      "ag": "amb=xaric"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Öz işimi qurmaq",
+    "do": [
+     {
+      "ag": "amb=biznes"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Pul qazanmaq, çox pul",
+    "do": [
+     {
+      "ag": "amb=pul"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_amb40",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   40,
+   42
+  ],
+  "icon": "🏡",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "amb:40"
+  },
+  "t": "{ag_amb_ver} Qırx yaş. Daha “hər şey qabaqdadır” demək olmur, “hər şey arxadadır” da demək olmur. Bundan sonra nə vacibdir?",
+  "ch": [
+   {
+    "t": "Öz evimə sahib olmaq",
+    "do": [
+     {
+      "ag": "amb=ev"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Övladlarımı ayağa qaldırmaq",
+    "do": [
+     {
+      "ag": "amb=usaqlar"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "kid_age_gte": 0
+    }
+   },
+   {
+    "t": "Ailə qurmaq",
+    "do": [
+     {
+      "ag": "amb=aile"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "has_not": [
+      "uşaq"
+     ]
+    }
+   },
+   {
+    "t": "Karyerada yüksəlmək",
+    "do": [
+     {
+      "ag": "amb=karyera"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Sakit, borcsuz həyat",
+    "do": [
+     {
+      "ag": "amb=sakit"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_amb60",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   60,
+   62
+  ],
+  "icon": "🍂",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "amb:60"
+  },
+  "t": "{ag_amb_ver} Altmış yaş. Saçlar ağarıb, amma ürək hələ nəsə istəyir. Qalan illərdən nə istəyirsən?",
+  "ch": [
+   {
+    "t": "Nəvələri qucağıma almaq",
+    "do": [
+     {
+      "ag": "amb=neve"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Küsülü olduqlarımla barışmaq",
+    "do": [
+     {
+      "ag": "amb=baris"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Sağlam qocalmaq",
+    "do": [
+     {
+      "ag": "amb=saglam"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Övladlara bir şey qoyub getmək",
+    "do": [
+     {
+      "ag": "amb=miras"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_xat",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   66,
+   130
+  ],
+  "icon": "📷",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "xat"
+  },
+  "t": "{ag_xat_x}",
+  "ch": [
+   {
+    "t": "Nəvələri başına yığ, danış",
+    "do": [
+     {
+      "ag": "xat:neve"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "has": [
+      "nəvə"
+     ]
+    }
+   },
+   {
+    "t": "Köhnə bir yaxına zəng et",
+    "do": [
+     {
+      "ag": "xat:zeng"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Heç kimə demə, sadəcə xatırla",
+    "do": [
+     {
+      "ag": "xat:sus"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_pesman",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   62,
+   130
+  ],
+  "icon": "🛤️",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "pesman"
+  },
+  "t": "Gecə yuxun qaçdı. Yenə o fikir: «{ag_pesman_x}» Bu yolu seçsəydin, indi harada olardın?",
+  "ch": [
+   {
+    "t": "Özünlə barış",
+    "do": [
+     {
+      "ag": "pesman:baris"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Övladlarına danış ki, onlar səhv etməsinlər",
+    "do": [
+     {
+      "ag": "pesman:danis"
+     }
+    ],
+    "r": "{ag_res}",
+    "cond": {
+     "has_any": [
+      "uşaq",
+      "nəvə"
+     ]
+    }
+   },
+   {
+    "t": "Dəftərə yaz",
+    "do": [
+     {
+      "ag": "pesman:yaz"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_sirr_borc",
+  "cat": "family",
+  "tone": "rare",
+  "age": [
+   25,
+   110
+  ],
+  "icon": "📜",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "sirr:borc"
+  },
+  "t": "Qapını tanımadığın yaşlı bir kişi döydü. Əlində saralmış bir kağız, altında babanın imzası: “Atam bu pulu sizin babanıza otuz il əvvəl vermişdi. Heç vaxt qaytarılmadı. İndiki pulla {ag_sirr_amt} edir. Məhkəməyə getmək istəmirəm, sadəcə haqqı istəyirəm.”",
+  "ch": [
+   {
+    "t": "Babanın borcunu ödə ({ag_sirr_amt})",
+    "do": [
+     {
+      "ag": "sirr:borc_ode"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Yarısını ödə ({ag_sirr_half})",
+    "do": [
+     {
+      "ag": "sirr:borc_yari"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Mən heç nə bilmirəm”",
+    "do": [
+     {
+      "ag": "sirr:borc_yox"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_sirr_miras",
+  "cat": "family",
+  "tone": "rare",
+  "age": [
+   30,
+   110
+  ],
+  "icon": "🏡",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "sirr:miras"
+  },
+  "t": "Notariusdan zəng gəldi. Heç tanımadığın uzaq bir qohum, babanın xalası qızı, {ag_sirr_x} rayonundakı bağ evini sənə vəsiyyət edib. Evin dəyəri təxminən {ag_sirr_amt}. Qohumlar arasında artıq söz-söhbət başlayıb: “Niyə ona?”",
+  "ch": [
+   {
+    "t": "Evi öz adına keçir",
+    "do": [
+     {
+      "ag": "sirr:miras_al"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Satıb pulu qohumlarla bərabər böl",
+    "do": [
+     {
+      "ag": "sirr:miras_bol"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Kənd məktəbinə bağışla",
+    "do": [
+     {
+      "ag": "sirr:miras_xeyriyye"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_sirr_ovlad",
+  "cat": "family",
+  "tone": "rare",
+  "age": [
+   18,
+   110
+  ],
+  "icon": "🕯️",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "sirr:ovlad",
+   "npc_flag_alive": "ag_sirr"
+  },
+  "t": "{ag_sirr_Rw} {npc_ag_sirr} səni yanına çağırdı. Əlləri titrəyirdi: “Ölməmişdən əvvəl bunu bilməlisən. Mən o evin doğma övladı deyiləm. Məni körpə ikən götürüblər. İndiyə qədər bunu heç kimə deməmişəm.”",
+  "ch": [
+   {
+    "t": "Otur, axıra qədər dinlə",
+    "do": [
+     {
+      "ag": "sirr:ovlad_dinle"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Onun qan qohumlarını axtar",
+    "do": [
+     {
+      "ag": "sirr:ovlad_axtar"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "“Bu, heç nəyi dəyişmir” de, mövzunu bağla",
+    "do": [
+     {
+      "ag": "sirr:ovlad_sus"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ },
+ {
+  "id": "npc_ag_sirr_xala",
+  "cat": "family",
+  "tone": "rare",
+  "age": [
+   25,
+   110
+  ],
+  "icon": "👭",
+  "once": false,
+  "scheduled_only": true,
+  "cond": {
+   "ag": "sirr:xala",
+   "npc_flag_alive": "ag_sirr"
+  },
+  "t": "Qapıda ananın gözlərinə çox oxşayan bir qadın dayanmışdı: “Mən {npc_ag_sirr}, ananın bacısıyam. Otuz ildir danışmırıq. Səbəbini sənə deməyib, yəqin.” Anan bu bacının adını evdə heç vaxt çəkməmişdi.",
+  "ch": [
+   {
+    "t": "Onları barışdırmağa çalış",
+    "do": [
+     {
+      "ag": "sirr:xala_gorus"
+     }
+    ],
+    "r": "{ag_res}"
+   },
+   {
+    "t": "Ananın sirrinə qarışma",
+    "do": [
+     {
+      "ag": "sirr:xala_sus"
+     }
+    ],
+    "r": "{ag_res}"
+   }
+  ]
+ }
+]

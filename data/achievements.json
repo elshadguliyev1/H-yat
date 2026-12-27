@@ -92,7 +92,14 @@
     { "id": "a_ardicil_30", "cat": "kolleksiya", "r": "efsane", "icon": "🌕", "t": "Bir ay, bir ömür", "d": "Günün hadisəsini 30 gün ardıcıl aç.", "c": { "streak_gte": 30 } },
     { "id": "a_niyyet", "cat": "kolleksiya", "r": "adi", "icon": "🎯", "t": "Niyyət", "d": "İlk şəxsi məqsədini tamamla.", "c": { "goals_done_gte": 1 } },
     { "id": "a_planli", "cat": "kolleksiya", "r": "nadir", "icon": "🗺️", "t": "Planlı ömür", "d": "Bir həyatda 5 məqsəd tamamla.", "c": { "goals_done_gte": 5 } },
-    { "id": "a_kolleksiyaci", "cat": "kolleksiya", "r": "nadir", "icon": "🏆", "t": "Kolleksiyaçı", "d": "25 nailiyyət aç.", "c": { "ach_gte": 25 } }
+    { "id": "a_kolleksiyaci", "cat": "kolleksiya", "r": "nadir", "icon": "🏆", "t": "Kolleksiyaçı", "d": "25 nailiyyət aç.", "c": { "ach_gte": 25 } },
+    { "id": "a_ag_borc", "cat": "servet", "r": "nadir", "icon": "💌", "t": "Köhnə borc qaytı", "d": "İllər əvvəl verdiyin borcu kimsə özü gətirib qaytarsın.", "c": { "flag": "ag_borc_qaytdi" } },
+    { "id": "a_ag_yaxsi", "cat": "xarakter", "r": "nadir", "icon": "🕊️", "t": "Yaxşılıq itməz", "d": "Vaxtilə kömək etdiyin biri ən çətin günündə qapını döysün.", "c": { "flag": "ag_yaxsiliq" } },
+    { "id": "a_ag_baris", "cat": "aile", "r": "nadir", "icon": "🤝", "t": "Buz əridi", "d": "İllərin küsülülüyünü barışıqla bitir.", "c": { "flag": "ag_barisdi" } },
+    { "id": "a_ag_sirr", "cat": "aile", "r": "gizli", "icon": "📜", "t": "Ailənin sirri", "d": "Nəsillərdir susulan bir ailə sirrini öyrən.", "c": { "flag": "ag_sirr" } },
+    { "id": "a_ag_mobil", "cat": "servet", "r": "nadir", "icon": "🪜", "t": "Sıfırdan yuxarı", "d": "Doğulduğun təbəqədən iki pillə yuxarı qalx.", "c": { "flag": "ag_mobil" } },
+    { "id": "a_ag_hormet", "cat": "xarakter", "r": "nadir", "icon": "🏅", "t": "Adı hörmətlə çəkilir", "d": "60 yaşında məhəllədə adın ən hörmətli adlardan olsun.", "c": { "flag": "ag_hormet" } },
+    { "id": "a_ag_soz", "cat": "xarakter", "r": "adi", "icon": "🤞", "t": "Sözünün adamı", "d": "Götürdüyün borcu vaxtında qaytar.", "c": { "flag": "ag_sozunde" } }
   ],
   "daily": [
     { "id": "d_kohne_foto", "icon": "📷", "min": 5, "t": "Şkafın dibindən köhnə bir fotoşəkil çıxdı. Şəkildəki hamı gülür, amma kimin çəkdiyini heç kim xatırlamır.",

@@ -112,6 +112,7 @@ function jobOptions() {
     let odds = path.hire * here;
     const k = c.key === "health" ? P.st.health : P.st[c.key]; odds += (k - 50) / 400;
     if (hasRecord()) odds *= 0.5;
+    if (typeof agHireMul === "function") odds *= agHireMul(); // economy cycle, reputation, connections (js/agents.js)
     out.push({ id, odds: clamp(odds, 0.05, 0.95), lv: path.lv || 0 });
   }
   return out;
@@ -128,7 +129,7 @@ function jobTick() {
   const key = c.key === "health" ? P.st.health : P.st[c.key];
   j.perf = clamp(Math.round(j.perf * 0.5 + (key * 0.5 + (j.boss - 50) * 0.2 + rnd(0, 40)) * 0.5));
   j.boss = clamp(j.boss + rnd(-4, 3) + (j.perf > 70 ? 2 : j.perf < 35 ? -3 : 0));
-  j.company = clamp(j.company + rnd(-12, 10));
+  j.company = clamp(j.company + rnd(-12, 10) + (typeof agCoDrift === "function" ? agCoDrift() : 0)); // the economy cycle (js/agents.js)
   if (c.track === "aviation") P.hours = (P.hours || 0) + rnd(600, 850);
   if (c.unstable) { const months = rnd(5, 11); j.monthsWorked = months; }
   if (j.id === "biznes") { const base = [800, 3000, 9000, 25000, 80000][j.lv]; j.income = Math.round(base * (0.3 + R() * 1.4) * (P.st.smarts / 70)); if (chance(0.12)) { j.income = -Math.round(base * 0.8); log("📉 Biznes bu il ziyana düşdü."); } }
@@ -141,7 +142,7 @@ function jobTick() {
   const minY = (c.minYears || [])[j.lv] ?? 99;
   if (["military", "law", "rescue"].includes(c.track)) { if (j.lvYears >= minY && j.perf >= 45 && chance(0.6)) promote(); }
   // everyone else: promotion needs performance, experience, a vacancy (company health) and the boss's support
-  else if (j.perf >= 70 && j.lvYears >= minY && chance(0.15 + j.company / 400 + j.boss / 400)) promote();
+  else if (j.perf >= 70 && j.lvYears >= minY && chance((0.15 + j.company / 400 + j.boss / 400) * (typeof agPromoMul === "function" ? agPromoMul() : 1))) promote();
   else if (j.perf >= 55 && j.company >= 40 && chance(0.4)) { const [, mx] = bandOf(c, j.lv); const cap = Math.round(mx * 1.12), inc = Math.round(j.sal * (0.02 + R() * 0.05)); if (j.sal < cap) j.sal = Math.min(cap, j.sal + inc); }
   if (j.perf < 25 && chance(0.4)) { const t = jobTitle(); endJob("işdən çıxarıldı"); log(`📉 ${t} işindən çıxarıldı.`); apply({ happy: -15 }); return; }
   const retire = c.retire || 63;
