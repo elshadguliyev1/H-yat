@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/meta.css">
 <link rel="stylesheet" href="css/kesf.css">
 <link rel="stylesheet" href="css/crime.css">
+<link rel="stylesheet" href="css/case.css">
 </head>
 <body>
 <div id="app"></div>
@@ -50,6 +51,8 @@
 <script src="js/expedition.js"></script>
 <script src="js/engineer.js"></script>
 <script src="js/crime.js"></script>
+<script src="js/case.js"></script>
+<script src="js/case_ui.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -195,6 +198,7 @@ function renderGame() {
   if (dueEvents().length && !$(".modal")) showNextEvent();
   else if (!$(".modal") && typeof surpriseCalendarUI === "function") surpriseCalendarUI(); // real-date holidays (js/surprise.js)
   else if (!$(".modal") && typeof kesfPending === "function") kesfPending(); // expedition road decisions, finds, patents
+  else if (!$(".modal") && typeof caseInbox === "function") caseInbox(); // news from old cases and experiments (js/case_ui.js)
   Meta.afterRender();
 }
 const MAJOR_RX = /evlən|toy|doğuldu|dünyaya gəl|vəfat|rəhmət|dünyasını dəyiş|öldü|diplom|qəbul olun|məzun|həbs|azadlığa|çempion|medal|boşan|nişan|işə qəbul|vəzifə|təqaüdə|prezident|seçildi|💍|👶|🎓|🏆|⚰️|🕯️/i;
@@ -359,6 +363,7 @@ function panelAct() {
     $("#panel").insertAdjacentHTML("afterbegin", `<p class="sec-h">Komanda: ${SPORTS[T.sport].icon} ${esc(club.t)} · ${esc(clubPlace(club))}</p><div class="acts">${TA.map(([id, i, t]) => `<button class="act" data-t="${id}" ${P.acts <= 0 && (id === "mates" || id === "contract") ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${esc(t)}</span></button>`).join("")}</div>`);
     $("#panel").querySelectorAll(".act[data-t]").forEach(b => b.onclick = () => teamAction(b.dataset.t));
   }
+  if (typeof caseActBlock === "function") caseActBlock($("#panel")); // investigations and research (js/case_ui.js)
   $("#panel").querySelectorAll(".act[data-id]").forEach(b => b.onclick = () => doAction(ACTIONS.find(a => a.id === b.dataset.id)));
   $("#panel").querySelectorAll(".act[data-w]").forEach(b => b.onclick = () => workAction(b.dataset.w));
 }
@@ -971,6 +976,7 @@ function bookReader() {
     ${Meta.bookHtml()}
     ${typeof surpriseBookHtml === "function" ? surpriseBookHtml() : ""}
     ${typeof kesfBookHtml === "function" ? kesfBookHtml() : ""}
+    ${typeof caseBookHtml === "function" ? caseBookHtml() : ""}
     <section class="bk-an"><h3>Başqa cür yaşasaydım?</h3><p class="small">Bunlar baş verməyib. Sadəcə seçimlərin başqa olsaydı, açıla biləcək yollardır.</p><div class="bk-what">${whatIf().map(w => `<div><b>${esc(w.t)}</b>${esc(w.d)}</div>`).join("")}</div></section>
     <button class="btn close" style="width:100%">Kitabı bağla</button></div>`);
   s.el.querySelector(".close").onclick = s.close;
@@ -979,7 +985,7 @@ function bookReader() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {

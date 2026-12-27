@@ -7,19 +7,23 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
-for (const f of ["data/rules.json", "data/careers.json", "data/achievements.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
+for (const f of ["data/rules.json", "data/careers.json", "data/achievements.json", "data/cases.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
+
+// strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 
 function sandbox() {
   const store = {};
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/case.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
+    loadCases(${read("data/cases.json")});
+    Object.defineProperty(globalThis, "CASES", { get: () => CASES });
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
     Interp.load(LISTS);
     Meta.setData(${read("data/achievements.json")}); globalThis.Meta = Meta;
@@ -1289,6 +1293,104 @@ test("kriminal hadisələr: hər seçim düzgün mətn verir, ailə və vicdan z
   }));
   ok(okCond / tried > 0.85, `şərti ödənən seçimlər azdır: ${okCond}/${tried}`);
   console.log(`      (${evs.length} kriminal hadisə, ${okCond}/${tried} seçim yoxlandı)`);
+});
+// ---------- investigations (js/case.js) ----------
+const casePolice = (seed, lv = 2) => { S.newLife("Müstəntiq", "k", "Bakı", "polis", seed); S.P.age = 30; S.P.army = { done: true, months: 0 }; S.P.yearEvents = []; S.startJob("polis", lv); S.P.acts = 99; return S.P; };
+const caseSolveAll = c => { // a player who gathers every card (no peeking at the hidden culprit)
+  S.P.acts = 99; for (let k = 0; k < 40; k++) { const st = S.caseSteps(c); if (!st.length) break; const x = st[0]; S.caseDo(c, x.k, x.i); S.P.acts = 99; }
+};
+// picks the accused only from what the board shows: a statement placed at the scene by a trace, or two statements that disagree
+const caseDeduce = c => { const ids = c.found.slice(); for (const a of ids) for (const b of ids) if (a < b) S.caseCompare(c, a, b); const hits = c.suspects.map((s, i) => i).filter(i => (c.facts[i] || {}).scene); return hits; };
+test("araşdırma: 6+ iş şablonu, generator seed-ə bağlıdır və hər seed fərqli iş verir", () => {
+  const T = S.CASES.detective; ok(T.length >= 6, "şablon azdır: " + T.length);
+  let diff = 0;
+  for (const t of T) for (let seed = 1; seed <= 25; seed++) {
+    const a = JSON.stringify(S.caseGen(t.id, seed)), b = JSON.stringify(S.caseGen(t.id, seed)); eq(a, b, "eyni seed fərqli iş verdi: " + t.id);
+    const g = S.caseGen(t.id, seed); ok(g.suspects.length >= 3 && g.suspects.length <= 5, "şübhəli sayı: " + g.suspects.length);
+    ok(new Set(g.suspects.map(s => s.name)).size === g.suspects.length && new Set(g.suspects.map(s => s.attr)).size === g.suspects.length, "adlar/atributlar təkrarlanır: " + t.id);
+    ok(g.culprit !== g.herring && g.suspects.every(s => s.motive && s.place), "rollar səhvdir");
+    ok(!/undefined|NaN|\{\w+\}/.test(a), "pis mətn: " + t.id + " " + a.slice(0, 200));
+    if (JSON.stringify(S.caseGen(t.id, seed + 1000).suspects) !== JSON.stringify(g.suspects)) diff++;
+  }
+  ok(diff >= T.length * 25 - 2, "fərqli seed-lər eyni iş verir: " + diff);
+});
+test("araşdırma: dəlil toplayıb ziddiyyəti tapan işi həll edir; iş məntiqlə həll olunandır", () => {
+  let unique = 0, total = 0;
+  for (const t of S.CASES.detective) for (let seed = 1; seed <= 15; seed++) {
+    casePolice(700 + seed); const c = S.caseOpen(t.id, { seed: 5000 + seed, role: "polis" }); caseSolveAll(c);
+    const hits = caseDeduce(c); total++; if (hits.length === 1 && hits[0] === c.culprit) unique++;
+    ok(S.caseStrength(c, c.culprit) > S.caseStrength(c, c.herring), "əsl günahkarın sübutu yalançı izdən zəif çıxdı: " + t.id);
+  }
+  eq(unique, total, "lövhədəki məlumatla günahkar birmənalı tapılmır");
+  casePolice(42); const c = S.caseOpen("bag_evi", { seed: 77, role: "polis" }); const C = S.caseState();
+  const acts0 = S.P.acts; S.caseDo(c, "scene"); eq(S.P.acts, acts0 - 1, "addım fəaliyyət xərcləmir"); S.P.acts = 0; ok(S.caseDo(c, "tech").none, "fəaliyyətsiz addım atıldı");
+  caseSolveAll(c); const rep0 = C.rep, perf0 = S.P.job.perf, lvA = S.P.job.lv; caseDeduce(c);
+  const r = S.caseAccuse(c, c.culprit); ok(r.win, "doğru ittiham qəbul olunmadı: " + r.text);
+  ok(!C.active.includes(c) && C.done.some(d => d.id === c.id && d.outcome === "həll"), "iş həll olunmuş kimi saxlanmadı");
+  ok(C.rep > rep0 && (S.P.job.perf >= perf0 || S.P.job.lv > lvA), "nüfuz/performans artmadı"); ok(S.P.stats.casesSolved >= 1, "statistika");
+  const B = S.caseBook(); ok(B && B.cases.some(x => /həll olundu/.test(x.t)), "həyat kitabında 'Həll etdiyim işlər' yoxdur");
+  ok(S.openThreads().every(x => !/Bağ evində/.test(x.text)), "bağlanmış iş gözlənilənlərdə qaldı");
+  const c2 = S.caseOpen("zerger", { seed: 3, role: "polis" }); ok(S.openThreads().some(x => x.text.includes(c2.title)), "aktiv iş Gözlənilənlərdə görünmür");
+});
+test("araşdırma: səhv ittiham günahsızı həbs edir, həqiqət illər sonra üzə çıxır — karyera və vicdan", () => {
+  let c, r, seed = 0;
+  do { casePolice(900 + seed); c = S.caseOpen("bag_evi", { seed: 300 + seed, role: "polis" }); caseSolveAll(c); caseDeduce(c); r = S.caseAccuse(c, c.herring); seed++; } while (S.caseState().done[0].outcome !== "səhv" && seed < 60);
+  const C = S.caseState(), d = C.done[0]; eq(d.outcome, "səhv", "günahsız heç vaxt məhkum olunmadı"); ok(/Mən etməmişəm/.test(r.text), "hökm mətni");
+  ok(S.caseBook().cases[0].t.includes("həll olundu"), "oyunçu əvvəlcə həqiqəti bilməməlidir");
+  const lv0 = S.P.job.lv, rep0 = C.rep; S.P.st.health = 100;
+  for (let q = 0; q < 44 && !d.revealed; q++) { S.P.yearEvents = []; S.P.sched = []; S.P.st.health = 100; S.advanceQuarter(); }
+  ok(d.revealed, "həqiqət 11 ildə üzə çıxmadı");
+  ok(C.rep < rep0, "nüfuz düşmədi"); ok(!S.P.job || S.P.job.id !== "polis" || S.P.job.lv < lv0 || S.P.job.perf < 60, "karyera zərbəsi yoxdur");
+  ok((S.P.mem || []).some(m => m.tag.startsWith("gunahsiz_") && m.feel < 0), "vicdan xatirəsi yazılmadı");
+  const m = C.inbox.find(x => x.choices); ok(m, "seçimli xəbər yoxdur"); const res = S.caseInboxChoose(m.id, "uzr"); ok(res.text && !C.inbox.includes(m), "üzr seçimi işləmir");
+  ok(/günahsız yatdı/.test(S.caseBook().cases[0].t), "kitabda həqiqət görünmür");
+  // a journalist publishing about the wrong person pays for libel
+  S.newLife("Jurnalist", "q", "Bakı", "polis", 4444); S.P.age = 30; S.startJob("jurnalist", 1); S.P.money = 50000;
+  const j = S.caseOpen("saxta_derman", { seed: 9, role: "jurnalist" }); const m0 = S.P.money; const rj = S.caseAccuse(j, j.herring);
+  ok(S.P.money < m0 && /təzminat/.test(rj.text) && S.caseState().done[0].outcome === "böhtan", "böhtanın nəticəsi yoxdur");
+});
+test("araşdırma: rüşvət dilemması, zəncirli iş, köhnə yaddaşda P.cases olmadan çökmür", () => {
+  casePolice(1212, 3); const c = S.caseOpen("korpu_tender", { seed: 21, role: "polis" }); caseSolveAll(c); caseDeduce(c);
+  ok(c.bribe && c.bribe.open && c.bribe.amount > 0, "rüşvət təklifi gəlmədi");
+  const m0 = S.P.money; S.caseBribe(c, true); ok(S.P.money > m0 && S.caseState().done[0].outcome === "ört-basdır" && S.caseState().later.some(x => x.k === "bribe"), "rüşvətin gecikmiş riski yoxdur");
+  casePolice(1213, 3); const c2 = S.caseOpen("korpu_tender", { seed: 22, role: "polis" }); caseSolveAll(c2); caseDeduce(c2); S.caseBribe(c2, false);
+  ok(S.caseStrength(c2, c2.culprit) >= 4, "rədd edilən rüşvət sübut olmadı"); ok(S.caseAccuse(c2, c2.culprit).win, "həll olunmadı");
+  ok(S.caseState().queue.some(q => q.tpl === "sebeke_basi"), "davam işi planlanmadı");
+  // an old save: no P.cases at all, or a half-written one
+  for (const bad of [undefined, null, {}, { active: [] }]) {
+    S.newLife("Köhnə", "k", "Bakı", "polis", 31337); while (S.P.age < 24) S.playYear();
+    S.P.cases = bad; if (bad === undefined) delete S.P.cases;
+    const L = S.migrateLife(JSON.parse(JSON.stringify(S.P))); S.P = L;
+    ok(Array.isArray(S.openThreads()), "gözlənilənlər çökdü"); ok(S.caseBook() === null, "boş kitab bölməsi");
+    S.P.army = { done: true, months: 0 }; S.startJob("polis", 1); for (let y = 0; y < 3 && S.P.alive; y++) S.playYear();
+    ok(Array.isArray(S.caseState().active), "P.cases bərpa olunmadı");
+  }
+});
+test("elm: hipotez, dizayn, rəqəmləri oxumaq, nəşr, qrant, saxtakarlıq və illər sonra tanınma", () => {
+  eq(S.labVerdict({ mC: 30, mT: 34, eC: 1, eT: 1 }), "real"); eq(S.labVerdict({ mC: 30, mT: 30.5, eC: 1, eT: 1 }), "none"); eq(S.labVerdict({ mC: 30, mT: 31.5, eC: 1, eT: 1 }), "unclear");
+  let pubs = 0, wrongCaught = 0, frauds = 0, recog = 0;
+  for (let s = 0; s < 30; s++) {
+    S.newLife("Alim", s % 2 ? "q" : "k", "Bakı", "hekim", 8800 + s); S.P.age = 32; S.P.army = { done: true, months: 0 }; S.startJob(s % 3 ? "alim" : "hekim", 1); S.P.money = 20000; S.P.acts = 9;
+    const O = S.labOffers(); ok(O.length === 3 && O.every(o => ["zəif", "orta", "güclü"].includes(o.hint)), "hipotez təklifi");
+    eq(JSON.stringify(S.labOffers()), JSON.stringify(O), "təkliflər ekranı açanda dəyişir");
+    const r = S.labStart(0, { sample: "l", control: true, blind: true }); ok(!r.none, r.text); ok(S.openThreads().some(t => /Eksperiment/.test(t.text)), "eksperiment gözlənilənlərdə yoxdur");
+    S.labWork();
+    for (let q = 0; q < 6 && S.caseState().lab.proj.stage === "run"; q++) { S.P.yearEvents = []; S.advanceQuarter(); }
+    const p = S.caseState().lab.proj; eq(p.stage, "results", "nəticə gəlmədi");
+    const right = S.labVerdict(p.res), wrong = right === "real" ? "none" : "real";
+    if (S.labInterpret(wrong).wrong) wrongCaught++;
+    S.labInterpret(right);
+    if (right === "real") pubs++; else if (s % 2) { S.labPublish(true); frauds++; } else S.labNull(true);
+    if (S.caseState().later.some(x => x.k === "recog")) recog++;
+  }
+  eq(wrongCaught, 30, "səhv oxunuş tutulmadı"); ok(pubs > 3, "heç bir real effekt tapılmadı: " + pubs);
+  ok(frauds > 0 && recog >= 0, "saxtakarlıq yolu");
+  // a fraud is eventually exposed over a long career
+  let exposed = 0;
+  for (let s = 0; s < 20; s++) { S.newLife("Saxta", "k", "Bakı", "hekim", 6100 + s); S.P.age = 35; S.startJob("alim", 1); S.P.acts = 9; S.labStart(0, { sample: "s", control: false, blind: false }); const p = S.caseState().lab.proj; p.stage = "null"; S.labPublish(true);
+    for (let y = 0; y < 25 && S.P.alive; y++) { S.P.st.health = 100; for (let q = 0; q < 4; q++) { S.P.yearEvents = []; S.P.sched = []; S.advanceQuarter(); } } if (S.caseState().lab.pubs[0].exposed) exposed++; }
+  ok(exposed >= 5 && exposed < 20, "saxtakarlığın üzə çıxma tezliyi qeyri-realdır: " + exposed);
+  console.log(`      (30 layihə: ${pubs} real nəşr, ${frauds} saxta; 20 saxta karyeradan ${exposed}-i 25 ildə üzə çıxdı)`);
 });
 test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0, mobLives = 0, mobHigh = 0; const careers = {};

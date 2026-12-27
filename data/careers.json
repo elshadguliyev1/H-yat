@@ -1450,5 +1450,121 @@
       "Prezident Administrasiyası"
     ],
     "work": "Ölkəni idarə et"
+  },
+  "jurnalist": {
+    "t": "Jurnalist",
+    "icon": "📰",
+    "track": "media",
+    "lv": [
+      "Müxbir",
+      "Baş müxbir",
+      "Araşdırmaçı jurnalist",
+      "Redaktor müavini",
+      "Baş redaktor"
+    ],
+    "sal": [
+      [
+        450,
+        650
+      ],
+      [
+        650,
+        900
+      ],
+      [
+        900,
+        1300
+      ],
+      [
+        1300,
+        1800
+      ],
+      [
+        1800,
+        2800
+      ]
+    ],
+    "minYears": [
+      2,
+      3,
+      3,
+      4
+    ],
+    "key": "smarts",
+    "fame": 1,
+    "paths": [
+      {
+        "any_degree": true,
+        "stat": {
+          "smarts": 62
+        },
+        "hire": 0.15
+      }
+    ],
+    "employers": [
+      "“Səhər” qəzeti",
+      "“Paytaxt xəbərləri” saytı",
+      "“Mənbə” müstəqil portalı",
+      "İctimai radionun xəbərlər xidməti"
+    ],
+    "work": "Gecə yarısına qədər material yaz"
+  },
+  "dedektiv": {
+    "t": "Özəl dedektiv",
+    "icon": "🕵️",
+    "track": "detective",
+    "lv": [
+      "Köməkçi",
+      "Dedektiv",
+      "Baş dedektiv",
+      "Büro sahibi"
+    ],
+    "sal": [
+      [
+        500,
+        700
+      ],
+      [
+        800,
+        1200
+      ],
+      [
+        1300,
+        2000
+      ],
+      [
+        2000,
+        3500
+      ]
+    ],
+    "minYears": [
+      2,
+      3,
+      4
+    ],
+    "key": "smarts",
+    "record_ok": false,
+    "paths": [
+      {
+        "flag": "ex_polis",
+        "hire": 0.8
+      },
+      {
+        "stat": {
+          "smarts": 62
+        },
+        "age": [
+          23,
+          60
+        ],
+        "hire": 0.25
+      }
+    ],
+    "employers": [
+      "“Göz” özəl araşdırma bürosu",
+      "“Sirr” dedektiv agentliyi",
+      "“İz” hüquqi yardım bürosu"
+    ],
+    "work": "Müştərinin işini gecə də izlə"
   }
 }

@@ -240,6 +240,7 @@ function advanceQuarter() {
   P.day = Math.max(P.day, quarterStart(P.q));
   const msgs = []; armyTick(msgs); familyTick();
   if (typeof kesfQuarter === "function") kesfQuarter(msgs); // expeditions on the road (js/expedition.js)
+  if (typeof caseQuarter === "function") caseQuarter(); // investigations and research (js/case.js)
   if (P.alive) { P.yearEvents.push(...Interp.takeScheduled(quarterEnd())); P.yearEvents.sort((a, b) => a.day - b.day); }
   save(); return { birthday: false, msgs };
 }
@@ -252,6 +253,7 @@ function openThreads() {
   if (P.dekret && !P.dekret.back) out.push({ icon: "👶", text: "İşə qayıdış", months: m(P.dekret.until) });
   if (P.pres && !P.pres.ended) out.push({ icon: "🏛️", text: "Prezidentlik müddətinin sonu", months: m(P.pres.until) });
   if (typeof kesfThreads === "function") out.push(...kesfThreads());
+  if (typeof caseThreads === "function") out.push(...caseThreads()); // open cases, experiments, grants (js/case.js)
   for (const s of P.sched) { const e = Interp.byId(s.event); if (e && e.teaser && s.day - P.day < 1100) out.push({ icon: e.icon || "⏳", text: Interp.text(e.teaser), months: m(s.day) }); }
   return out.sort((a, b) => a.months - b.months).slice(0, 6);
 }
@@ -309,6 +311,7 @@ function ageUp() {
   if (P.soc && P.fame > 20) { P.soc.followers += Math.round(P.fame * P.fame * rnd(1, 3)); P.stats.maxFollowers = Math.max(P.stats.maxFollowers, P.soc.followers); }
   // death check
   deathCheck();
+  if (typeof caseQuarter === "function") caseQuarter(); // investigations and research (js/case.js)
   // events
   const n = P.age < 12 ? 2 : rnd(2, 3);
   // events happen on dates spread across the coming year; time only moves forward

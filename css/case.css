@@ -1,0 +1,59 @@
+/* Investigations & research (js/case_ui.js) — built on the "Kəhrəba gecə" tokens from css/app.css */
+.cs-sheet { padding-bottom: 0 }
+.cs-head { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 10px }
+.cs-head h3 { font-size: var(--t-xl); line-height: 1.15 } .cs-head small { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); font-size: var(--t-xs); font-weight: 800; margin-top: 3px }
+.cs-ic { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; font-size: 26px; background: color-mix(in srgb, var(--tone) 16%, var(--surface-2)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone) 30%, transparent) inset }
+.cs-scene { margin: 0 0 12px; padding: 12px 14px; border-radius: var(--r-md); background: rgba(0, 0, 0, .22); border-left: 3px solid var(--tone); font: 500 var(--t-md)/1.5 var(--f-display); color: var(--fg-2) }
+.cs-tabs { position: sticky; top: -22px; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 0; margin: 0 0 8px; background: linear-gradient(180deg, #221c17 80%, transparent) }
+.cs-tabs button { border: 1px solid var(--line-2); background: var(--surface-2); border-radius: 99px; padding: 8px 6px; font-weight: 800; font-size: var(--t-sm); color: var(--fg-2); min-height: 40px; transition: background var(--d1) var(--ease), color var(--d1) }
+.cs-tabs button small { color: var(--muted); font-weight: 800; margin-left: 2px }
+.cs-tabs button[aria-selected="true"] { background: var(--accent-soft); border-color: rgba(233, 160, 75, .4); color: var(--accent) }
+.cs-body { display: grid; gap: 10px; padding-bottom: 8px }
+.cs-flash { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--r-sm); font-size: var(--t-sm); background: var(--surface-2); border: 1px solid var(--line-2); animation: pulse var(--d2) var(--spring) both }
+.cs-flash.r-contra, .cs-note.r-contra { border-color: rgba(230, 111, 94, .55); background: rgba(230, 111, 94, .1); color: var(--fg) }
+.cs-flash.r-lie, .cs-note.r-lie { border-color: rgba(227, 178, 79, .45); background: rgba(227, 178, 79, .08) }
+.cs-flash.r-clear, .cs-note.r-clear, .cs-note.r-ok { border-color: rgba(121, 196, 143, .35) }
+.cs-flash.r-lead, .cs-note.r-lead { border-color: rgba(121, 168, 219, .5); background: rgba(121, 168, 219, .08) }
+.cs-card { display: block; width: 100%; text-align: left; padding: 10px 12px 11px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: linear-gradient(180deg, #2a231d, #221c17); color: var(--fg); font-size: var(--t-sm); font-weight: 600; line-height: 1.45; box-shadow: var(--e1); transition: transform var(--d1) var(--ease), border-color var(--d1), box-shadow var(--d1) }
+.cs-card .tag { display: block; font: 800 10px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--bronze); margin-bottom: 6px }
+.cs-card.k-tr .tag { color: var(--blue) } .cs-card.k-cf .tag { color: var(--good) } .cs-card.k-sc .tag, .cs-card.k-mn .tag { color: var(--accent) }
+.cs-card:active { transform: scale(.98) }
+.cs-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset, 0 8px 22px -12px rgba(233, 160, 75, .7) }
+.cs-sus { padding: 12px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); display: grid; gap: 8px }
+.cs-sus header { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 10px; align-items: center }
+.cs-sus header .ava { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-size: 20px }
+.cs-sus header b { display: block; font: 600 var(--t-lg) var(--f-display) } .cs-sus header small { color: var(--muted); font-size: var(--t-xs); font-weight: 700 }
+.cs-attr, .cs-mot { margin: 0; font-size: var(--t-sm) } .cs-attr span { color: var(--muted) } .cs-mot { color: var(--fg-2) }
+.cs-facts { display: flex; flex-wrap: wrap; gap: 5px } .cs-facts:empty { display: none }
+.cs-facts em { font-style: normal; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: rgba(242, 228, 208, .06) }
+.cs-facts em.bad { color: var(--bad) } .cs-facts em.warn { color: var(--gold) } .cs-facts em.good { color: var(--good) }
+.cs-row { display: flex; flex-wrap: wrap; gap: 8px }
+.btn.sm { min-height: 40px; padding: 8px 12px; font-size: var(--t-sm); flex: 1 1 140px } .btn.sm small { display: block; font-size: 10px; font-weight: 700; opacity: .75 }
+.btn.ghost.acc { border-color: rgba(230, 111, 94, .4) }
+.cs-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px }
+.cs-cmp { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 4px -18px 0; padding: 10px 18px; background: linear-gradient(0deg, #1a1613 75%, transparent); font-size: var(--t-sm); font-weight: 800; color: var(--fg-2) }
+.cs-cmp .btn { flex: none; min-width: 132px }
+.cs-sheet > .close { margin-bottom: 18px }
+.cs-how { margin: 0 0 4px; padding: 10px 12px; border-radius: var(--r-sm); background: rgba(0, 0, 0, .2); border: 1px dashed var(--line-2) }
+.cs-note { margin: 0; padding: 10px 12px; border-radius: var(--r-sm); font-size: var(--t-sm); border: 1px solid var(--line); background: var(--surface) }
+.cs-bribe { margin: 0 0 12px; padding: 12px 14px; border-radius: var(--r-md); border: 1px solid rgba(227, 178, 79, .5); background: rgba(227, 178, 79, .08) }
+.cs-bribe p { margin: 6px 0 10px; font-size: var(--t-sm) }
+.cs-str.s-güclü { color: var(--good) } .cs-str.s-orta { color: var(--gold) } .cs-str.s-zəif { color: var(--bad) }
+.cs-bad { color: var(--bad) }
+.choices .cs-dark { border-color: rgba(230, 111, 94, .45); color: var(--bad) }
+/* lab */
+.lab-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px }
+.lab-o, .lab-h { text-align: left; border: 1px solid var(--line-2); background: var(--surface-2); border-radius: var(--r-md); padding: 10px; color: var(--fg); transition: border-color var(--d1), box-shadow var(--d1) }
+.lab-o b { display: block; font-size: var(--t-sm) } .lab-o small { display: block; color: var(--muted); font-size: 10.5px; font-weight: 700; margin-top: 3px }
+.lab-o.on, .lab-h.on { border-color: var(--tone); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 70%, transparent) inset }
+.lab-h { display: grid; gap: 4px; width: 100%; margin-bottom: 8px }
+.lab-h small { color: var(--bronze); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em } .lab-h b { font: 600 var(--t-md)/1.35 var(--f-display) }
+.hint { font-style: normal; font-size: 11px; font-weight: 800 } .hint.h-güclü { color: var(--good) } .hint.h-orta { color: var(--gold) } .hint.h-zəif { color: var(--bad) }
+.lab-t { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; margin-bottom: 8px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); cursor: pointer }
+.lab-t input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent) } .lab-t b { display: block; font-size: var(--t-sm) } .lab-t small { color: var(--muted); font-size: var(--t-xs); font-weight: 600 }
+.lab-run { display: grid; gap: 8px; margin-bottom: 10px } .lab-run i { display: block; height: 8px; border-radius: 9px; background: rgba(242, 228, 208, .08); overflow: hidden }
+.lab-run i b { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--violet), var(--accent)); transition: width var(--d3) var(--ease) }
+.lab-run small { color: var(--muted); font-weight: 800 }
+.lab-tab td:first-child { text-align: left } .lab-tab td { font-variant-numeric: tabular-nums; font-size: var(--t-md) }
+@media (max-width: 380px) { .lab-opts { grid-template-columns: 1fr } .cs-steps { grid-template-columns: 1fr } }
+@media (prefers-reduced-motion: reduce) { .cs-card, .cs-flash, .lab-run i b, .cs-tabs button { transition: none; animation: none } }
