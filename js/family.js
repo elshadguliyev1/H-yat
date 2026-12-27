@@ -61,10 +61,10 @@ function dekretEnd() {
 function npcLifeTick(msgs) {
   const sch = (ev, p, flag) => { (P.npcFlags = P.npcFlags || {})[flag] = p.id; if (!P.sched.some(s => s.event === ev)) { P.sched.push({ event: ev, day: Cal.addMonths(P.day, rnd(1, 10)) }); P.sched.sort((a, b) => a.day - b.day); } };
   for (const p of P.people.filter(x => x.alive && ["dost", "qardaş", "bacı", "keçmiş sevgili"].includes(x.role) && x.age >= 20)) {
-    if (!p.married && p.age >= 22 && p.age <= 40 && chance(0.06)) {
+    if (!p.married && p.age >= 22 && p.age <= 40 && chance(0.06 * (typeof agMul === "function" ? agMul(p, "marry") : 1))) {
       p.married = P.age;
       if (p.rel >= 40 && !inPrison()) sch("npc_toy", p, "toy"); else { msgs.push(`💍 ${p.name} evləndi. Səni toya çağırmadılar.`); log(`💍 ${p.name} evləndi.`); }
-    } else if (!p.moved && p.age >= 22 && chance(0.015)) {
+    } else if (!p.moved && p.age >= 22 && chance(0.015 * (typeof agMul === "function" ? agMul(p, "move") : 1))) {
       p.moved = pick(["Almaniyaya", "Kanadaya", "Dubaya", "Moskvaya", "İstanbula", "rayona"]);
       if (p.rel >= 45 && !inPrison()) sch("npc_kocur", p, "kocur"); else { msgs.push(`🧳 ${p.name} ${p.moved} köçdü.`); log(`🧳 ${p.name} ${p.moved} köçdü.`); }
     } else if (p.age >= 35 && chance(0.02) && p.rel >= 35) sch("npc_xeste", p, "xeste");

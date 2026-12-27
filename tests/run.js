@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json", "data/events/money.json"];
+const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json", "data/events/money.json", "data/events/agents.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 for (const f of ["data/rules.json", "data/careers.json", "data/achievements.json", "data/cases.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
@@ -19,7 +19,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/case.js") + "\n" + read("js/world.js") + "\n" + read("js/gig.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/case.js") + "\n" + read("js/world.js") + "\n" + read("js/gig.js") + "\n" + read("js/interp.js") + "\n" + read("js/agents.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     loadCases(${read("data/cases.json")});
@@ -1157,9 +1157,9 @@ test("ekspedisiya: mütəxəssis tələbi, sponsor, lənətli artefakt zənciri 
   S.P.fame = 0; S.P.edu.master = false; delete S.P.flags.phd; ok(!S.kxSponsors("sehir").includes("cemiyyet"), "şöhrətsiz qrant verildi"); S.P.fame = 20; ok(S.kxSponsors("sehir").includes("cemiyyet"), "qrant yoxdur");
   ok(S.kxOwnCost({ node: "sehir", team: ["arxeoloq"], sup: 1, sponsor: "cemiyyet" }) < S.kxOwnCost({ node: "sehir", team: ["arxeoloq"], sup: 1, sponsor: "oz" }), "sponsor xərci azaltmır");
   // the cursed find kept at home: the chain starts, the yearly misfortune, then taking it back ends it
-  ok(!S.kxStart({ node: "sehir", team: ["arxeoloq", "beledci"], sup: 1, sponsor: "oz" }).err, "başlamadı");
-  const C = S.P.kesf.cur; C.qLeft = 1; C.ev = null; C.mor = 100; C.luck = 20;
-  S.kesfQuarter(); ok(C.res && C.res.ok, "tapıntı olmadı"); C.res.cursed = true;
+  let C; // the find is a 93% roll at best: a few more tries so the test checks the curse chain, not the dice
+  for (let t = 0; t < 5 && !(C && C.res && C.res.ok); t++) { S.P.st.health = 90; S.P.money = 80000; ok(!S.kxStart({ node: "sehir", team: ["arxeoloq", "beledci"], sup: 1, sponsor: "oz" }).err, "başlamadı"); C = S.P.kesf.cur; C.qLeft = 1; C.ev = null; C.mor = 100; C.luck = 20; S.kesfQuarter(); }
+  ok(C.res && C.res.ok, "tapıntı olmadı"); C.res.cursed = true;
   const r = S.kxFinalize("saxla"); ok(r.found && S.P.kesf.curse && S.P.assets.some(a => a.cursed), "lənət başlamadı");
   ok(S.P.sched.some(x => x.event === "kx_lenet_1"), "lənət zənciri planlanmadı");
   ok(S.P.sched.some(x => x.event === "kx_lovhe_oxundu"), "illər sonra qayıdan sirr planlanmadı");
@@ -1417,6 +1417,91 @@ test("elm: hipotez, dizayn, rəqəmləri oxumaq, nəşr, qrant, saxtakarlıq və
     for (let y = 0; y < 25 && S.P.alive; y++) { S.P.st.health = 100; for (let q = 0; q < 4; q++) { S.P.yearEvents = []; S.P.sched = []; S.advanceQuarter(); } } if (S.caseState().lab.pubs[0].exposed) exposed++; }
   ok(exposed >= 5 && exposed < 20, "saxtakarlığın üzə çıxma tezliyi qeyri-realdır: " + exposed);
   console.log(`      (30 layihə: ${pubs} real nəşr, ${frauds} saxta; 20 saxta karyeradan ${exposed}-i 25 ildə üzə çıxdı)`);
+});
+test("agentlər: hər NPC-nin profili (5 xüsusiyyət, məqsəd, varidat), R() axınını yemir, rüb tick-i < 2 ms, əhali məhdud", () => {
+  const A = S.Agents;
+  S.playLife("Agent", "k", "hekim", 5151, 45);
+  const rng = S.P.rng; for (const p of S.P.people) A.of(p); eq(S.P.rng, rng, "profil R() işlətdi");
+  for (const p of S.P.people.filter(p => p.alive && p.age >= 16 && !/dəstə|komanda|məşqçi/.test(p.role))) { ok(p.ag && p.ag.t.length === 5 && p.ag.t.every(v => v >= 0 && v <= 100), "xüsusiyyət yoxdur: " + p.role); ok(["pul", "aile", "xaric", "karyera", "sakit", "biznes", "usaq"].includes(p.ag.g), "məqsəd: " + p.ag.g); ok(p.ag.w >= 0 && p.ag.w <= 5); }
+  ok(S.P.ag.auto > 20, "NPC-lər öz həyatını yaşamır: " + S.P.ag.auto);
+  ok(S.P.people.some(p => p.role === "həmkar" || p.role === "qonşu" || /keçmiş (həmkar|qonşu)/.test(p.role)), "yeni insanlar (həmkar, qonşu) gəlmir");
+  // the quarterly tick with a big population stays cheap
+  for (let i = 0; i < 40; i++) S.addPerson(i % 2 ? "dost" : "qonşu", i % 2 ? "k" : "q", 20 + i);
+  const t0 = Date.now(); for (let i = 0; i < 400; i++) { S.P.q = i & 3; S.agentsTick([], (i & 3) === 0); } const per = (Date.now() - t0) / 400;
+  ok(per < 2, "rüb tick-i yavaşdır: " + per + " ms"); console.log(`      (${S.P.people.length} nəfər, rüb tick-i ~${per.toFixed(3)} ms)`);
+  const lives = [];
+  for (let s = 1; s <= 6; s++) { const L = S.playLife("Pop", s % 2 ? "k" : "q", "biznes", 6100 + s, 130); lives.push(Math.max(...L.ag.pop)); }
+  ok(Math.max(...lives) <= 60, "NPC əhalisi məhdud deyil: " + lives);
+});
+test("agentlər: yaddaş — kömək etdiyin adam illər sonra qayıdır, incitdiyin adam imtina edir", () => {
+  const A = S.Agents;
+  S.playLife("Yaddaş", "q", "muellim", 5252, 30);
+  const f = S.addPerson("dost", "k", 31); f.rel = 70; A.of(f).w = 3; f.ag.t[3] = 70;
+  f.mem = [{ d: S.P.day - 365 * 4, k: "lent", w: 3 }, { d: S.P.day - 365 * 3, k: "helped", w: 2 }];
+  ok(A.trust(f) > 1.5, "etibar hesablanmır");
+  S.P.money = -2500; if (S.P.job) S.endJob("test"); S.P.ag.last = -1e9; S.P.ag.cd = {};
+  let got = false;
+  for (let i = 0; i < 60 && !got; i++) { S.P.ag.last = -1e9; S.P.ag.cd = {}; S.P.sched = S.P.sched.filter(s => !/^npc_ag/.test(s.event)); S.P.q = 0; S.agentsTick([], true); got = S.P.sched.some(s => s.event === "npc_ag_yaxsi") && S.P.npcFlags.ag_yaxsi === f.id; }
+  ok(got, "köməyin qaytarılması planlanmadı");
+  const e = S.Interp.byId("npc_ag_yaxsi"); ok(S.Interp.check(e.cond), "şərt ödənmir");
+  const t = S.Interp.text(e.t); ok(t.includes(f.name) && !/\{|undefined/.test(t), "mətn: " + t);
+  const m0 = S.P.money, r = S.Interp.choose(e, S.Interp.choicesOf(e)[0]);
+  ok(S.P.money > m0 || S.P.job, "kömək gəlmədi: " + r.text); ok(S.P.flags.ag_yaxsiliq != null, "nailiyyət bayrağı yoxdur");
+  // betrayed memory: the same person refuses a loan later
+  const g = S.addPerson("dost", "q", 33); g.rel = 50; A.of(g).w = 4; g.ag.t[3] = 60; g.mem = [{ d: S.P.day - 800, k: "betrayed", w: 3 }];
+  S.P.sched = S.P.sched.filter(s => s.event !== "npc_ag_varl"); A.sched("varl", g, { x: "Test." }, 0); const ctx = { vars: {}, changes: [] }, mb = S.P.money; A.act("varl:borc", ctx);
+  eq(S.P.money, mb, "xəyanət edilən adam borc verdi"); ok(/köhnə küsülülük/i.test(ctx.vars.ag_res), "izah yoxdur: " + ctx.vars.ag_res);
+  // and someone you helped lends without asking
+  const h = S.addPerson("dost", "k", 35); h.rel = 70; A.of(h).w = 4; h.ag.t[3] = 70; h.mem = [{ d: S.P.day - 900, k: "helped", w: 3 }];
+  S.P.sched = S.P.sched.filter(s => s.event !== "npc_ag_varl"); A.sched("varl", h, { x: "Test." }, 0); const c2 = { vars: {}, changes: [] }, m2 = S.P.money; A.act("varl:borc", c2); ok(S.P.money > m2 && S.P.agD.owe && S.P.agD.owe.id === h.id, "dost borc vermədi");
+});
+test("agentlər: gizli reputasiya (söz, borc, məhkumluq, dedi-qodu) və iqtisadi tsikl işə qəbula təsir edir", () => {
+  const A = S.Agents;
+  S.playLife("Rep", "k", "polis", 5353, 35);
+  const r = A.rep(); ok(["com", "pro", "fam"].every(k => r[k] >= 0 && r[k] <= 100), "reputasiya sahələri");
+  const p = S.addPerson("qonşu", "k", 40); p.rel = 60; A.of(p);
+  S.P.agD.owe = { id: p.id, amt: 500, at: S.P.age - 3, from: S.P.age - 3 }; S.P.sched = S.P.sched.filter(s => s.event !== "npc_ag_geri"); A.sched("geri", p, { amt: 500, y: 3 }, 0);
+  const c0 = r.com; A.act("geri:yox", { vars: {}, changes: [] }); ok(A.rep().com < c0, "borcu danmaq reputasiyanı salmadı");
+  S.P.agD.owe = { id: p.id, amt: 500, at: S.P.age - 3, from: S.P.age - 3 }; const c1 = A.rep().com; A.act("geri:ode", { vars: {}, changes: [] }); ok(A.rep().com > c1 && S.P.flags.ag_sozunde != null, "borcu qaytarmaq reputasiyanı qaldırmadı");
+  // a conviction is remembered by the neighbourhood
+  S.P.ag.recN = 0; S.P.legal = S.P.legal || {}; S.P.legal.record = [{ type: "x", age: S.P.age }]; const c2 = A.rep().com; S.P.q = 0; S.agentsTick([], true); ok(A.rep().com < c2 - 5, "məhkumluq reputasiyaya təsir etmədi");
+  // gossip: talkative people who remember you badly lower your name
+  S.P.legal.record = []; S.P.ag.recN = 0; const before = A.rep().com;
+  for (let i = 0; i < 6; i++) { const q = S.addPerson("qonşu", "q", 50); A.of(q).t[2] = 90; q.mem = [{ d: S.P.day, k: "betrayed", w: 5 }]; }
+  S.agentsTick([], true); ok(A.rep().com < before, "dedi-qodu yayılmadı");
+  // the economy cycle: hiring odds in a recession are lower than in a boom; WORLDCOND is global
+  S.P.ag.wc.s = "boom"; const hb = A.hire(); ok(S.WORLDCOND.s === "boom", "WORLDCOND görünmür");
+  S.P.ag.wc.s = "recession"; const hr = A.hire(); ok(hr < hb * 0.7, "durğunluq işə qəbulu azaltmadı: " + hb + " / " + hr);
+  // merit + structure + luck: the outcome says why
+  const f = A.fate(0.9, 0.1); ok(["merit", "struct", "luck"].includes(f.why) && typeof f.ok === "boolean");
+  // social class is computed and shown
+  ok(A.cls() >= 0 && A.cls() <= 4); ok(/Cəmiyyətdə yerin/.test(A.me()), "profildə təbəqə yoxdur");
+  // generations: class and name change a child's odds
+  const k = S.addPerson("uşaq", "k", 16); A.of(k); r.com = 90; const hi = A.kidEdge(k); r.com = 10; const lo = A.kidEdge(k); ok(hi > lo, "reputasiya övladın şansına təsir etmir");
+});
+test("agentlər: dünya hadisələri NPC vəziyyətindən doğur, real adlara istinad edir, təkrar az, köhnə yaddaş açılır", () => {
+  const ids = {}; let n = 0, named = 0, rep = 0;
+  for (let s = 1; s <= 24; s++) {
+    const texts = new Set();
+    S.playLife("Dünya", s % 2 ? "k" : "q", ["hekim", "biznes", "aktyor", "polis"][s % 4], 7700 + s, 130, (e, t) => {
+      if (!e.id.startsWith("npc_ag")) return; n++; ids[e.id] = (ids[e.id] || 0) + 1;
+      const f = e.cond && e.cond.npc_flag_alive; if (f) { const p = S.P.people.find(x => x.id === S.P.npcFlags[f]); ok(p && p.alive && t.includes(p.name), e.id + ": ad yoxdur: " + t); named++; }
+      if (texts.has(t)) rep++; texts.add(t);
+    });
+  }
+  ok(n / 24 >= 8, "agent hadisələri azdır: " + n / 24); ok(Object.keys(ids).length >= 20, "az növ: " + Object.keys(ids).length);
+  ok(rep / n < 0.05, "eyni mətn tez-tez təkrarlanır: " + rep + "/" + n);
+  console.log(`      (həyat başına ${(n / 24).toFixed(1)} agent hadisəsi, ${Object.keys(ids).length} növ, ${named} adlı, ${rep} təkrar)`);
+  // an old save without any agent fields keeps playing
+  S.playLife("Köhnə", "q", "hekim", 7800, 40);
+  const L = JSON.parse(JSON.stringify(S.P)); for (const k of ["ag", "rep", "agD", "missed", "amb", "agS", "agLead"]) delete L[k]; for (const p of L.people) { delete p.ag; delete p.mem; }
+  L.sched = L.sched.filter(s => !/^npc_ag/.test(s.event)); L.yearEvents = L.yearEvents.filter(e => !/^npc_ag/.test(e.id));
+  S.P = S.migrateLife(L); for (let i = 0; i < 15 && S.P.alive; i++) S.playYear();
+  ok(S.P.ag && S.P.rep && Array.isArray(S.P.missed), "köhnə yaddaşda agent sahələri yaranmadı");
+  // the life book and the regret journal
+  let bookHit = 0, epi = 0; for (let s = 1; s <= 10; s++) { S.playLife("Kitab", "k", "muellim", 7900 + s, 130); const b = S.lifeBook(); const all = b.chapters.map(c => c.text.join(" ")).join(" "); if (/arzu|sirr|yaxşılıq|küsülülük|durğunluq|təbəqə|borc/.test(all)) bookHit++; if (/Bu yolu seçsəydi/.test(all)) epi++; }
+  ok(bookHit >= 5, "həyat kitabında agent fəsilləri yoxdur: " + bookHit); ok(epi >= 3, "peşmanlıq jurnalı kitaba düşmür: " + epi);
+  for (const id of ["a_ag_borc", "a_ag_yaxsi", "a_ag_baris", "a_ag_sirr"]) ok(S.Meta.data.achievements.some(a => a.id === id), "nailiyyət yoxdur: " + id);
 });
 test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0, mobLives = 0, mobHigh = 0; const careers = {};

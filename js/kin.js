@@ -43,14 +43,15 @@ function kidLifeTick() {
   for (const k of P.people.filter(p => p.role === "uşaq" && p.alive)) {
     const L = k.life = k.life || {};
     if (k.age === 17 && !L.edu) {
-      const p = clamp((parentMeans() * 0.12 + k.rel / 250 + (L.paid ? 1 : 0)) * 100, 0, 100) / 100;
-      L.edu = chance(p) ? "ali" : chance(0.45) ? "peşə" : "orta";
+      const edge = typeof agKidEdge === "function" ? agKidEdge(k) : 0; // class, the family name, the child's own dream (js/agents.js)
+      const p = clamp((parentMeans() * 0.12 + k.rel / 250 + (L.paid ? 1 : 0) + edge) * 100, 0, 100) / 100;
+      L.edu = chance(p) ? "ali" : chance(0.45 + (typeof agKidEdge === "function" ? agKidEdge(k, "peşə") : 0)) ? "peşə" : "orta";
       if (L.edu === "ali") { k.note = "tələbə"; log(`🎓 ${kidWho(k)} ${k.name} universitetə qəbul olundu${L.paid ? " (təhsil haqqını sən ödəyirsən)" : ""}.`); }
       else if (L.edu === "peşə") { k.note = "peşə məktəbində"; log(`🛠️ ${kidWho(k)} ${k.name} peşə məktəbinə getdi.`); }
       else log(`🎒 ${kidWho(k)} ${k.name} məktəbi bitirdi, oxumağa getmədi.`);
     }
     const startAt = L.edu === "ali" ? 22 : L.edu === "peşə" ? 19 : 18;
-    if (L.edu && !k.job && k.age >= startAt && k.age < 60 && chance(0.6)) {
+    if (L.edu && !k.job && k.age >= startAt && k.age < 60 && chance(0.6 * (typeof agKidEdge === "function" ? agKidEdge(k, "job") : 1))) {
       k.job = pick(KID_JOBS[L.edu]); if (k.note === "tələbə" || k.note === "peşə məktəbində") k.note = undefined;
       log(`💼 ${kidWho(k)} ${k.name} işə düzəldi: ${k.job.toLowerCase()}.`);
     }
@@ -77,6 +78,7 @@ const BIZ_IDEAS = ["kafe", "gözəllik salonu", "onlayn mağaza", "avtoservis", 
 function kidHelp(k, id) {
   const H = KID_HELP[id], L = k.life = k.life || {};
   P.money -= H.cost; k.rel = clamp(k.rel + (id === "debt" ? 8 : 15)); bondHit(k, { s: 12, t: 8, m: -10 });
+  if (typeof agMem === "function") agMem(k, "helped", 3); // remembered for years (js/agents.js)
   let text;
   if (id === "tuition") { L.paid = true; text = `${k.name} hələ inanmır: “Doğrudan? Onda mən də oxuyacağam!” İndi universitet şansı çox böyükdür.`; }
   if (id === "house") { L.house = true; text = `Açarı ${dat(k.name)} verdin. “Bu, sənin evindir. Amma bayramlarda burada olacağıq.” ${k.name} qucaqlayıb buraxmadı.`; }
@@ -133,6 +135,7 @@ function afterYears() {
     if (L.house) rows.push({ y: rnd(1, 4), t: `🏠 ${k.name} hələ də sənin kömək etdiyin evdə yaşayır.` });
     if ((k.spouse || k.age >= 18) && k.age < 45 && chance(0.6)) { const y = rnd(2, 10); rows.push({ y, t: `👶 ${gen(k.name)} ${chance(0.5) ? "oğlu" : "qızı"} oldu. Adını ${P.g === "q" ? "nənəsinin" : "babasının"} adı ilə ${P.name} qoydular.` }); }
   }
+  if (typeof agAfter === "function") rows.push(...agAfter()); // reputation and debts the children inherit (js/agents.js)
   const fr = P.people.find(p => p.role === "dost" && p.alive && p.rel >= 60); if (fr) rows.push({ y: rnd(1, 10), t: `🤝 ${fr.name} hər il ölüm gününə gəlib məzarı ziyarət edir.` });
   if (P.fame >= 60) rows.push({ y: rnd(5, 15), t: `🏛️ Doğulduğu şəhərdə bir küçəyə ${P.name} ${surname(P.fam, P.g)} adı verildi.` });
   rows.sort((a, b) => a.y - b.y);

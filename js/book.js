@@ -107,6 +107,7 @@ function storyFacts() {
   if (P.flags.prezident != null) add(P.flags.prezident, "president");
   if (P.fame >= 50 || (P.stats && P.stats.maxFollowers >= 100000)) add(Math.max(20, Math.min(P.age, 35)), "fame");
   if (P.flags.teqaud != null) add(P.flags.teqaud, "pension");
+  if (typeof agBookFacts === "function") for (const f of agBookFacts()) add(f.age, f.k, f.d); // ambitions, secrets, kindness returned (js/agents.js)
   // keep one of each kind per age (fall stages may repeat), sorted by age
   const seen = new Set();
   return F.filter(f => { const k = f.k + ":" + f.age; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.age - b.age);
@@ -319,6 +320,7 @@ function epilogue() {
   if (dream) out.push(s.becameId === P.dream ? `Beş yaşında “${dream.t.toLowerCase()} olacağam” deyən o balaca uşaq sözünün üstündə durmuşdu. Bəlkə də ən böyük qələbəsi bu idi.`
     : `Uşaqlıqda ${dream.t.toLowerCase()} olmaq istəyirdi. Bu arzu gerçəkləşmədi, amma həyat ona başqa yollar göstərdi${s.became ? `: ${lc(s.became)} kimi yaşadı` : ""}. Həyat, sən nə qəribəsən.`);
   const END = { early: "Onun kitabı nazik oldu, amma hər səhifəsi işıqlı idi.", fell: "Bu kitabın son səhifələri qaranlıqdır. Amma oxuyan bilsin: hər səhifədə bir dönüş imkanı vardı.", risen: "Onun hekayəsi yıxılmaq haqqında deyil, qalxmaq haqqında idi.", leader: "Tarix onu necə xatırlayacaq, bilinmir. Amma evdə, axşam çayının başında o, sadəcə bir insan idi.", dream: "O, uşaqlıq ulduzunun arxasınca getdi və çatdı.", fame: "Alqışlar susdu. Qalan isə sevdiyi bir neçə üz oldu.", wanderer: "Çox şəhər gördü, çox qapı açdı. Evi isə həmişə yanında daşıdığı xatirələr oldu.", family: "Ən böyük mirası ev istisi oldu. O ocaq hələ də yanır.", quiet: "Sakit bir ömür idi. Amma sakit ömür də bir dünyadır." };
+  if (typeof agEpilogue === "function") out.push(...agEpilogue()); // "Bu yolu seçsəydin…" (js/agents.js)
   out.push(END[lifeArchetype()]);
   return out;
 }
