@@ -18,6 +18,7 @@ function sandbox() {
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
   vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/scene.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -843,6 +844,38 @@ test("Motion: DOM-suz sandbox-da çökmür, callback-ları ani çağırır, R()/
   eq(M._split("Bir. İki! Üç?").length, 3);
   const src = read("js/motion.js").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   if (/(^|[^.\w])(R|rnd|pick|chance)\s*\(/.test(src)) throw new Error("motion.js oyun təsadüfiliyini çağırır");
+test("Görsəl dərinlik: hər şəhər, fəsil, vaxt və hava üçün canlı mənzərə SVG-si", () => {
+  const cities = ["Bakı", "Sumqayıt", "Gəncə", "Mingəçevir", "Naxçıvan", "Lənkəran", "Şəki", "Quba", "Şamaxı", "Qəbələ", "İsmayıllı", "Xaçmaz", "Lerik", "Yoxdur"];
+  let n = 0;
+  for (const city of cities) for (const season of ["qış", "yaz", "yay", "payız"]) for (const tod of ["səhər", "gündüz", "axşam", "gecə"]) for (const weather of ["aydın", "yağış", "qar", "duman"]) for (const stage of ["kid", "old"]) {
+    const s = S.heroScene(null, { city, season, tod, weather, stage }); n++;
+    ok(/^<svg[\s\S]*<\/svg>$/.test(s) && !/undefined|NaN/.test(s), city + "/" + season + "/" + tod + ": pis SVG");
+    ok(s.length < 6144, city + "/" + season + "/" + tod + "/" + weather + ": SVG böyükdür " + s.length);
+  }
+  S.newLife("Mənzərə", "q", "Şəki", "hekim", 9400); const rng0 = S.P.rng;
+  const live = S.heroScene(S.P, { hour: 22 }); ok(/hs-svg/.test(live), "aktiv həyat üçün mənzərə yoxdur");
+  ok(S.heroScene(S.P, { hour: 22 }) === live, "mənzərə deterministik deyil");
+  S.P.legal = { prison: { released: false } }; ok(S.heroScene(S.P, { hour: 12 }) !== S.heroScene(null, { city: "Şəki", hour: 12 }), "həbsxana fonu yoxdur"); S.P.legal = null;
+  ok(S.P.rng === rng0, "vizual kod oyunun R() ardıcıllığını dəyişdi");
+  console.log(`      (${n} mənzərə variantı yoxlandı)`);
+});
+test("Görsəl dərinlik: 20+ yeni hadisə səhnəsi (<6KB), avatarın yaşlanması, xatirə albomu", () => {
+  const th = S.sceneThemes(); ok(th.length >= 20, "səhnə azdır: " + th.length);
+  for (const t of th) for (const f of [false, true]) { const s = S.scSvg(t, f); ok(/^<svg class="art sc m-/.test(s) && !/undefined|NaN/.test(s), t + ": pis SVG"); ok(s.length < 6144, t + ": " + s.length + " bayt"); }
+  S.newLife("Səhnə", "k", "Bakı", "polis", 9500); const rng0 = S.P.rng;
+  ok(/sc m-ash/.test(S.eventArt({ id: "x", icon: "🖤", cat: "family", tone: "dramatic", t: "Dünən dünyasını dəyişdi." })), "yas hadisəsinə yas səhnəsi düşmür");
+  ok(!/m-ash/.test(S.eventArt({ id: "z", icon: "🕯️", cat: "family", tone: "dramatic", t: "Nənən xəstəxanadadır, səni çağırır." })), "hələ ölməmiş insana yas səhnəsi");
+  ok(/sc m-gold/.test(S.eventArt({ id: "y", icon: "🎂", cat: "family", tone: "everyday" })), "ad günü səhnəsi yoxdur");
+  const used = new Set(); for (const e of S.Interp.lib) { const t = S.themeOf(e); if (t) used.add(t); S.eventArt(e); }
+  ok(used.size >= 18, "kitabxanada yeni səhnələrdən az istifadə olunur: " + used.size);
+  S.P.age = 58; S.P.st.health = 12; S.P.st.happy = 10;
+  const L = S.avatarLook(S.P); ok(L.silver > 0 && L.pale === 2 && L.mood === "sad", "yaşlanma/xəstəlik qatları: " + JSON.stringify(L));
+  const a = S.avatarArt(); ok(/class="avx[^"]*pale2/.test(a) && /avx-silver/.test(a), "avatar qatları yoxdur");
+  S.P.legal = { prison: { released: false } }; ok(/jail/.test(S.avatarArt()), "həbs qatı yoxdur"); S.P.legal = null;
+  S.P.age = 30; S.P.st.health = 80; S.P.st.happy = 60; const L2 = S.avatarLook(S.P); ok(!L2.silver && !L2.pale, "gənc sağlam insanda solğunluq/ağ saç");
+  ok(S.P.rng === rng0, "vizual kod R() çağırdı");
+  const P2 = S.playLife("Albom", "q", "hekim", 9600, 75); if (P2.alive) S.die("qocalıq");
+  const m = S.memoryCollage(); ok((m.match(/<figure class="mc/g) || []).length >= 5 && !/undefined|NaN/.test(m), "xatirə albomu natamamdır");
 });
 test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0; const careers = {};

@@ -59,6 +59,7 @@ function sceneFor(e) {
   return CAT_SCENE[e.cat] || "street";
 }
 function eventArt(e) {
+  const th = typeof themeArt === "function" && themeArt(e); if (th) return th; // lamp-lit scenes (js/scene.js)
   const r = typeof rasterScene === "function" && rasterScene(e); if (r) return sprite(r, "art r"); // a painted scene from the pack
   const s = sceneFor(e), tone = e.tone || "everyday", indoor = ["home", "exam", "office", "hospital", "album", "prison", "court", "baby", "phone", "candle"].includes(s);
   const night = s === "love" && tone !== "rare";
