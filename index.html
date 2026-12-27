@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="css/meta.css">
+<link rel="stylesheet" href="css/kesf.css">
 </head>
 <body>
 <div id="app"></div>
@@ -45,6 +46,8 @@
 <script src="js/scene.js"></script>
 <script src="js/meta.js"></script>
 <script src="js/surprise.js"></script>
+<script src="js/expedition.js"></script>
+<script src="js/engineer.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -190,6 +193,7 @@ function renderGame() {
   if (dueEvents().length && !$(".modal")) showNextEvent();
   Meta.afterRender();
   else if (!$(".modal") && typeof surpriseCalendarUI === "function") surpriseCalendarUI(); // real-date holidays (js/surprise.js)
+  else if (!$(".modal") && typeof kesfPending === "function") kesfPending(); // expedition road decisions, finds, patents
 }
 const MAJOR_RX = /evlən|toy|doğuldu|dünyaya gəl|vəfat|rəhmət|dünyasını dəyiş|öldü|diplom|qəbul olun|məzun|həbs|azadlığa|çempion|medal|boşan|nişan|işə qəbul|vəzifə|təqaüdə|prezident|seçildi|💍|👶|🎓|🏆|⚰️|🕯️/i;
 const BAD_RX = /xəstə|itir|ağla|mübahisə|kədər|qəza|zədə|borc|cərimə|həbs|ayrıl|boşan|vəfat|öldü|rəhmət|xəyanət|😢|💔/i;
@@ -567,6 +571,7 @@ function investPicker() {
   });
 }
 function doAction(a) {
+  if (typeof a.open === "function") return a.open(a); // modules with their own screens (js/expedition.js, js/engineer.js)
   if (a.special === "post") return postPicker();
   if (a.special === "job") return jobPicker();
   if (a.special === "shop") return shopPicker();
@@ -873,6 +878,7 @@ function panelMe() {
       ${P.flags.phd != null ? `<dt>Elmi dərəcə</dt><dd>Fəlsəfə doktoru</dd>` : ""}
       ${P.legal && P.legal.record && P.legal.record.length ? `<dt>Məhkumluq</dt><dd>${P.legal.record.map(r => { const t = RULES.justice.crimes[r.type] ? RULES.justice.crimes[r.type].t : r.type; const term = (P.legal.terms || []).find(x => x.start >= r.day && x.start <= r.day + 400); const st = r.expunged ? `<span style="color:var(--good)">ödənilib (${Cal.fmt(r.expunged)})</span>` : r.expires ? `<span style="color:var(--bad)">aktiv, silinəcək: ${Cal.fmt(r.expires)}</span>` : `<span style="color:var(--bad)">aktiv (azad olunduqdan sonra sayılır)</span>`; return `<div style="margin-bottom:6px">⚖️ ${t}: ${r.verdict}${r.years ? ", " + r.years + " il" : ""} (${r.age} yaşda)${term ? `<br><small>Həbs: ${Cal.fmt(term.start)} → ${term.out ? Cal.fmt(term.out) + (term.out < term.end ? " (vaxtından əvvəl)" : "") : "bitəcək " + Cal.fmt(term.end)}</small>` : ""}<br><small>${st}</small></div>`; }).join("")}</dd>` : ""}
       ${fallStage().id ? `<dt>Həyat yolu</dt><dd style="color:var(--bad)">${fallStage().icon} ${fallStage().t}${P.flags.dirceli_s != null ? " · 🌱 dirçəliş yolundasan" : ""}</dd>` : P.flags.dirceldi != null ? `<dt>Həyat yolu</dt><dd style="color:var(--good)">🌱 ${P.flags.dirceldi} yaşında dibdən çıxdın</dd>` : ""}
+      ${typeof kesfMeHtml === "function" ? kesfMeHtml() : ""}
       <dt>Doğum tarixi</dt><dd>${Cal.fmt(P.birth)}</dd>
       ${P.edu.master ? `<dt>Magistr</dt><dd>Var ✔︎</dd>` : ""}
       ${P.army ? `<dt>Hərbi xidmət</dt><dd>${P.army.months} ay · ${P.army.done ? "keçib ✔︎" : "bitir: " + Cal.fmt(P.army.end)}</dd>` : ""}
@@ -959,6 +965,7 @@ function bookReader() {
       <p class="bk-lesson">“${esc(S.question)}”</p></section>`; })()}
     ${Meta.bookHtml()}
     ${typeof surpriseBookHtml === "function" ? surpriseBookHtml() : ""}
+    ${typeof kesfBookHtml === "function" ? kesfBookHtml() : ""}
     <section class="bk-an"><h3>Başqa cür yaşasaydım?</h3><p class="small">Bunlar baş verməyib. Sadəcə seçimlərin başqa olsaydı, açıla biləcək yollardır.</p><div class="bk-what">${whatIf().map(w => `<div><b>${esc(w.t)}</b>${esc(w.d)}</div>`).join("")}</div></section>
     <button class="btn close" style="width:100%">Kitabı bağla</button></div>`);
   s.el.querySelector(".close").onclick = s.close;
@@ -967,7 +974,7 @@ function bookReader() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {
