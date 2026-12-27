@@ -1422,7 +1422,7 @@ function medVis() { const rs = medScopeRests(); return emps.filter(e => e.status
 function medBuckets(M) {
   const V = medVis(), CM = today().slice(0, 7), first = M + "-01", cur = M === CM, inM = d => d && d.slice(0, 7) === M, late = d => cur && d && d < first;
   const med = V.filter(e => { const d = medNext(e); return inM(d) || late(d); }).sort((a, b) => medNext(a).localeCompare(medNext(b)));
-  const ref = V.filter(e => e.refund === "pending" && (inM(e.refundDue) || late(e.refundDue))).sort((a, b) => a.refundDue.localeCompare(b.refundDue));
+  const ref = V.filter(e => e.refund === "pending" && (inM(e.refundDue) || late(e.refundDue) || (cur && !e.refundDue))).sort((a, b) => (a.refundDue || "").localeCompare(b.refundDue || "")); // no date: shown now, so it is fixed, not lost
   const refDone = V.filter(e => e.refund === "paid" && inM(e.refundPaidAt));
   const att = V.filter(e => attIn(e, M)).sort((a, b) => attIn(a, M).localeCompare(attIn(b, M)) || a.name.localeCompare(b.name, "az"));
   return { V, med, ref, refDone, att };
@@ -1462,6 +1462,7 @@ function renderMed() {
   $("#mList").innerHTML = list.length ? list.map(e => {
     if (medTab === "med") { const d = medNext(e); return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${fmtD(d)}</b><small>son: ${fmtD(e.medLast)}</small></div><div>${when(d)}</div><div class="acts">${B(e, "med", "q-ok", "check", "Keçdi")}</div></div>`; }
     if (medTab === "ref") { if (e.refund === "paid") return `<div class="mrow done" data-emp="${e.id}">${nm(e)}<div class="dt"><b>33 AZN</b><small>müqavilə: ${fmtD(e.contract)}</small></div><div><span class="chip s-done">Qaytarılıb ${fmtD(e.refundPaidAt)}</span></div><div class="acts">${B(e, "refUndo", "q-no", "undo", "Geri al")}</div></div>`;
+      if (!e.refundDue) return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>—</b><small>müqavilə tarixi yoxdur</small></div><div><span class="chip s-noshow">Tarixi daxil edin</span></div><div class="acts">${B(e, "refPaid", "q-ok", "check", "33 AZN qaytarıldı")}</div></div>`;
       return `<div class="mrow" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${fmtD(e.refundDue)}</b><small>müqavilə: ${fmtD(e.contract)}</small></div><div>${daysTo(e.refundDue) <= 0 ? '<span class="chip s-today">Vaxtı çatıb</span>' : when(e.refundDue)}</div><div class="acts">${B(e, "refPaid", "q-ok", "check", "33 AZN qaytarıldı")}${B(e, "refNone", "q-no", "", "Ödəməyib")}</div></div>`; }
     if (medTab === "att") { const d = attIn(e, M), ok = attDone(e, d), mm = x => x.slice(0, 4) * 12 + +x.slice(5, 7), n = mm(d) - mm(attBase(e));
       return `<div class="mrow ${ok ? "done" : ""}" data-emp="${e.id}">${nm(e)}<div class="dt"><b>${fmtD(d)}</b><small>müqavilə: ${fmtD(attBase(e))} · ${n}-cü ay</small></div><div>${ok ? `<span class="chip s-done">Keçdi</span>` : d >= t ? when(d) : `<span class="chip s-invited">${fmtD(d)}</span>`}</div><div class="acts">${ok ? B(e, "attUndo", "q-no", "undo", "Geri al") : B(e, "att", "q-ok", "check", "Keçdi")}</div></div>`; }
@@ -1553,10 +1554,16 @@ async function readXlsx(file) {
   let target = rel ? rel.getAttribute("Target") : "worksheets/sheet1.xml"; target = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
   const sst = z["xl/sharedStrings.xml"] ? tags(xml(await get("xl/sharedStrings.xml")), "si").map(si => tags(si, "t").filter(t => t.parentNode.localName !== "rPh").map(t => t.textContent).join("")) : [];
   const stDoc = z["xl/styles.xml"] ? xml(await get("xl/styles.xml")) : null, fills = [], xfs = [], fmts = {};
+  // theme colours (Excel's palette "Gold", "Accent 4" …) — read from the theme so a yellow chosen there is recognised too
+  const thName = Object.keys(z).find(n => /^xl\/theme\/theme\d*\.xml$/.test(n)), theme = [];
+  if (thName) { const cs = tags(xml(await get(thName)), "clrScheme")[0]; if (cs) { const by = {}; [...cs.children].forEach(c => { const x = c.firstElementChild; by[c.localName] = x ? (x.getAttribute("val") || x.getAttribute("lastClr") || "") : ""; });
+    ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"].forEach(k => theme.push(by[k] || "")); } }
+  const LEGACY = { 5: "FFFF00", 13: "FFFF00", 26: "FFFFCC", 34: "FFFF99", 43: "FFFF99", 51: "FFCC00", 44: "FFCC00" };
+  const colorOf = fg => !fg ? "" : fg.getAttribute("rgb") || (fg.getAttribute("indexed") != null ? LEGACY[+fg.getAttribute("indexed")] || "" : fg.getAttribute("theme") != null ? theme[+fg.getAttribute("theme")] || "" : "");
   if (stDoc) {
     tags(stDoc, "numFmt").forEach(f => fmts[f.getAttribute("numFmtId")] = f.getAttribute("formatCode") || "");
     const fl = tags(stDoc, "fills")[0]; if (fl) [...fl.children].forEach(f => { const pf = tags(f, "patternFill")[0], fg = pf && tags(pf, "fgColor")[0];
-      fills.push(pf && pf.getAttribute("patternType") === "solid" && fg ? (fg.getAttribute("rgb") || (fg.getAttribute("indexed") === "13" ? "FFFFFF00" : "")) : ""); });
+      fills.push(pf && pf.getAttribute("patternType") && pf.getAttribute("patternType") !== "none" && fg ? colorOf(fg) : ""); });
     const cx = tags(stDoc, "cellXfs")[0]; if (cx) [...cx.children].forEach(x => xfs.push({ fill: fills[+x.getAttribute("fillId") || 0] || "", fmt: x.getAttribute("numFmtId") || "0" }));
   }
   const isDateFmt = id => { const n = +id; if ((n >= 14 && n <= 22) || (n >= 45 && n <= 47)) return true; const c = (fmts[id] || "").replace(/"[^"]*"|\[[^\]]*\]/g, ""); return /[dmy]/i.test(c) && !/[#0]/.test(c.replace(/0+(?=\.)/, "")); };
@@ -1565,10 +1572,12 @@ async function readXlsx(file) {
     tags(r, "c").forEach(c => { const ref = c.getAttribute("r") || "", col = ref.replace(/\d+/g, "").split("").reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1, t = c.getAttribute("t"), sx = xfs[+c.getAttribute("s") || 0] || { fill: "", fmt: "0" };
       const vEl = tags(c, "v")[0]; let v = vEl ? vEl.textContent : "";
       if (t === "s") v = sst[+v] ?? ""; else if (t === "inlineStr") v = tags(c, "t").map(x => x.textContent).join(""); else if (!t || t === "n") v = v === "" ? "" : (isDateFmt(sx.fmt) ? { serial: +v } : +v);
-      row[col] = { v, yellow: /^(FF)?FFFF00$/i.test(sx.fill) }; });
+      row[col] = { v, yellow: isYellow(sx.fill) }; });
     rows.push(row); });
   return rows;
 }
+// sarı: təkcə FFFF00 yox, açıq sarı, qızılı və tema sarıları da (qırmızı və yaşıl çox, göy az)
+function isYellow(hex) { const h = String(hex || "").replace(/^#/, "").slice(-6); if (!/^[0-9a-f]{6}$/i.test(h)) return false; const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return r >= 200 && g >= 170 && b <= 170 && r - b >= 70 && Math.abs(r - g) <= 70; }
 // Tarixi oxu: Excel tarixi, "21.08.2026", "02,11,2026", "16.11.2026 +", "11.2026" (təxmini)
 function parseDate(v) {
   if (typeof v === "number" && v > 20000 && v < 80000) v = { serial: v };
@@ -1576,6 +1585,7 @@ function parseDate(v) {
   const s = String(v ?? "").trim(); if (!s) return { d: "" };
   let m = s.match(/(\d{1,2})[.,/\-\s](\d{1,2})[.,/\-\s](\d{4})/); if (m) { const d = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; return +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31 ? { d, plus: /\+/.test(s) } : { d: "", err: s }; }
   m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return { d: m[0] };
+  m = s.match(/^(\d{1,2})[.,/\-](\d{1,2})[.,/\-](\d{2})(?!\d)/); if (m && +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) return { d: `20${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`, plus: /\+/.test(s), warn: "il 2 rəqəmlə yazılıb — 20" + m[3] + " götürüldü" };
   m = s.match(/^(\d{1,2})[.,/](\d{4})$/); if (m) return { d: `${m[2]}-${m[1].padStart(2, "0")}-01`, warn: "yalnız ay/il yazılıb — ayın 1-i götürüldü" };
   return { d: "", err: s };
 }
@@ -1592,8 +1602,10 @@ $("#impFile").onchange = async () => {
     const cN = find(/^№|^n[o°]|sıra/, 0), cName = find(/ad\s*soyad/, 1), cMed = find(/tibb/, 2), cCon = find(/ödəniş|müqavil/, 3), cAtt = find(/attest/, 4);
     impRows = rows.slice(h + 1).filter(r => r && r[cName] && String(r[cName].v ?? "").trim()).map((r, i) => {
       const num = r[cN] && typeof r[cN].v === "number" ? r[cN].v : i + 1, med = parseDate(r[cMed] && r[cMed].v), con = parseDate(r[cCon] && r[cCon].v), att = parseDate(r[cAtt] && r[cAtt].v);
-      return { num, name: String(r[cName].v).trim().replace(/\s+/g, " "), med, con, att: att.d ? att : con, lead: false, refund: r[cCon] && r[cCon].yellow ? "pending" : "" };
+      const yel = (r[cCon] && r[cCon].yellow) || (r[cName] && r[cName].yellow) || (r[cN] && r[cN].yellow); // a highlighted name or № counts too
+      return { num, name: String(r[cName].v).trim().replace(/\s+/g, " "), med, con, att: att.d ? att : con, lead: false, refund: yel ? "pending" : "" };
     });
+    const cnt = {}; impRows.forEach(r => { const k = r.name.toLocaleLowerCase("az"); cnt[k] = (cnt[k] || 0) + 1; }); impRows.forEach(r => r.dup = cnt[r.name.toLocaleLowerCase("az")] > 1);
     if (!impRows.length) throw new Error("Faylda işçi tapılmadı — 'Ad Soyad' sütunu olmalıdır");
     renderImp(); $("#impPrev").classList.remove("hidden"); $("#impGo").disabled = false;
   } catch (e) { toast(e.message, true); impRows = []; $("#impPrev").classList.add("hidden"); $("#impGo").disabled = true; }
@@ -1601,12 +1613,14 @@ $("#impFile").onchange = async () => {
 $("#impLead").oninput = () => { const set = parseLeadSpec($("#impLead").value); impRows.forEach(r => r.lead = set.has(r.num)); renderImp(); };
 function renderImp() {
   const D = o => o.err ? `<td class="e" title="Oxunmadı">${esc(o.err)} ?</td>` : o.warn ? `<td class="w" title="${esc(o.warn)}">${fmtD(o.d)} ?</td>` : `<td>${fmtD(o.d) || "—"}</td>`;
-  $("#impBody").innerHTML = impRows.map((r, i) => `<tr><td>${r.num}</td><td><b>${esc(r.name)}</b></td>${D(r.med)}${D(r.con)}${r.lead ? "<td>—</td>" : D(r.att)}<td><input type="checkbox" data-il="${i}" ${r.lead ? "checked" : ""}></td>
+  $("#impBody").innerHTML = impRows.map((r, i) => `<tr><td>${r.num}</td><td><b>${esc(r.name)}</b>${r.dup ? ' <small style="color:var(--err)">· faylda təkrar ad</small>' : ""}${r.refund && !r.con.d ? ' <small style="color:var(--err)">· 33 AZN üçün müqavilə tarixi yoxdur</small>' : ""}</td>${D(r.med)}${D(r.con)}${r.lead ? "<td>—</td>" : D(r.att)}<td><input type="checkbox" data-il="${i}" ${r.lead ? "checked" : ""}></td>
     <td><select data-ir="${i}"><option value="" ${!r.refund ? "selected" : ""}>—</option><option value="pending" ${r.refund === "pending" ? "selected" : ""}>Gözlənilir</option><option value="paid" ${r.refund === "paid" ? "selected" : ""}>Qaytarılıb</option></select></td></tr>`).join("");
   $$("[data-il]").forEach(c => c.onchange = () => { impRows[+c.dataset.il].lead = c.checked; renderImp(); });
   $$("[data-ir]").forEach(c => c.onchange = () => { impRows[+c.dataset.ir].refund = c.value; renderImp(); });
   const bad = impRows.filter(r => r.med.err || r.con.err).length, warn = impRows.filter(r => r.med.warn || r.con.warn || r.att.warn).length;
   $("#impInfo").innerHTML = `<b>${impRows.length}</b> işçi · rəhbər: <b>${impRows.filter(r => r.lead).length}</b> · 33 AZN gözlənilir: <b>${impRows.filter(r => r.refund === "pending").length}</b>, qaytarılıb: <b>${impRows.filter(r => r.refund === "paid").length}</b>`
+    + (impRows.some(r => r.dup) ? ` · <span style="color:var(--err)">${impRows.filter(r => r.dup).length} sətirdə eyni ad var — eyni restoranda eyni adlı iki işçi bir nəfər kimi saxlanır, adlara fərq qoyun (məs. ata adı)</span>` : "")
+    + (impRows.some(r => r.refund && !r.con.d) ? ` · <span style="color:var(--err)">${impRows.filter(r => r.refund && !r.con.d).length} nəfər 33 AZN gözləyir, amma müqavilə tarixi yoxdur</span>` : "")
     + (bad ? ` · <span style="color:var(--err)">${bad} tarix oxunmadı (qırmızı) — sonra işçinin panelində düzəldin</span>` : "") + (warn ? ` · <span style="color:var(--warn)">${warn} təxmini tarix (?)</span>` : "");
 }
 $("#impGo").onclick = () => withBtn($("#impGo"), async () => {
