@@ -245,5 +245,6 @@ function whatIf() {
   if (!s.married && P.age >= 40) out.push({ t: "Sevgiyə bir şans versəydin…", d: "Ömrünün çoxunu tək keçirdin. Bəlkə bir qapını vaxtında döysəydin, axşamlar başqa cür keçərdi." });
   if (v("forgiveness") < 35) out.push({ t: "Bağışlamağı bacarsaydın…", d: "Küsdüyün insanlarla barışsaydın, bəlkə son illərdə yanında daha çox adam olardı." });
   if (out.length < 2) out.push({ t: "Eyni həyatı yenidən yaşasaydın…", d: "Bəlkə hər şeyi yenə eyni edərdin. Bu da bir cavabdır: deməli, seçimlərin həqiqətən sənin idi." });
+  if (out.length < 2) out.push({ t: "Başqa bir şəhərdə doğulsaydın…", d: "Başqa küçələr, başqa dostlar, başqa təsadüflər. Amma ürəyindəki sual, deyəsən, yenə eyni qalardı." });
   return out.slice(0, 3);
 }

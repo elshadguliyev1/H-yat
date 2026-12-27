@@ -290,6 +290,7 @@ function ageUp() {
   polTick(msgs);
   itemsTick(msgs);
   fallTick(msgs); // habits and the slide (js/fall.js)
+  if (typeof crimeTick === "function") crimeTick(msgs); // the criminal world, bribes (js/crime.js)
   (P.snap = P.snap || []).push({ a: P.age, h: P.st.happy, he: P.st.health, m: Math.round(P.money), f: Math.round(P.fall || 0) }); // for the life book
   // family members aging / death
   peopleTick(msgs);

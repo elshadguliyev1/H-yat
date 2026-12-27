@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/crime.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 for (const f of ["data/rules.json", "data/careers.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
@@ -17,7 +17,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/crime.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -64,7 +64,7 @@ function sandbox() {
     }
     Object.defineProperty(globalThis, "P", { get: () => P, set: v => { P = v; } });
     Object.defineProperty(globalThis, "RULES", { get: () => RULES });
-    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die; globalThis.FACULTIES = FACULTIES; globalThis.examTry = examTry; globalThis.teamClub = teamClub; globalThis.teamSetPos = teamSetPos; globalThis.teamOn = teamOn; globalThis.teamTransfer = teamTransfer; globalThis.TEAM_STATS = TEAM_STATS; globalThis.endJob = endJob; globalThis.sportsFor = sportsFor; globalThis.sportJoin = sportJoin; globalThis.sportTrain = sportTrain; globalThis.sportActive = sportActive; globalThis.clubBuy = clubBuy; globalThis.clubTick = clubTick; globalThis.clubInject = clubInject; globalThis.clubWithdraw = clubWithdraw; globalThis.clubUpgrade = clubUpgrade; globalThis.clubBuyPlayer = clubBuyPlayer; globalThis.clubSellPlayer = clubSellPlayer; globalThis.clubSell = clubSell; globalThis.clubWorth = clubWorth; globalThis.clubsForSale = clubsForSale; globalThis.teamSign = teamSign; globalThis.teamTerms = teamTerms; globalThis.teamAgent = teamAgent; globalThis.teamRetire = teamRetire; globalThis.teamCoach = teamCoach; globalThis.teamOffers = teamOffers; globalThis.salaryMonthly = salaryMonthly; globalThis.CLUB_FOUND = CLUB_FOUND;
+    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die; globalThis.FACULTIES = FACULTIES; globalThis.examTry = examTry; globalThis.teamClub = teamClub; globalThis.teamSetPos = teamSetPos; globalThis.teamOn = teamOn; globalThis.teamTransfer = teamTransfer; globalThis.TEAM_STATS = TEAM_STATS; globalThis.endJob = endJob; globalThis.sportsFor = sportsFor; globalThis.sportJoin = sportJoin; globalThis.sportTrain = sportTrain; globalThis.sportActive = sportActive; globalThis.clubBuy = clubBuy; globalThis.clubTick = clubTick; globalThis.clubInject = clubInject; globalThis.clubWithdraw = clubWithdraw; globalThis.clubUpgrade = clubUpgrade; globalThis.clubBuyPlayer = clubBuyPlayer; globalThis.clubSellPlayer = clubSellPlayer; globalThis.clubSell = clubSell; globalThis.clubWorth = clubWorth; globalThis.clubsForSale = clubsForSale; globalThis.teamSign = teamSign; globalThis.teamTerms = teamTerms; globalThis.teamAgent = teamAgent; globalThis.teamRetire = teamRetire; globalThis.teamCoach = teamCoach; globalThis.teamOffers = teamOffers; globalThis.salaryMonthly = salaryMonthly; globalThis.CLUB_FOUND = CLUB_FOUND; globalThis.mobJoin = mobJoin; globalThis.mobOn = mobOn; globalThis.crew = crew; globalThis.opTargets = opTargets; globalThis.opEstimate = opEstimate; globalThis.opRun = opRun; globalThis.OP_PLANS = OP_PLANS; globalThis.mobRank = mobRank; globalThis.crimeTick = crimeTick; globalThis.bribeTargets = bribeTargets; globalThis.bribe = bribe; globalThis.takeOptions = takeOptions; globalThis.takeBribe = takeBribe; globalThis.exitOptions = exitOptions; globalThis.doExit = doExit; globalThis.turfFight = turfFight; globalThis.mobDoor = mobDoor; globalThis.lifeBook = lifeBook; globalThis.ageUp = ageUp;
     globalThis.playLife = function (name, g, dream, seed, maxAge, log) { newLife(name, g, "Bakı", dream, seed); while (P.alive && P.age < (maxAge || 130)) playYear(log); return P; };
   `, ctx);
   return ctx;
@@ -444,7 +444,7 @@ test("biznes sahibi işçi kimi ixtisara düşmür və işçi hadisələri ona g
   let owners = 0, laidOff = 0, bizEvents = 0;
   for (let i = 0; i < 60; i++) {
     S.newLife("Sahibkar", i % 2 ? "q" : "k", "Bakı", "biznes", 160000 + i); while (S.P.age < 25 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
-    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.startJob("biznes", 1); owners++;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; delete S.P.dekret; S.P.sched = S.P.sched.filter(x => !/^dekret/.test(x.event)); S.startJob("biznes", 1); owners++;
     for (let y = 0; y < 15 && S.P.alive && S.P.job && S.P.job.id === "biznes"; y++) {
       S.playYear(e => { if (S.P.job && S.P.job.id === "biznes") { ok(!employeeOnly.includes(e.id), "biznes sahibinə işçi hadisəsi: " + e.id); if (/^biznes_/.test(e.id)) bizEvents++; } });
       if (S.P.jobs.some(j => j.id === "biznes" && j.reason === "ixtisar")) laidOff++;
@@ -834,14 +834,110 @@ test("Expansion 3.0: dram zəncirləri, yumor, dilemmalar, nostalji, final və '
   ok(Object.keys(archs).length >= 4, "arxetiplər müxtəlif deyil: " + JSON.stringify(archs));
   console.log(`      (120 həyat: ${seen.size}/${lib.length} yeni hadisə göründü, zəncir davamları ${chains}, yumor ${fun}; arxetiplər ${JSON.stringify(archs)})`);
 });
+test("kriminal dünya: rütbə, nüfuz və isti, dəstə, əməliyyat planı, məhkəmə, çıxış yolları, həyat kitabı", () => {
+  const kinds = {}; let pend = 0, cases = 0, convicted = 0;
+  for (let s = 0; s < 80; s++) {
+    S.newLife("Küçə", s % 2 ? "q" : "k", "Bakı", "biznes", 230000 + s); while (S.P.age < 22 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.yearEvents = [];
+    S.mobJoin(); ok(S.mobOn() && S.crew().length === 1 && S.person("dəstə başçısı"), "dəstəyə qoşulma işləmədi");
+    S.mobRank(1 + (s % 3)); for (let i = 0; i < 3; i++) if (S.crew().length < 3) S.crew()[0] && S.P.people.push(Object.assign({}, S.crew()[0], { id: "x" + s + i, name: "Adam" + i }));
+    const rng0 = S.P.rng, t1 = S.opTargets().map(t => t.id), t2 = S.opTargets().map(t => t.id);
+    eq(t1.join(), t2.join(), "hədəflər sabit deyil"); eq(S.P.rng, rng0, "planlama lövhəsi təsadüfi ədəd çəkdi"); ok(t1.length >= 2, "hədəf azdır");
+    const team = S.crew().slice(0, 2).map(c => c.id), a = S.opEstimate(t1[0], team, "sessiz"), b = S.opEstimate(t1[0], team, "suretli");
+    ok(a.p >= b.p && a.heat < b.heat && a.p >= 0.08 && a.p <= 0.9, "plan təsiri səhvdir");
+    const r = S.opRun(t1[s % t1.length], team, S.OP_PLANS[s % 4].id); kinds[r.kind] = (kinds[r.kind] || 0) + 1;
+    ok(r.text && !/undefined|NaN|\{/.test(r.text), "pis mətn: " + r.text);
+    if (S.P.mob.pending.length) { pend++; ok(S.P.sched.some(x => x.event === "mob_op_pul"), "qalan pay planlanmadı"); }
+    if (S.P.legal.case) { cases++; ok(S.Interp.check({ legal_case: true }) && S.P.sched.some(x => x.event === "mob_taniq_teklif"), "uğursuzluq məhkəməyə bağlanmadı"); S.trial("dovlet", false); if (S.P.legal.record.length) convicted++; }
+    for (let y = 0; y < 6 && S.P.alive; y++) { S.ageUp(); const M = S.P.mob; ok(M.heat >= 0 && M.heat <= 100 && M.rep >= 0 && M.rep <= 100 && isFinite(S.P.money), "nüfuz/isti hüdud xaricində"); S.P.yearEvents = []; }
+    if (!S.P.alive || S.inPrison() || !S.mobOn()) continue;
+    const ex = S.exitOptions().map(o => o.id); ok(ex.includes("taniq") && ex.includes("qacis") && ex.includes(S.P.mob.rank >= 2 ? "leqal" : "terk"), "çıxış yolları: " + ex);
+    if (s % 4 === 0) { const c0 = S.P.city, r2 = S.doExit("taniq"); ok(!S.mobOn() && S.P.city !== c0 && S.P.sched.some(x => x.event === "mob_taniq_2") && S.crew().length === 0, "tanıqlıq işləmədi: " + r2.text); }
+    else if (S.P.mob.rank >= 2 && s % 4 === 1) { S.P.money = 60000; S.doExit("leqal"); ok(!S.mobOn() && S.P.job && S.P.job.id === "biznes", "leqallaşma biznes açmadı"); }
+    if (s % 8 === 2 && S.mobOn()) { S.mobRank(3); ok(S.P.flags.baron != null, "baron olmadı"); }
+    const B = S.lifeBook(), ch = B.chapters.find(c => /Qaranlıq fəsil|İki üzlü/.test(c.title)); ok(ch, "həyat kitabında kriminal fəsil yoxdur");
+    const all = B.chapters.map(c => c.title + c.text.join(" ")).join(" "); ok(!/undefined|NaN|null|\{[^}]*\}/.test(all), "kitabda pis mətn: " + ch.text.join(" "));
+  }
+  ok(Object.keys(kinds).length >= 3 && pend > 0 && cases > 0 && convicted > 0, "əməliyyat nəticələri müxtəlif deyil: " + JSON.stringify(kinds) + ` pay ${pend}, iş ${cases}`);
+  console.log(`      (80 əməliyyat: ${JSON.stringify(kinds)}; sonradan gələn pay ${pend}, cinayət işi ${cases}, hökm ${convicted})`);
+});
+test("rüşvət: vermək və almaq, ifşa, bəraətin qiyməti, korrupsiya araşdırması, siyasi nüfuz", () => {
+  let exposed = 0, acquit = 0, fixedTried = 0, probes = 0;
+  for (let s = 0; s < 60; s++) {
+    S.newLife("Zabit", "k", "Bakı", "polis", 240000 + s); while (S.P.age < 24 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.yearEvents = [];
+    S.startJob("polis", 1); ok(S.takeOptions().length === 2, "polisə rüşvət təklifi yoxdur");
+    for (let i = 0; i < 6 && S.P.job; i++) S.takeBribe(S.takeOptions()[i % S.takeOptions().length].id);
+    if (S.P.legal.case) { exposed++; ok(!S.P.job, "ifşa olunan polis işdə qaldı"); }
+    else { S.P.bribe.probe = null; for (let y = 0; y < 4 && !S.P.sched.some(x => x.event === "kor_arasdirma"); y++) S.crimeTick([]); if (S.P.sched.some(x => x.event === "kor_arasdirma")) probes++; }
+    // a bought judge: the case ends in acquittal at trial
+    S.P.legal = { record: [], case: { type: "ogurluq", day: S.P.day, age: S.P.age }, prison: null, history: [] }; S.P.money = 50000;
+    const T = S.bribeTargets().map(b => b.id); ok(T.includes("hakim") && T.includes("mustentiq"), "hakim/müstəntiq hədəfi yoxdur");
+    S.bribe("hakim"); if (S.P.legal.case && S.P.legal.case.fixed) { fixedTried++; S.trial("dovlet", false); if (!S.P.legal.record.length && !S.inPrison()) acquit++; }
+  }
+  ok(exposed > 3 && probes > 3 && fixedTried > 5 && acquit === fixedTried, `ifşa ${exposed}, araşdırma ${probes}, hakim ${fixedTried}/${acquit}`);
+  // a politician caught taking: the reputation falls, the office is lost
+  S.newLife("Deputat", "q", "Bakı", "biznes", 250000); while (S.P.age < 30) S.playYear(); S.P.legal = { record: [], case: null, prison: null, history: [] };
+  S.polJoin("ireli"); S.setOffice("meclis"); const rep0 = S.P.pol.rep; let n = 0;
+  while (!S.P.legal.case && n++ < 60) { if (!S.takeOptions().length) S.setOffice("meclis"); S.takeBribe("tender"); }
+  ok(S.P.legal.case && S.P.pol.rep < rep0 && !S.P.pol.office, "siyasətçinin ifşası nüfuza təsir etmədi");
+  console.log(`      (60 polis: ifşa ${exposed}, korrupsiya araşdırması ${probes}; satın alınmış hakim ${fixedTried} → bəraət ${acquit})`);
+});
+test("gizli agent: polis dəstənin içində, əməliyyat cinayət işi açmır, dosye tamamlanır, ikitərəfli seçim", () => {
+  let done = 0, promo = 0, turn = 0;
+  for (let s = 0; s < 30; s++) {
+    S.newLife("Agent", s % 2 ? "q" : "k", "Bakı", "polis", 260000 + s); while (S.P.age < 25 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.yearEvents = []; S.startJob("polis", 1); const lv0 = S.P.job.lv;
+    S.Interp.choose(S.Interp.byId("mob_gizli_agent"), S.Interp.byId("mob_gizli_agent").ch[0]); ok(S.mobOn() && S.P.mob.uc && S.P.job, "gizli agent başlamadı");
+    for (let i = 0; i < 4; i++) S.opRun(S.opTargets()[0].id, [], "suretli"); ok(!S.P.legal.case, "gizli agentə cinayət işi açıldı");
+    while (S.P.mob.ev < 100) S.crimeTick([]);
+    const e = S.Interp.byId("mob_agent_final"); ok(S.Interp.check(e.cond), "final şərti ödənmir");
+    if (s % 3 === 2) { const r = S.Interp.choose(e, e.ch[2]); ok(!S.P.job && S.mobOn() && !S.P.mob.uc && S.P.mob.rank === 2, "tərəf dəyişmə işləmədi"); turn++; continue; }
+    const r = S.Interp.choose(e, e.ch[0]); ok(!S.mobOn() && S.P.mob.exit.how === "agent" && /həbs olundu/.test(r.text), "əməliyyat bitmədi: " + r.text); done++;
+    if (S.P.job && S.P.job.lv > lv0) promo++;
+  }
+  ok(done > 10 && promo === done && turn > 3, `bitdi ${done}, yüksəliş ${promo}, tərəf dəyişən ${turn}`);
+});
+test("kriminal hadisələr: hər seçim düzgün mətn verir, ailə və vicdan zəncirləri işləyir", () => {
+  const evs = S.Interp.lib.filter(e => /^(mob_|kor_)/.test(e.id)); ok(evs.length >= 40, "kriminal hadisə azdır: " + evs.length);
+  let tried = 0, okCond = 0; const seenAct = new Set();
+  evs.forEach((e, k) => e.ch.forEach((c, i) => {
+    S.newLife("Hadisə", k % 2 ? "q" : "k", "Bakı", "polis", 270000 + k * 7 + i); while (S.P.age < 45 && S.P.alive) S.playYear(); if (!S.P.alive) return;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.yearEvents = []; S.P.money = 90000;
+    if (!S.person("həyat yoldaşı")) S.addPerson("həyat yoldaşı", S.P.g === "k" ? "q" : "k", 43); if (!S.people("uşaq").some(x => x.age >= 17)) S.addPerson("uşaq", "k", 18); S.addPerson("uşaq", "q", 9);
+    if (!S.person("ana")) S.addPerson("ana", "q", 68);
+    const uc = /agent/.test(e.id) && e.id !== "mob_agent_qisas";
+    if (e.id === "mob_gizli_agent") { S.startJob("polis", 1); }
+    else if (/^mob_(siyaset|tehdid)/.test(e.id) || e.id === "kor_jurnalist") { S.polJoin("ireli"); S.setOffice("meclis"); }
+    if (!/^(mob_qapi|mob_gizli_agent|mob_siyaset)/.test(e.id) && e.id !== "mob_siyaset_2") { if (uc) S.startJob("polis", 1); S.mobJoin(uc ? { uc: true, rank: 1 } : {}); S.mobRank(e.id === "mob_taxt" ? 2 : e.id === "mob_rutbe_2" ? 1 : e.id === "mob_rutbe_1" ? 0 : 2); }
+    if (e.id === "mob_rutbe_1" && S.P.mob) S.P.mob.rank = 0;
+    const M = S.P.mob; if (M) { M.rivals[0].feud = 2; M.ev = 120; M.pending = [3000]; M.trace = { t: "Test işi", crime: "ogurluq", p: 0.5 }; M.ops = 2; }
+    for (const f of ["mob_yalan", "mob_ana_soz", "mob_borclu", "mob_dost_soz", "qurbet", "mob_taniq"]) S.P.flags[f] = S.P.age;
+    S.P.bribe = { given: 1, gsum: 100, taken: 3, tsum: 9000, exposed: 0 };
+    S.P.npcFlags.mob_xain = (S.crew()[0] || {}).id; S.P.npcFlags.mob_kid = (S.people("uşaq")[0] || {}).id;
+    if (e.id === "mob_taniq_teklif") S.P.legal.case = { type: "deste", day: S.P.day, age: S.P.age };
+    if (/^mob_(kecmis|agent_qisas)$/.test(e.id) && M) { M.exit = { how: e.id === "mob_kecmis" ? "terk" : "agent", age: S.P.age }; }
+    if (e.prison) { S.P.legal.prison = { start: S.P.day, end: S.P.day + 900, years: 3, released: false, behavior: 50 }; }
+    if (e.id === "mob_usaq_sual") { for (const x of S.people("uşaq")) x.age = 9; }
+    tried++;
+    if (!S.Interp.check(e.cond) || !S.Interp.check(c.cond)) return; okCond++;
+    const text = S.Interp.text(e.t), r = S.Interp.choose(e, c);
+    for (const t of [text, r.text, S.Interp.text(c.t)]) ok(t && !/\{[^}]+\}|undefined|NaN|(^|\s)\?(\s|$)/.test(t), `pis mətn [${e.id}.${i}]: ${t}`);
+    ok(S.P.sched.every(x => isFinite(x.day)), `planlanan gün səhvdir [${e.id}.${i}]`);
+    for (const st of [...(c.do || []), ...((c.odds || []).flatMap(o => o.do || []))]) for (const kk of Object.keys(st)) seenAct.add(kk);
+  }));
+  ok(okCond / tried > 0.85, `şərti ödənən seçimlər azdır: ${okCond}/${tried}`);
+  console.log(`      (${evs.length} kriminal hadisə, ${okCond}/${tried} seçim yoxlandı)`);
+});
 test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
-  const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0; const careers = {};
+  const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0, mobLives = 0, mobHigh = 0; const careers = {};
   const dreams = ["polis", "hekim", "futbolcu", "mugenni", "muellim", "proqramci", "biznes", "aktyor"];
   for (let i = 0; i < N; i++) {
     const P = S.playLife("Sim", i % 2 ? "q" : "k", dreams[i % 8], 100000 + i, 130, e => { tone[e.tone || "everyday"]++; seen.add(e.id); if (S.P.age <= 18) { kidAll++; if ((e.tone || "everyday") !== "everyday") kidSerious++; if (e.id.startsWith("arc_")) kidArcs++; } });
     ages += P.age; money.push(P.money); ok(Number.isInteger(P.fame), "şöhrət tam ədəd deyil: " + P.fame);
     for (const id of new Set([P.job && P.job.id, ...P.jobs.map(j => j.id)].filter(Boolean))) careers[id] = (careers[id] || 0) + 1;
     if (P.legal && P.legal.record && P.legal.record.some(r => r.verdict === "həbs")) jailedLives++;
+    if (P.mob) { mobLives++; if (P.mob.peak >= 2) mobHigh++; }
     if (P.age < 40) early++;
     if ([P.job && P.job.id, ...P.jobs.map(j => j.id)].includes(P.dream)) dream++;
   }
@@ -851,6 +947,7 @@ test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   console.log(`      orta ömür ${Math.round(ages / N)}, median sərvət ${Math.round(money[N >> 1])} ₼, xəyal gerçəkləşdi ${Math.round(dream / N * 100)}%`);
   console.log(`      karyeralar: ${Object.entries(careers).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + " " + v).join(", ")}`);
   console.log(`      həbs yaşamış: ${jailedLives} həyat (bot cinayət təkliflərinin yarısını qəbul edir), 40 yaşdan əvvəl ölüm: ${early}`);
+  console.log(`      kriminal yol: ${mobLives} həyat dəstəyə düşdü (${mobHigh} sağ əl/baron)`); ok(mobLives >= 1 && mobLives <= N * 0.12, "kriminal yol balansı pozulub: " + mobLives);
   console.log(`      5–18 yaş: həyat başına ${(kidAll / N).toFixed(1)} hadisə, onlardan ${(kidSerious / N).toFixed(1)} ciddi (dramatik/nadir), ${(kidArcs / N).toFixed(1)} hekayə xətti fəsli`);
   console.log(`      ton: gündəlik ${pct("everyday")}% · dramatik ${pct("dramatic")}% · nadir ${pct("rare")}% (hədəf 60/30/10)`);
   console.log(`      heç görünməyən hadisələr (${never.length}): ${never.join(", ") || "yoxdur"}`);

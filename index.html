@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/crime.css">
 </head>
 <body>
 <div id="app"></div>
@@ -38,6 +39,7 @@
 <script src="js/fall.js"></script>
 <script src="js/book.js"></script>
 <script src="js/soul.js"></script>
+<script src="js/crime.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -267,9 +269,10 @@ function showLegend() {
 // ---------- activities ----------
 function useAct() { if (P.acts <= 0) { toast("Bu üç ay üçün vaxtın bitdi. +3 ay bas."); return false; } P.acts--; return true; }
 let actTab = "all";
-const ACT_CATS = [["fam", "Ailə və sevgi", "💞"], ["fun", "Dostlar və əyləncə", "🎉"], ["health", "Sağlamlıq", "🌿"], ["mind", "İnkişaf", "📚"], ["soul", "Xeyir və yaddaş", "🕊️"], ["money", "Pul və iş", "💼"], ["other", "Digər", "✦"]];
+const ACT_CATS = [["fam", "Ailə və sevgi", "💞"], ["fun", "Dostlar və əyləncə", "🎉"], ["health", "Sağlamlıq", "🌿"], ["mind", "İnkişaf", "📚"], ["soul", "Xeyir və yaddaş", "🕊️"], ["money", "Pul və iş", "💼"], ["crime", "Qaranlıq dünya", "🕶️"], ["other", "Digər", "✦"]];
 function actCat(a) {
   const id = a.id;
+  if (a.special === "crime") return "crime";
   if (/valideyn|nene|surpriz|qohum|s_park|aile|sevgi|yoldas|usaq|neve|s_gece|tanis|istek|s_toy|adgunu|piknik/.test(id)) return "fam";
   if (/idman|sport|futbol|zal|hekim|muayine|kurort|s_dag|reqs|yaris|gezinti|meditasiya|gorunus/.test(id)) return "health";
   if (/oxu|s_dil|kurs|sahmat|muellim|kod|musiqi|aktyor|hobbi|mentor|nerd/.test(id)) return "mind";
@@ -556,6 +559,7 @@ function doAction(a) {
   if (a.special === "wish") return itemPicker(true);
   if (a.special === "shop_small") return itemPicker(false);
   if (a.special === "love") return findLove();
+  if (a.special === "crime") return crimeAction(a); // js/crime.js
   if (!useAct()) return;
   const changes = apply(a.fx ? softenFx(a.fx()) : {});
   if (a.cost && P.age >= 18) { P.money -= a.cost; changes.push(["money", -a.cost]); } // children: parents pay
@@ -935,7 +939,7 @@ function bookReader() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/crime.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {

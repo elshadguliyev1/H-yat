@@ -457,5 +457,8 @@ const Interp = (() => {
     return errs;
   }
 
+  // other modules (js/crime.js …) register their own conditions, actions and text variables: globalThis.INTERP_EXT = [{cond, act, text}]
+  for (const x of (typeof INTERP_EXT !== "undefined" ? INTERP_EXT : [])) { Object.assign(C, x.cond || {}); Object.assign(A, x.act || {}); Object.assign(TV, x.text || {}); for (const k of Object.keys(x.text || {})) KNOWN_PLACEHOLDERS.add(k); }
+
   return { load, check, run, text, pickYear, takeScheduled, choicesOf, choose, stillOk, validate, armyDue, armyMonths, get lib() { return LIB; }, byId: id => BY_ID[id] };
 })();
