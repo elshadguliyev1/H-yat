@@ -214,11 +214,11 @@ function engOpen() {
   const done = r => { save(); s.el.innerHTML = `<div class="big" aria-hidden="true">📐</div><p class="q">${esc(r.text)}</p><div class="fx">${fxChips(r.changes || [])}</div><button class="btn close">Yaxşı</button>`; s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); }; };
   s.el.querySelector(".close").onclick = s.close;
   const b = id => s.el.querySelector(id);
-  if (b("#engProj")) b("#engProj").onclick = () => { if (!E.cur) { if (!useAct()) return; engNewProject(); save(); } s.close(); engProjectSheet(); };
-  if (b("#engIdea")) b("#engIdea").onclick = () => { if (!useAct()) return; done(engIdeaWork()); };
-  if (b("#engPat")) b("#engPat").onclick = () => { if (!useAct()) return; done(engPatentApply()); };
-  if (b("#engInv")) b("#engInv").onclick = () => { if (!useAct()) return; done(engInvestor()); };
-  if (b("#engSell")) b("#engSell").onclick = () => { if (!confirm("Şirkəti indi satırsan?")) return; if (!useAct()) return; done(engSellStartup()); };
+  if (b("#engProj")) b("#engProj").onclick = () => { if (!E.cur) { if (!useAct(10)) return; engNewProject(); save(); } s.close(); engProjectSheet(); };
+  if (b("#engIdea")) b("#engIdea").onclick = () => { if (!useAct(10)) return; done(engIdeaWork()); };
+  if (b("#engPat")) b("#engPat").onclick = () => { if (!useAct(10)) return; done(engPatentApply()); };
+  if (b("#engInv")) b("#engInv").onclick = () => { if (!useAct(10)) return; done(engInvestor()); };
+  if (b("#engSell")) b("#engSell").onclick = () => { if (!confirm("Şirkəti indi satırsan?")) return; if (!useAct(10)) return; done(engSellStartup()); };
 }
 function engProjectSheet() {
   const pr = eng().cur; if (!pr) return;

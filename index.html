@@ -166,6 +166,7 @@ function statusLine() {
 function renderGame() {
   if (!P) return renderStart();
   if (!P.alive) return renderEnd();
+  ensureTime();
   const same = lastSnap && lastSnap.id === P.id, dlt = k => same ? Math.round((k === "fame" ? P.fame : P.st[k]) - lastSnap[k]) : 0;
   const tiles = [...STAT_KEYS, "fame"].map(k => statTile(k, Math.round(k === "fame" ? P.fame : P.st[k]), dlt(k))).join("");
   const dm = same ? Math.round(P.money - lastSnap.money) : 0;
@@ -185,7 +186,7 @@ function renderGame() {
   const nav = [["life", "Həyat"], ["act", "Fəaliyyət"], ...(isPres() ? [["gov", "Ölkə"]] : []), ["soc", "Pıçıltı"], ["ppl", "İnsanlar"], ["me", "Mən"]];
   app.innerHTML = `<div id="game">${head}
     <main class="wrap panel" id="panel"></main>
-    <div class="agebar"><div class="wrap"><div class="inner"><div class="qinfo" title="Bu rüb qalan fəaliyyət"><b>${Cal.fmtMonth(P.day)}</b><span><span class="energy" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < P.acts ? "" : "off"}"></i>`).join("")}</span>${["I", "II", "III", "IV"][P.q || 0]} rüb · ${P.acts > 0 ? P.acts + " fəaliyyət qalıb" : "fəaliyyətlər bitdi"}</span></div>
+    <div class="agebar"><div class="wrap"><div class="inner"><div class="qinfo" title="Bu rüb qalan fəaliyyət"><b>${Cal.fmtMonth(P.day)}</b><span><span class="tbud" aria-hidden="true"><i style="width:${Math.round(100 * (P.days || 0) / (P.daysMax || 90))}%"></i></span>${["I", "II", "III", "IV"][P.q || 0]} rüb · ${P.acts > 0 ? `${P.acts} seçim · ${P.days} gün` : "vaxt bitdi"}</span></div>
       <button class="btn${bday ? " bday" : ""}${due ? " pending" : ""}" id="ageBtn">${due ? "Hadisə gözləyir" : bday ? `🎂 +3 ay · ${P.age + 1} yaş` : "+3 ay"} <span class="arr" aria-hidden="true">→</span></button></div></div></div>
     <nav class="bnav" aria-label="Bölmələr"><div class="wrap" role="tablist">${nav.map(([id, t]) => `<button role="tab" data-t="${id}" aria-selected="${tab === id}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[id]}</svg><span>${t}</span>${id === "act" && P.acts > 0 && tab !== "act" ? '<i class="dot"></i>' : ""}</button>`).join("")}</div></nav></div>`;
   app.querySelectorAll("nav.bnav button").forEach(b => b.onclick = () => { tab = b.dataset.t; renderGame(); window.scrollTo({ top: 0 }); });
@@ -297,7 +298,7 @@ function showLegend() {
 }
 
 // ---------- activities ----------
-function useAct() { if (P.acts <= 0) { toast("Bu üç ay üçün vaxtın bitdi. +3 ay bas."); return false; } P.acts--; return true; }
+function useAct(d = 4, id) { if (!timeOk(d)) { toast(P.acts <= 0 ? "Bu üç ay üçün vaxtın bitdi. +3 ay bas." : `Bunun üçün ${d} gün lazımdır, bu rübdə ${P.days} gün qalıb.`); return false; } spendTime(d, id); return true; }
 let actTab = "all";
 const ACT_CATS = [["fam", "Ailə və sevgi", "💞"], ["fun", "Dostlar və əyləncə", "🎉"], ["health", "Sağlamlıq", "🌿"], ["mind", "İnkişaf", "📚"], ["soul", "Xeyir və yaddaş", "🕊️"], ["money", "Pul və iş", "💼"], ["explore", "Kəşf və elm", "🧭"], ["crime", "Qaranlıq dünya", "🕶️"], ["other", "Digər", "✦"]];
 function actCat(a) {
@@ -330,8 +331,8 @@ function panelAct() {
   const cats = ACT_CATS.filter(([id]) => list.some(a => actCat(a) === id)); if (actTab !== "all" && !cats.some(([id]) => id === actTab)) actTab = "all";
   const shown = list.filter(a => actTab === "all" || actCat(a) === actTab);
   $("#panel").innerHTML = `<div class="cats" role="group" aria-label="Kateqoriyalar"><button data-c="all" aria-pressed="${actTab === "all"}">Hamısı <small>${list.length}</small></button>${cats.map(([id, t, i]) => `<button data-c="${id}" aria-pressed="${actTab === id}">${i} ${t} <small>${list.filter(a => actCat(a) === id).length}</small></button>`).join("")}</div>
-    <div class="act-head"><div><b>${P.acts > 0 ? `${P.acts} fəaliyyət seçə bilərsən` : "Bu rübün vaxtı bitdi"}</b><p>Hər 3 ayda 3 fəaliyyət. Sonra <b>+3 ay</b>: maaş və xərclər hesablanır.</p></div><span class="energy" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < P.acts ? "" : "off"}"></i>`).join("")}</span></div>
-    <div class="acts">${shown.map((a, n) => { const poor = a.cost && P.age >= 18 && P.money < a.cost, fx = fxHint(a); return `<button class="act c-${actCat(a)}${a.cost ? " has-cost" : ""}" style="animation-delay:${Math.min(n, 12) * 25}ms" data-id="${a.id}" ${P.acts <= 0 || poor ? "disabled" : ""}><span class="i" aria-hidden="true">${a.icon}</span><span>${typeof a.t === "function" ? a.t() : a.t}${fx.length ? `<span class="fxs">${fx.map(([k, d]) => `<em class="${d > 0 ? "up" : "dn"}">${STAT_ICONS[k]} ${d > 0 ? "▲" : "▼"}</em>`).join("")}</span>` : ""}${poor ? '<span class="why">Pul çatmır</span>' : ""}</span>${a.cost ? `<span class="cost">${P.age >= 18 ? fmtMoney(a.cost) : "valideynlər"}</span>` : ""}</button>`; }).join("") || '<p class="muted">Bu kateqoriyada indi fəaliyyət yoxdur.</p>'}</div>`;
+    <div class="act-head"><div><b>${P.acts > 0 ? `${P.acts} seçim · ${P.days} gün qalıb` : "Bu rübün vaxtı bitdi"}</b><p>Bu yaşda rübdə ${actsCap()} seçim, ${P.daysMax} boş gün. Hər fəaliyyət gün aparır; eyni rübdə çox şey etdikcə faydası azalır.</p></div><span class="tbud big" aria-hidden="true"><i style="width:${Math.round(100 * (P.days || 0) / (P.daysMax || 90))}%"></i></span></div>
+    <div class="acts">${shown.map((a, n) => { const poor = a.cost && P.age >= 18 && P.money < a.cost, fx = fxHint(a), dd = actDays(a), late = P.acts > 0 && dd > P.days; return `<button class="act c-${actCat(a)}${a.cost ? " has-cost" : ""}" style="animation-delay:${Math.min(n, 12) * 25}ms" data-id="${a.id}" ${P.acts <= 0 || poor || late ? "disabled" : ""}><span class="i" aria-hidden="true">${a.icon}</span><span>${typeof a.t === "function" ? a.t() : a.t}${fx.length ? `<span class="fxs">${fx.map(([k, d]) => `<em class="${d > 0 ? "up" : "dn"}">${STAT_ICONS[k]} ${d > 0 ? "▲" : "▼"}</em>`).join("")}</span>` : ""}<span class="dur">⏱ ${dd} gün${P.qIds && P.qIds[a.id] ? " · təkrar" : ""}</span>${poor ? '<span class="why">Pul çatmır</span>' : late ? '<span class="why">Vaxt çatmır</span>' : ""}</span>${a.cost ? `<span class="cost">${P.age >= 18 ? fmtMoney(a.cost) : "valideynlər"}</span>` : ""}</button>`; }).join("") || '<p class="muted">Bu kateqoriyada indi fəaliyyət yoxdur.</p>'}</div>`;
   $("#panel").querySelectorAll(".cats button").forEach(b => b.onclick = () => { actTab = b.dataset.c; panelAct(); });
   const work = P.job && !P.job.susp && P.job.id !== "biznes" && CAREERS[P.job.id].track !== "politics" && !(P.army && !P.army.done);
   const W = [["raise", "💰", "Maaş artımı istə"], ["promo", "📈", "Vəzifə yüksəlişi üçün müraciət et"], ["boss", "🤝", "Rəhbərlə münasibət qur"], ["switch", "🔁", "Başqa iş yerinə keç"], ["own", "🏪", "Öz biznesini qur (5 000 ₼)"]].filter(([id]) => !(teamOn() && ["switch", "raise", "promo"].includes(id))); // club players: transfers and contracts instead
@@ -492,7 +493,7 @@ function workAction(id) {
   if (id === "move") return movePicker();
   if (id === "club") return clubBuySheet();
   if (id === "trade") return tradeSheet();
-  if (!useAct()) return;
+  if (!useAct({ raise: 3, promo: 5, boss: 4, switch: 10, own: 20, flight: 30, course: 20 }[id] || 5)) return;
   let r;
   if (id === "raise") r = askRaise();
   else if (id === "promo") r = askPromotion();
@@ -593,12 +594,13 @@ function doAction(a) {
   if (a.special === "shop_small") return itemPicker(false);
   if (a.special === "love") return findLove();
   if (a.special === "crime") return crimeAction(a); // js/crime.js
-  if (!useAct()) return;
+  const tired = fatigue(a.id);
+  if (!useAct(actDays(a), a.id)) return;
   typeof Sound !== "undefined" && Sound.play("action");
-  const changes = apply(a.fx ? softenFx(a.fx()) : {});
+  const changes = apply(a.fx ? tireFx(softenFx(a.fx()), tired) : {});
   if (a.cost && P.age >= 18) { P.money -= a.cost; changes.push(["money", -a.cost]); } // children: parents pay
   const text = typeof a.r === "function" ? a.r() : a.r;
-  if (a.after) a.after();
+  actK = tired; try { if (a.after) a.after(); } finally { actK = 1; }
   log(`${a.icon} ${text}`);
   save();
   const s = sheet(`<div class="big">${a.icon}</div><p class="q">${esc(text)}</p><div class="fx">${fxChips(changes)}</div><button class="btn close">Yaxşı</button>`);

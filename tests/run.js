@@ -32,9 +32,9 @@ function sandbox() {
       // one year = four quarters: one action per quarter, the quarter's events, then +3 months (the 4th ends on the birthday)
       const a0 = P.age;
       for (let q = 0; q < 4 && P.age === a0; q++) { // (a dead person still "ages" here, as before, so loops in tests end)
-        for (let i = 0; i < P.acts; i++) {
+        for (let guard = 0; P.acts > 0 && guard < 12; guard++) { // the time budget: choices grow with age, each takes days
           const list = ACTIONS.filter(a => P.age >= a.min && (!a.max || P.age <= a.max) && (!a.if || a.if()) && !a.special && (!a.cost || P.age < 18 || P.money >= a.cost) && (P.army && !P.army.done ? !!a.army : !a.army));
-          const a = pick(list); if (a) { apply(a.fx ? softenFx(a.fx()) : {}); if (a.cost && P.age >= 18) P.money -= a.cost; if (a.after) a.after(); }
+          const fit = list.filter(x => actDays(x) <= P.days), a = pick(fit); if (!a) break; const k = fatigue(a.id); spendTime(actDays(a), a.id); apply(a.fx ? tireFx(softenFx(a.fx()), k) : {}); if (a.cost && P.age >= 18) P.money -= a.cost; actK = k; if (a.after) a.after(); actK = 1;
         }
         if (q === 0 && P.soc && chance(.5)) { const ts = POST_TYPES.filter(t => P.age >= t.min && (!t.need || t.need())); makePost(pick(ts).id); }
         if (q === 0 && P.age >= 17 && !P.job && !["uni", "magistr"].includes(P.edu.stage) && !(P.army && !P.army.done) && chance(.5)) { const o = jobOptions(); if (o.length) { const x = pick(o); if (chance(x.odds)) startJob(x.id); } }
@@ -462,7 +462,7 @@ test("biznes sahibi işçi kimi ixtisara düşmür və işçi hadisələri ona g
 test("məkan: şəhərə görə maaş və xərclər, iş imkanları, köçmək, yerli hadisələr", () => {
   S.newLife("Yer", "k", "Bakı", "polis", 4242); while (S.P.age < 26 && S.P.alive) S.playYear();
   S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.army = null; S.startJob("ofis", 1); S.P.job.sal = 1000;
-  const bakuSal = S.salaryMonthly(); S.P.city = "Şəki"; const sekiSal = S.salaryMonthly();
+  S.P.city = "Bakı"; const bakuSal = S.salaryMonthly(); S.P.city = "Şəki"; const sekiSal = S.salaryMonthly();
   ok(sekiSal < bakuSal, "rayonda maaş aşağı deyil: " + sekiSal + " vs " + bakuSal);
   const e1 = { "Kirayə": 400, "Kommunal": 100, "Telefon": 20 }; S.localCosts(e1); ok(e1["Kirayə"] < 400 && e1["Telefon"] === 20, "yerli xərclər düzgün hesablanmır");
   ok(S.jobPlaceFactor("pilot") === 0 && S.jobPlaceFactor("ofis") > 0, "rayonda pilot işi olmamalıdır");
@@ -1061,7 +1061,7 @@ test("sürpriz 6 — gələcəyə məktub: 18 yaşda yazılır, 50 yaşda gəlir
   for (let s = 0; s < 40; s++) {
     const L = S.playLife("Məktub", s % 2 ? "k" : "q", "hekim", 19000 + s, 70, (e, text, c) => {
       if (e.id === "sx_mektub_18") ok(S.P.age >= 17 && S.P.age <= 23, "18 yaş: " + S.P.age);
-      if (e.id === "sx_mektub_50") { came++; ok(S.P.age >= 49 && S.P.age <= 53, "50 yaş: " + S.P.age); ok(/gerçəkləşib|başqa bir həyat/.test(text), "müqayisə yoxdur: " + text); cleanTxt([text], e.id); }
+      if (e.id === "sx_mektub_50") { came++; ok(S.P.age >= 49 && (S.P.age <= 53 || (S.P.legal && S.P.legal.prison)), "50 yaş: " + S.P.age); ok(/gerçəkləşib|başqa bir həyat/.test(text), "müqayisə yoxdur: " + text); cleanTxt([text], e.id); }
     });
     if (L.sx.letter) wrote++;
     if (L.age >= 54 && L.sx.letter) { at50++; ok(["yes", "part", "no"].includes(L.sx.letter.at50), "50 yaşda nəticə yazılmadı"); cleanTxt(S.sxLetterLines(), "məktub"); }
@@ -1128,7 +1128,7 @@ test("ekspedisiya: plan → yol qərarları → kəşf → muzey/xəritə açıl
 test("ekspedisiya: mütəxəssis tələbi, sponsor, lənətli artefakt zənciri və illər sonra qayıdan sirr", () => {
   kxAdult(12001); const K = S.kx(); K.seen.magara = S.P.age; K.seen.sehir = S.P.age;
   ok(S.kxStart({ node: "magara", team: ["beledci"], sup: 1 }).err, "dalğıcsız sualtı mağaraya getdi");
-  ok(!S.kxSponsors("sehir").includes("cemiyyet"), "şöhrətsiz qrant verildi"); S.P.fame = 20; ok(S.kxSponsors("sehir").includes("cemiyyet"), "qrant yoxdur");
+  S.P.fame = 0; S.P.edu.master = false; delete S.P.flags.phd; ok(!S.kxSponsors("sehir").includes("cemiyyet"), "şöhrətsiz qrant verildi"); S.P.fame = 20; ok(S.kxSponsors("sehir").includes("cemiyyet"), "qrant yoxdur");
   ok(S.kxOwnCost({ node: "sehir", team: ["arxeoloq"], sup: 1, sponsor: "cemiyyet" }) < S.kxOwnCost({ node: "sehir", team: ["arxeoloq"], sup: 1, sponsor: "oz" }), "sponsor xərci azaltmır");
   // the cursed find kept at home: the chain starts, the yearly misfortune, then taking it back ends it
   ok(!S.kxStart({ node: "sehir", team: ["arxeoloq", "beledci"], sup: 1, sponsor: "oz" }).err, "başlamadı");

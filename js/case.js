@@ -145,7 +145,7 @@ function caseDo(c, k, i) {
       if (i !== c.culprit && i !== c.herring && P.job) { P.job.boss = clamp(P.job.boss - 3); text += " Vəkili rəhbərliyə şikayət yazdı."; } }
   }
   else return { text: "Naməlum addım.", none: true };
-  P.acts--;
+  spendTime(4);
   return { text, cards: got.filter(Boolean) };
 }
 const noteKey = (a, b) => [a, b].sort().join("|");
@@ -296,7 +296,7 @@ function labStart(offerIdx, d) {
   let p = L.proj;
   if (!p) { const o = labOffers()[offerIdx]; if (!o) return { text: "Hipotez seçilməyib.", none: true }; L.count++;
     const r = caseRng(o.seed); p = L.proj = { id: o.id, t: o.h.t, field: o.h.field, unit: o.h.unit, seed: o.seed, prior: o.prior, bold: o.prior < 0.4, truth: r() < o.prior, eff: o.h.eff * (0.7 + r() * 0.6), base: o.h.base, sd: o.h.sd, run: 0, since: P.day }; }
-  L.fund -= fromFund; P.money -= own; P.acts--;
+  L.fund -= fromFund; P.money -= own; spendTime(10);
   Object.assign(p, { stage: "run", runStart: P.day, design: { sample: d.sample, control: !!d.control, blind: !!d.blind }, until: Cal.addMonths(P.day, 3 * S.q), work: 0, res: null });
   log(`🔬 Eksperiment başladı: “${p.t}” (${S.t.toLowerCase()}, ${d.control ? "nəzarət qrupu ilə" : "nəzarət qrupu olmadan"}${d.blind ? ", kor üsulla" : ""}).`);
   return { text: `Laboratoriya işə düşdü. Nəticələr ~${S.q * 3} aya hazır olacaq.${cost ? ` Xərc: ${fmtMoney(cost)}${fromFund ? ` (${fmtMoney(fromFund)} qrantdan)` : ""}.` : ""}`, changes: own ? [["money", -own]] : [] };
@@ -304,7 +304,7 @@ function labStart(offerIdx, d) {
 function labWork() {
   const p = caseState().lab.proj; if (!p || p.stage !== "run" || p.work >= 3) return { text: "İndi laboratoriyada ediləcək iş yoxdur.", none: true };
   if (P.acts <= 0) return { text: "Bu üç ayın vaxtı bitdi.", none: true };
-  P.acts--; p.work++;
+  spendTime(8); p.work++;
   return { text: pick(["Gecələr laboratoriyada qaldın: cihazları yenidən kalibrlədin, səhv ölçmələri təkrarladın.", "Hər nümunəni iki dəfə yoxladın. Assistentlər deyinsə də, rəqəmlər təmizləndi.", "Protokolu sətir-sətir yoxladın, iki kiçik xəta tapdın."]) + " (ölçmə xətası azaldı)" };
 }
 function labResults(p) {
@@ -352,7 +352,7 @@ function labRepeat() { const p = caseState().lab.proj; if (!p || p.stage !== "un
 function labGrant() {
   const C = caseState(), L = C.lab; if (L.grant) return { text: "Qrantın hələ davam edir.", none: true };
   if (P.acts <= 0) return { text: "Bu üç ayın vaxtı bitdi.", none: true };
-  P.acts--;
+  spendTime(4);
   const p = clamp(0.12 + C.rep / 120 + (P.st.smarts - 50) / 200 + L.pubs.filter(x => !x.retracted).length * 0.04 - L.failed * 0.05, 0.05, 0.8);
   if (!chance(p)) { C.rep = clamp(C.rep - 1); return { text: pick(["Komissiya yazdı: “Layihə maraqlıdır, amma prioritet deyil.”", "Rəylərdən biri: “Müəllifin nəşrləri azdır.” Bu il qrant yoxdur.", "Müraciətin son gün gecə yarısı göndərildi — və rədd edildi."]) }; }
   const amount = Math.round((4000 + C.rep * 300 + rnd(0, 6000)) / 500) * 500;

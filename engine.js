@@ -221,7 +221,47 @@ function feedTick() {
 // event selection lives in js/interp.js; this re-check is used by the UI right before showing an event
 const eventOk = e => Interp.stillOk(e);
 // ---------- quarters: the button moves time 3 months; the yearly tick (ageUp) runs on the birthday ----------
-const QUARTER_ACTS = 3;
+const QUARTER_ACTS = 3; // the youngest age; see actsCap()
+// ---------- time budget ----------
+// the number of choices in a quarter grows with age (3 at 5–7 → 10 from 21), and every choice takes days
+// out of a ~90-day quarter. School, work, army, prison and small children eat the free days first.
+function actsCap(a = P.age) { return a < 8 ? 3 : a < 10 ? 4 : a < 12 ? 5 : a < 14 ? 6 : a < 16 ? 7 : a < 18 ? 8 : a < 21 ? 9 : 10; }
+function quarterDays() {
+  const e = P.edu || {}; let busy = 0;
+  if (P.army && !P.army.done) busy = 66;
+  else if (typeof inPrison === "function" && inPrison()) busy = 40;
+  else {
+    busy += e.stage === "bagca" ? 30 : e.stage === "mekteb" ? 42 : e.stage === "uni" || e.stage === "magistr" ? 34 : 0;
+    if (P.job && !P.job.susp) busy += (P.age < 18 || e.stage === "uni" || e.stage === "magistr") ? 20 : 44;
+    busy += Math.min(3, (P.people || []).filter(p => p.alive && p.role === "uşaq" && p.age < 7).length) * 6;
+    if (P.st && P.st.health < 30) busy += 12; // illness takes time too
+  }
+  return Math.max(18, 90 - busy);
+}
+function newQuarterTime() { P.acts = actsCap(); P.days = P.daysMax = quarterDays(); P.qUsed = 0; P.qIds = {}; }
+function ensureTime() { if (P.days == null) { P.daysMax = quarterDays(); P.days = Math.min(P.daysMax, Math.round(P.daysMax * Math.min(1, (P.acts ?? 3) / 3))); } }
+// how long a choice takes (days); modules may set a.days on their own actions
+const ACT_DAYS = [
+  [/^(post|istek|al_kicik|al|bank|s_lotereya|gorunus|s_gundelik|s_album|s_gece|meditasiya|q_xatire)$/, 2],
+  [/^(hekim|s_surpriz|s_restoran|s_karaoke|s_qohum|s_kohne_dost|s_muellim|q_qonaq|s_konsert|s_yemek|s_agac|q_xeyriyye|sevgili|sevgi|s_tanis)$/, 3],
+  [/^(oxu|idman|musiqi|kod|aktyor|sport_train|q_zal|q_futbol|s_futbol_g|s_reqs|s_dil|s_sahmat|s_ders_ver|q_usaq_ders|q_mentor)$/, 7],
+  [/^(seyahet|s_deniz|q_kurort|s_dag|s_yaris|s_dost_seyahet|q_piknik|s_piknik_g|s_toy|s_adgunu|q_muayine)$/, 10],
+  [/^(s_biznes|q_temir|q_kurs|is|partiya)$/, 15]];
+function actDays(a) { if (a && a.days) return a.days; for (const [rx, d] of ACT_DAYS) if (a && rx.test(a.id)) return d; return 5; }
+function timeOk(d = 5) { ensureTime(); return P.acts > 0 && P.days >= d; }
+function spendTime(d = 5, id) {
+  ensureTime(); P.acts = Math.max(0, P.acts - 1); P.days = Math.max(0, P.days - d); P.qUsed = (P.qUsed || 0) + 1;
+  if (id) (P.qIds = P.qIds || {})[id] = (P.qIds[id] || 0) + 1;
+  if (P.days < 2) P.acts = 0;
+}
+// a crowded quarter tires you: after three things each new one helps less; repeating the same one helps half as much
+let actK = 1; // while an action's after() runs: how much its character nudges count (see fatigue)
+function fatigue(id) { const n = P.qUsed || 0, rep = id && P.qIds && P.qIds[id] ? 0.5 : 1; return Math.pow(Math.min(1, 3 / Math.max(3, n + 1)), 2) * rep; }
+function tireFx(fx, k) {
+  if (k >= 1) return fx; const out = Object.assign({}, fx);
+  for (const s of ["health", "happy", "smarts", "fitness", "looks"]) { const v = fx[s]; if (v > 0) { const x = v * k; out[s] = Math.floor(x) + (R() < x - Math.floor(x) ? 1 : 0); } }
+  return out;
+}
 // actions are frequent (3 a quarter), so each one moves a stat a little, and less the higher it already is:
 // reaching 100 in smarts/fitness/looks takes a focused life, not a random one. Health and mood are not softened.
 function softenFx(fx) {
@@ -236,7 +276,7 @@ const dueEvents = () => (P.yearEvents || []).filter(e => e.day < quarterEnd());
 function advanceQuarter() {
   if ((P.q || 0) >= 3) { const msgs = ageUp(); return { birthday: true, msgs }; }
   moneyTick(false);
-  P.q = (P.q || 0) + 1; P.acts = QUARTER_ACTS;
+  P.q = (P.q || 0) + 1; newQuarterTime();
   P.day = Math.max(P.day, quarterStart(P.q));
   const msgs = []; armyTick(msgs); familyTick();
   if (typeof kesfQuarter === "function") kesfQuarter(msgs); // expeditions on the road (js/expedition.js)
@@ -264,7 +304,7 @@ function armyTick() {
 function ageUp() {
   const msgs = [];
   P.fame = Math.round(P.fame || 0);
-  P.age++; P.acts = QUARTER_ACTS; P.q = 0; P.yearDone = {};
+  P.age++; P.q = 0; P.yearDone = {}; newQuarterTime();
   P.day = Math.max(P.day, Cal.addYears(P.birth, P.age));
   for (const p of P.people) if (p.alive) p.age++;
   // natural stat drift

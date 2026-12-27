@@ -312,7 +312,7 @@ function sxContinueAs(kidId) {
   newLife(kid.name, kid.g, city, dream, seed);
   const h = k => sxHash(seed + ":" + k);
   // reshape the newborn life into the grown child at the parent's death
-  P.birth = Cal.addYears(deathDay, -kid.age); P.day = deathDay; P.age = kid.age; P.born = Cal.toYMD(P.birth).y; P.q = 0; P.acts = QUARTER_ACTS;
+  P.birth = Cal.addYears(deathDay, -kid.age); P.day = deathDay; P.age = kid.age; P.born = Cal.toYMD(P.birth).y; P.q = 0; newQuarterTime();
   P.fam = par.fam; P.sched = []; P.seen = {}; P.hist = []; P.npcFlags = {}; P.flags = {}; P.log = []; P.snap = []; P.yearEvents = [];
   P.st = { health: clamp(94 - Math.floor(kid.age / 2.2) - h("he") % 8), happy: 42, smarts: clamp((KL.edu === "ali" ? 66 : 50) + h("sm") % 12), fitness: clamp(62 - Math.floor(kid.age / 4) + h("fi") % 10), looks: clamp(50 + h("lo") % 25) };
   for (const k of Object.keys(TRAITS)) P.tr[k] = clamp(Math.round(50 + ((par.tr || {})[k] ?? 50) * 0.4 - 20));

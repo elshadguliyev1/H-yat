@@ -534,7 +534,7 @@ function doorSheet() {
     <p class="small muted cr-warn">Bu yol oyunda real nəticələr doğurur: polis, məhkəmə, ailə, vicdan.</p><button class="btn ghost close">Uzaq dur</button>`, "t-dramatic");
   s.el.querySelector(".close").onclick = s.close;
   s.el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
-    if (!useAct()) return; s.close();
+    if (!useAct(6)) return; s.close();
     if (b.dataset.k === "job") return crResult("🎒", streetJob());
     mobJoin(); traitHit("honesty", -4); traitHit("risk", 4);
     crResult("🤝", { text: `Əlini sıxdılar. Bu gündən sən “${P.mob.gang}” adamısan: hələlik küçədə, kiçik işlərdə. Yanında ${who("dəstə yoldaşı")} olacaq; səni o gətirdi.`, changes: [] }, mobHub);
@@ -567,7 +567,7 @@ function mobHub() {
     if (k === "exit") { s.close(); return exitSheet(); }
     if (k === "roll" && P.money < 6000) return toast("Pul çatmır");
     if (k === "pay" && P.money < crewPayCost()) return toast("Pul çatmır");
-    if (!useAct()) return; s.close();
+    if (!useAct(6)) return; s.close();
     const r = k === "turf" ? turfFight() : k === "rec" ? crewRecruit() : k === "pay" ? crewPay() : k === "low" ? layLow() : k === "roll" ? payrollAdd() : mobConfess();
     crResult({ turf: "🗺️", rec: "👥", pay: "💵", low: "🤫", roll: "🏛️", tell: "💬" }[k], r, mobHub);
   });
@@ -588,7 +588,7 @@ function opWizard() {
     s.el.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const id = b.dataset.c; st.team = st.team.includes(id) ? st.team.filter(x => x !== id) : st.team.length < 3 ? [...st.team, id] : st.team; draw(); });
     s.el.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { st.plan = b.dataset.p; draw(); });
     const go = s.el.querySelector("#crGo"); if (go) go.onclick = () => {
-      if (!useAct()) return;
+      if (!useAct(6)) return;
       const r = opRun(st.tid, st.team, st.plan); save();
       const T = OP_TARGETS.find(t => t.id === st.tid);
       s.el.innerHTML = `<div class="cr-night" aria-live="polite"><p>Gecə. Hər kəs yerindədir.</p><p>Saat ikini göstərir.</p><p>İndi.</p></div>`;
@@ -606,14 +606,14 @@ function exitSheet() {
   s.el.querySelectorAll("[data-x]").forEach(b => b.onclick = () => {
     const x = o.find(y => y.id === b.dataset.x);
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.innerHTML = `${x.icon} Əminsən? Bir daha bas.`; return; }
-    if (!useAct()) return; s.close(); crResult(x.icon, doExit(x.id));
+    if (!useAct(6)) return; s.close(); crResult(x.icon, doExit(x.id));
   });
 }
 function bribeSheet() {
   const T = bribeTargets(), word = p => p >= 0.65 ? "nisbətən etibarlı" : p >= 0.5 ? "riskli" : "çox riskli";
   const s = sheet(`<div class="big">✉️</div><p class="q">Zərf hazırdır. Kimə?</p><div class="choices">${T.map(b => `<button data-b="${b.id}" ${P.money < b.cost ? "disabled" : ""}>${b.icon} ${esc(b.t)} · <span class="cr-nw">${fmtMoney(b.cost)}</span><br><span class="muted small">${esc(b.d)} · ${word(b.p)}</span></button>`).join("")}</div><p class="small muted cr-warn">Rüşvət cinayətdir: ifşa olunsa, ayrıca iş açılır.</p><button class="btn ghost close">Fikrimdən daşındım</button>`, "t-dramatic");
   s.el.querySelector(".close").onclick = s.close;
-  s.el.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { if (!useAct()) return; s.close(); const r = bribe(b.dataset.b); crResult(r.ok ? "🤝" : "✉️", r); });
+  s.el.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { if (!useAct(6)) return; s.close(); const r = bribe(b.dataset.b); crResult(r.ok ? "🤝" : "✉️", r); });
 }
 function takeSheet() {
   const o = takeOptions(), j = P.job;
@@ -621,7 +621,7 @@ function takeSheet() {
   const s = sheet(`<div class="big">💼</div><p class="q">${esc(intro)}</p><div class="choices">${o.map(x => `<button data-o="${x.id}">💰 ${esc(x.t)} <span class="muted small cr-nw">· ${fmtMoney(x.amt[0])}–${fmtMoney(x.amt[1])}</span></button>`).join("")}<button data-o="no">🙅 Zərfi geri itələ</button></div><button class="btn ghost close">Bağla</button>`, "t-dramatic");
   s.el.querySelector(".close").onclick = s.close;
   s.el.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
-    if (!useAct()) return; s.close();
+    if (!useAct(6)) return; s.close();
     if (b.dataset.o === "no") { traitHit("honesty", 4); traitHit("courage", 2); return crResult("🙅", { text: pick(["Zərfi geri itələdin. Adam çiyinlərini çəkdi: “Sən bilərsən.” Axşam evə boş cibli, amma yüngül qayıtdın.", "“Mən belə işləmirəm.” Sözün ağır çıxdı. Bir həmkarın sonra qulağına pıçıldadı: “Burada uzun qalmazsan.”"]), changes: apply({ happy: 2 }) }); }
     crResult("💼", takeBribe(b.dataset.o));
   });

@@ -14,7 +14,7 @@ function traitHit(k, v) {
   if (v > 0) L.p++; else if (v < 0) L.n++;
   const dec = Math.floor(P.age / 10) * 10; P.trSnap = P.trSnap || {}; if (!P.trSnap[dec]) P.trSnap[dec] = Object.assign({}, P.tr);
 }
-const nudge = o => { for (const [k, v] of Object.entries(o)) traitHit(k, v); };
+const nudge = o => { if (typeof actK !== "undefined" && actK < 1 && R() > actK * actK) return; for (const [k, v] of Object.entries(o)) traitHit(k, v); };
 const soon = (ev, months) => { if (!Interp.byId(ev) || P.sched.some(s => s.event === ev)) return; P.sched.push({ event: ev, day: Cal.addMonths(P.day, months || 1) }); P.sched.sort((a, b) => a.day - b.day); };
 const remember = (tag, feel, t) => (P.mem = P.mem || []).push({ tag, age: P.age, day: P.day, feel, t });
 const freeNow = () => !inPrison() && !(P.army && !P.army.done);

@@ -301,7 +301,7 @@ const Meta = (() => {
     for (const [k, v] of Object.entries(c.tr || {})) P.tr[k] = cl(tr(k) + v);
     trackHonesty();
     const extra = [];
-    if (streak >= 3 && P.acts < 4) { P.acts++; extra.push("⚡ Ardıcıllıq bonusu: bu rübə +1 fəaliyyət"); }
+    if (streak >= 3 && P.acts < actsCap() + 1) { P.acts++; if (P.days != null) P.days += 5; extra.push("⚡ Ardıcıllıq bonusu: bu rübə +1 fəaliyyət"); }
     if (streak % 7 === 0) { (P.mem = P.mem || []).push({ tag: "gun_ardicil_" + streak, age: P.age, day: P.day, feel: 2, t: `${streak} gün ardıcıl həyatı müşahidə etdi` }); extra.push("📔 Xatirə: həftəlik vərdiş"); }
     const text = typeof fill === "function" ? fill(c.r) : c.r;
     log(`${S0.ev.icon} Günün hadisəsi: ${text}`);

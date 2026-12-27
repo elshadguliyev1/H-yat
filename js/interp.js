@@ -201,7 +201,7 @@ const Interp = (() => {
     master_start() { P.edu.stage = "magistr"; P.edu.uniYear = 0; delete P.edu.pendingMaster; },
     master_skip() { delete P.edu.pendingMaster; },
     // schedule a follow-up event N years later (delayed consequence); it fires only if its own conditions still hold then
-    schedule(o) { const yrs = Array.isArray(o.after_years) ? rnd(o.after_years[0], o.after_years[1]) : (o.after_years || 0); const day = Cal.addMonths(Cal.addYears(P.day, yrs), o.after_months || 0); P.sched.push({ event: o.event, day, from: P.curEvent || null, set: P.day }); P.sched.sort((a, b) => a.day - b.day); },
+    schedule(o) { const yrs = Array.isArray(o.after_years) ? rnd(o.after_years[0], o.after_years[1]) : (o.after_years || 0); const mos = Array.isArray(o.after_months) ? rnd(o.after_months[0], o.after_months[1]) : (o.after_months || 0); const day = Cal.addMonths(Cal.addYears(P.day, yrs), mos); P.sched.push({ event: o.event, day, from: P.curEvent || null, set: P.day }); P.sched.sort((a, b) => a.day - b.day); },
     move_city(v, ctx) { const to = v === "random" ? pick(CITIES.filter(c => c !== P.city)) : v; ctx.vars.city_from = P.city; P.city = to; ctx.vars.city = to; log(`🚚 ${to} şəhərinə köçdü.`); },
     allow_retake() { delete P.flags.imtahanVerdi; P.edu.stage = "mezun"; },
     crime(type, ctx) { if (typeof fallAdd === "function") fallAdd(10, "cinayət"); const r = commitCrime(type); ctx.vars.crime = r.title; ctx.vars.caught = r.caught ? "Polis artıq məsələni araşdırır." : "Hələlik heç kim bilmir…"; if (!r.caught) P.flags["got_away_" + type] = P.age; },

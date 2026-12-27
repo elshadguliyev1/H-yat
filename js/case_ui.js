@@ -6,7 +6,7 @@
 const monthsLeft = d => Math.max(0, Math.round((d - P.day) / 30.44));
 const leftWord = d => { const m = monthsLeft(d); return m <= 0 ? "bu rüb" : m < 12 ? `~${m} ay` : `~${Math.round(m / 12)} il`; };
 const dec = v => Number(v).toFixed(1).replace(".", ",");
-const actsDots = () => `<span class="energy" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < P.acts ? "" : "off"}"></i>`).join("")}</span>`;
+const actsDots = () => `<span class="chip">${P.acts} seçim · ${P.days ?? 0} gün</span>`;
 
 // ---------- the "Araşdırmalar" block on the activities panel ----------
 function caseActBlock(panel) {

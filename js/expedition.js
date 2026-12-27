@@ -357,7 +357,7 @@ function kxOpen() {
     el.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { plan.sponsor = b.dataset.p; draw(); });
     el.querySelector(".close").onclick = s.close;
     el.querySelector("#kxGo").onclick = () => {
-      if (!useAct()) return;
+      if (!useAct(10)) return;
       const r = kxStart(plan); if (r.err) { P.acts++; return toast(r.err); }
       save();
       el.innerHTML = `<div class="big" aria-hidden="true">⛵</div><p class="q">${esc(r.text)}</p><div class="fx">${fxChips(r.changes)}</div><button class="btn close">Yola!</button>`;
