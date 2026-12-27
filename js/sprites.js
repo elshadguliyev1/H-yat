@@ -49,7 +49,7 @@ function npcSprite(p) {
   const pool = POOL[p.g === "q" ? "q" : "k"][stageOf(p.age)];
   return pool[hashId(p.id || p.name) % pool.length];
 }
-function avatarArt(p = P, cls = "") { return sprite(p === P ? playerSprite(p) : npcSprite(p), "ava-spr " + cls); }
+function avatarArt(p = P, cls = "") { const k = p === P ? playerSprite(p) : npcSprite(p); return typeof avatarFx === "function" ? avatarFx(p, k, cls) : sprite(k, "ava-spr " + cls); } // js/scene.js adds age and state layers
 
 const JOB_SPR = { hekim: "j_hekim", cerrah: "j_hekim", muellim: "j_muellim", herbci: "j_herbci", polis: "j_polis", pilot: "j_pilot", herbi_pilot: "j_pilot", usta: "j_muhendis", fehle: "j_muhendis", alim: "j_alim", proqramci: "j_it", ofisiant: "j_aspaz", biznes: "j_sahibkar", futbolcu: "j_idman", idmanci: "j_idman", mesqci: "j_idman", bedenterbiye: "j_idman", aktyor: "j_ressam", mugenni: "j_ressam", ofis: "j_jurnalist", siyasetci: "j_huquq", prezident: "j_prezident" };
 function jobArt(id, cls = "") { return JOB_SPR[id] ? sprite(JOB_SPR[id], "job-spr " + cls) : ""; }

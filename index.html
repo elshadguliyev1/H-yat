@@ -38,6 +38,7 @@
 <script src="js/fall.js"></script>
 <script src="js/book.js"></script>
 <script src="js/soul.js"></script>
+<script src="js/scene.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -153,7 +154,7 @@ function renderGame() {
   const ring = `<div class="ring" style="--p:${Math.min(100, P.age / 0.9)}" title="Ömür yolu"><div class="ava" aria-hidden="true">${avatarArt()}</div></div>`;
   const partner = P.people.find(p => p.alive && p.role === "həyat yoldaşı") ? "💍 Evli" : P.people.find(p => p.alive && p.role === "sevgili") ? "💕 Sevgilisi var" : "";
   const money = P.age >= 10 || P.money ? fmtMoney(P.money) : "—", due = dueEvents().length, bday = (P.q || 0) >= 3;
-  const head = tab === "life" ? `<header class="wrap"><div class="hero">
+  const head = tab === "life" ? `<header class="wrap"><div class="hero">${typeof heroBackdrop === "function" ? heroBackdrop() : ""}
       <div class="hero-top">${ring}<div class="who"><h2>${esc(P.name)}</h2><div class="sub">${esc(statusLine())}</div></div><div class="age-big"><b>${P.age}</b><small>yaş</small></div></div>
       <div class="hero-chips"><span class="chip">📍 ${esc(P.abroad ? P.abroad.city : P.city)}</span><span class="chip acc">${lifeStage()}</span><span class="chip">📅 ${Cal.fmtMonth(P.day)}</span>${partner ? `<span class="chip">${partner}</span>` : ""}<button class="help" id="helpBtn" aria-label="İkonların izahı" style="margin-left:auto">?</button></div>
       <div class="wealth"><div><div class="lbl">Hesabında</div><div class="val" style="position:relative">${money}${dm ? `<em class="dl ${dm > 0 ? "up" : "dn"}" style="top:-14px;right:auto;left:0">${dm > 0 ? "+" : ""}${fmtMoney(dm)}</em>` : ""}</div></div>
@@ -880,6 +881,7 @@ function renderEnd() {
     <div class="big" aria-hidden="true">🕊️</div><h2>${esc(s.name)}</h2><p class="muted" style="margin:0">${Cal.fmt(P.birth)} – ${Cal.fmt(P.deathDay || P.day)} · ${P.age} yaş · ${esc(P.city)}</p>
     <div class="vs"><div><small>Xəyal</small>${esc(s.dream || "?")}</div><span style="font-size:22px">→</span><div><small>Oldu</small>${esc(s.became)}</div></div>
     <p class="motto">${same ? "Xəyalını gerçəkləşdirdi! 🌟" : "Həyat, sən nə qəribəsən!"}</p>
+    ${typeof memoryCollage === "function" ? memoryCollage() : ""}
     ${P.cause ? `<p class="muted" style="margin:-6px 0 14px">Ölüm səbəbi: ${esc(P.cause)}</p>` : ""}
     <div class="grid2"><div><span class="muted small">Sərvət</span><b>${fmtMoney(s.money)}</b></div><div><span class="muted small">İzləyici</span><b>${fmtNum(s.followers)}</b></div>
       <div><span class="muted small">Ailə</span><b>${s.married ? "Evli" : "Subay"} · ${s.kids} uşaq</b></div><div><span class="muted small">Şöhrət</span><b>⭐ ${Math.round(P.fame)}</b></div>
