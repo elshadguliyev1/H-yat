@@ -1743,5 +1743,90 @@ test("səs modulu: mərhələ musiqisi və muğam ladları", () => {
   ok(Snd.MODES.shur.includes(150) && Snd.MODES.segah.includes(150), "muğam intervalı (3/4 ton) yoxdur");
 });
 
+test("adaptiv səs: emosiya oyunun vəziyyətindən çıxır, histerezis hər rübdə atılıb-düşməyə qoymur", () => {
+  const c = { Math, JSON, Object }; vm.createContext(c); vm.runInContext(read("js/sound_state.js") + "\nglobalThis.SS = SoundState;", c);
+  const SS = c.SS, base = { id: "a", age: 34, q: 0, day: 18000, month: 7, dom: 1, year: 2019, happy: 78, health: 80, money: 3000, debt: 0, city: "Bakı", kind: "paytaxt", spouse: "s", spouseRel: 80, lover: null, exes: 0, kids: [], kidsHome: 1, friends: 2, parentsHome: false, alone: false, deaths: [], rels: { s: 80 }, prison: false, army: false, preg: false, legal: false, job: "ofis", jobLv: 0, retired: false, degree: null, edu: "bitdi" };
+  const at = (o, q) => Object.assign({}, base, o, { q: q % 4, age: (o.age || base.age) + Math.floor(q / 4) });
+  let st = SS.nextEmotion(null, at({}, 0)); eq(st.emo, "happy");
+  for (const k of SS.EMOTIONS) ok(st.scores[k] >= 0 && st.scores[k] <= 1, "bal 0..1: " + k);
+  st = SS.nextEmotion(st, at({ happy: 30 }, 1)); eq(st.emo, "happy", "bir pis rüb emosiyanı dəyişməməli");
+  st = SS.nextEmotion(st, at({ happy: 30 }, 1)); eq(st.emo, "happy", "eyni rübdə təkrar render heç nə dəyişmir");
+  st = SS.nextEmotion(st, at({ happy: 28 }, 2)); eq(st.emo, "sad", "iki rüb kədər → kədər");
+  st = SS.nextEmotion(st, at({ happy: 56 }, 3)); eq(st.emo, "sad", "kiçik yaxşılaşma kifayət deyil");
+  // grief is urgent: it changes at once
+  let g = SS.nextEmotion(null, at({}, 0)); g = SS.nextEmotion(g, at({ happy: 55, deaths: [{ id: "x", role: "həyat yoldaşı", at: 34 }], spouse: null }, 1)); eq(g.emo, "sad", "yas dərhal");
+  const pr = SS.nextEmotion(SS.nextEmotion(null, at({}, 0)), at({ prison: true, happy: 40 }, 1), true); ok(["fear", "sad"].includes(pr.emo), "həbs (böyük hadisə emosiyanı dərhal yeniləyir): " + pr.emo);
+  const old = SS.nextEmotion(null, at({ age: 78, happy: 60, retired: true, kidsHome: 0 }, 0)); eq(old.emo, "nostalgia");
+  const lone = SS.nextEmotion(null, at({ spouse: null, spouseRel: 0, rels: {}, kidsHome: 0, friends: 0, alone: true, happy: 50 }, 0)); eq(lone.emo, "lonely");
+  const str = SS.nextEmotion(null, at({ money: -3000, debt: 9000, job: null, happy: 50 }, 0)); eq(str.emo, "stress");
+});
+test("adaptiv səs: hava iqlimə və mövsümə uyğundur, bir rüb ərzində sabitdir", () => {
+  const c = { Math, JSON, Object }; vm.createContext(c); vm.runInContext(read("js/sound_state.js") + "\nglobalThis.SS = SoundState;", c);
+  const SS = c.SS, count = (city, month) => { const n = {}; for (let i = 0; i < 400; i++) { const w = SS.weather({ id: "x", city, month, year: 2000 }, i * 7919 + 1); n[w.kind] = (n[w.kind] || 0) + 1; } return n; };
+  const lnk = count("Lənkəran", 11), bakW = count("Bakı", 1), quba = count("Quba", 1), dub = count("Dubay", 7), bakS = count("Bakı", 7);
+  ok(((lnk.rain || 0) + (lnk.heavy_rain || 0)) > 160, "Lənkəran payızı yağışlı olmalıdır: " + JSON.stringify(lnk));
+  ok(((bakW.windy || 0) + (bakW.storm || 0)) > 80, "Bakı küləyi: " + JSON.stringify(bakW));
+  ok(((quba.snow || 0) + (quba.snowstorm || 0)) > 160, "Quba qışı qarlı: " + JSON.stringify(quba));
+  ok(!dub.snow && !dub.snowstorm && (dub.hot || 0) > 200, "Dubay yayı isti: " + JSON.stringify(dub));
+  ok(!bakS.snow && !bakS.snowstorm, "Bakıda yayda qar yoxdur");
+  eq(JSON.stringify(SS.weather({ id: "L", city: "Bakı", month: 3, year: 2010 }, 42)), JSON.stringify(SS.weather({ id: "L", city: "Bakı", month: 3, year: 2010 }, 42)), "eyni toxum → eyni hava");
+  eq(SS.timeOfDay(7), "morning"); eq(SS.timeOfDay(14), "day"); eq(SS.timeOfDay(19), "evening"); eq(SS.timeOfDay(2), "night");
+});
+test("adaptiv səs: məkan və ambiyans qatları (qapalı yerdə quş yoxdur, yağış pəncərədən gəlir)", () => {
+  const c = { Math, JSON, Object }; vm.createContext(c); vm.runInContext(read("js/sound_state.js") + "\nglobalThis.SS = SoundState;", c);
+  const SS = c.SS, s = { id: "a", age: 40, health: 70, kind: "paytaxt", alone: true, prison: false, army: false };
+  const W = (kind, o) => Object.assign({ kind, season: "summer", rain: 0, snow: 0, wind: 0.1, thunder: false, temp: "warm", coast: true }, o || {});
+  const OUT_FAUNA = ["birds", "crickets", "cicadas", "farm", "gulls"];
+  for (const loc of SS.INDOOR) for (const tod of ["morning", "day", "evening", "night"]) { const a = SS.ambience(loc, W("clear"), tod, s); for (const k of OUT_FAUNA) ok(!a[k], loc + "/" + tod + ": qapalı yerdə " + k); }
+  const rainy = SS.ambience("home", W("heavy_rain", { rain: 0.9, thunder: true, season: "autumn", temp: "mild" }), "evening", s);
+  ok(rainy.rain_window > 0.6 && !rainy.rain && !rainy.rain_heavy && rainy.thunder && rainy.clock, "evdə güclü yağış: " + JSON.stringify(rainy));
+  const vil = SS.ambience("village", W("clear"), "evening", s); ok(vil.crickets && vil.farm && !vil.traffic, "kənd axşamı: " + JSON.stringify(vil));
+  const st = SS.ambience("street", W("windy", { wind: 0.8, season: "autumn", temp: "mild" }), "day", s); ok(st.wind_strong && st.traffic, "Bakı küçəsi küləkdə: " + JSON.stringify(st));
+  const win = SS.ambience("park", W("snow", { snow: 0.7, season: "winter", temp: "cold" }), "day", s); ok(!win.birds && !win.crickets && win.winter_air, "qışda quş/cırcırama yoxdur");
+  eq(SS.location(Object.assign({}, s, { prison: true }), W("clear"), "day", "beach"), "prison", "həbsxana hər şeydən üstündür");
+  eq(SS.location(s, W("clear"), "day", "restaurant"), "restaurant"); eq(SS.location(Object.assign({}, s, { kind: "rayon" }), W("clear"), "day", null), "village");
+  eq(SS.location(Object.assign({}, s, { kind: "rayon" }), W("heavy_rain", { rain: 0.9 }), "day", null), "home", "yağışda evə girirlər");
+  eq(SS.actLocation("s_restoran"), "restaurant"); eq(SS.actLocation("hekim"), "hospital"); eq(SS.actLocation("x", "prison"), "prison");
+  const a1 = SS.scene(Object.assign({}, s, { q: 0 }), { emo: "sad" }, W("rain", { rain: 0.5 }), "evening", null), a2 = SS.scene(Object.assign({}, s, { q: 0, money: 5 }), { emo: "sad" }, W("rain", { rain: 0.5 }), "evening", null);
+  eq(a1.key, a2.key, "kiçik fərqlər səhnə açarını dəyişmir");
+});
+test("adaptiv səs: həyat hadisələri işarə verir; kitabxananın hər elementinin generatoru və metadatası var", () => {
+  const c = { Math, JSON, Object }; vm.createContext(c); vm.runInContext(read("js/sound_state.js") + "\n" + read("js/sound.js") + "\nglobalThis.SS = SoundState; globalThis.Sound = Sound;", c);
+  const SS = c.SS, Snd = c.Sound, a = { id: "a", age: 29, q: 3, day: 17970, year: 2019, month: 3, happy: 60, health: 70, money: 100, spouse: null, lover: "l", exes: 0, kids: [], deaths: [], rels: { l: 60, m: 30 }, prison: false, job: "ofis", jobLv: 0, retired: false, degree: null, biz: false };
+  const ids = b => SS.diff(a, Object.assign({}, a, b)).map(x => x.id);
+  ok(ids({ spouse: "l", lover: null }).includes("wedding")); ok(ids({ kids: ["k"] }).includes("birth")); ok(ids({ deaths: [{ id: "m", role: "ana", at: 29 }] }).includes("funeral"));
+  ok(ids({ job: null }).includes("job_loss")); ok(ids({ jobLv: 1 }).includes("career")); ok(ids({ degree: "bakalavr" }).includes("graduation")); ok(ids({ prison: true }).includes("crisis"));
+  ok(ids({ rels: { l: 60, m: 55 } }).includes("reconcile")); ok(ids({ rels: { l: 40, m: 30 } }).includes("argument")); ok(ids({ day: 17980 }).includes("novruz"), "20 mart keçildi → Novruz");
+  eq(ids({}).length, 0, "heç nə dəyişməyəndə işarə yoxdur");
+  eq(SS.eventCue({ id: "elci_nisan" }), "proposal"); eq(SS.eventCue({ id: "npc_toy" }), "wedding"); eq(SS.eventCue({ id: "x", tone: "dramatic" }), "decision"); eq(SS.textCue("Toyuq aldın, plov bişirdin."), null);
+  const L = SS.LIB, CAT = ["music_bed", "cue", "stinger", "ambience"];
+  for (const [k, m] of Object.entries(L.cues)) { ok(Snd.CUES.includes(k), "işarənin generatoru yoxdur: " + k); ok(CAT.includes(m.cat) && m.dur > 0 && m.dur <= 60 && m.cd > 0 && m.vol > 0 && m.emo.length && m.tr > 0, "metadata: " + k); }
+  for (const k of Snd.CUES) ok(L.cues[k], "metadatasız işarə: " + k);
+  for (const [k, m] of Object.entries(L.amb)) { ok(Snd.AMB.includes(k), "ambiyans generatoru yoxdur: " + k); ok(m.cat === "ambience" && m.weather && m.loc && m.vol > 0, "metadata: " + k); }
+  for (const [k, m] of Object.entries(L.beds)) { ok(Snd.BEDS.includes(m.style), "yataq üslubu yoxdur: " + k); ok(Snd.MODES[m.mode], "lad yoxdur: " + m.mode); ok(m.loop && m.tr >= 2 && m.tr <= 6, "keçid 2–6 s: " + k); }
+  for (const e of SS.EMOTIONS) for (const a2 of [8, 20, 45, 75]) { const sp = SS.bedSpec(SS.bedFor(e, a2)); ok(sp.root > 50 && sp.bpm > 20 && Snd.BEDS.includes(sp.style), e + "/" + a2); }
+  // in node nothing plays and nothing breaks
+  Snd.cue("wedding"); Snd.observe(); Snd.play("ev_dramatic", { id: "elci_nisan" }); Snd.play("action", { id: "s_restoran" }); Snd.mood("end");
+  eq(Snd.ready, false); eq(Snd.debug().ctx, "none");
+});
+test("adaptiv səs: real həyat boyu səhnə yalnız vəziyyət dəyişəndə dəyişir (hər rübdə yox)", () => {
+  vm.runInContext(read("js/sound_state.js") + "\nglobalThis.SoundState = SoundState;", S);
+  const SS = S.SoundState; const cueN = {}; let quarters = 0, bedSw = 0, keySw = 0, cues = 0, st = null, prev = null, lastBed = null, lastKey = null; const seen = new Set();
+  for (let seed = 0; seed < 4; seed++) {
+    S.newLife("Səs", seed % 2 ? "k" : "q", "Bakı", "hekim", 4400 + seed); st = null; prev = null; lastBed = null; lastKey = null;
+    while (S.P.alive && S.P.age < 85) {
+      S.playYear.quarter(); quarters++;
+      const s = SS.snapshot(); if (!s) continue;
+      for (let r = 0; r < 3; r++) st = SS.nextEmotion(st, s); // several renders in one quarter
+      if (prev) for (const x of SS.diff(prev, s)) { cues++; cueN[x.id] = (cueN[x.id] || 0) + 1; } prev = s;
+      const w = SS.weather(s, SS.hash(s.id + ":" + (s.age * 4 + s.q))), sc = SS.scene(s, st, w, "day", null); seen.add(sc.emo);
+      if (sc.music !== lastBed) { bedSw++; lastBed = sc.music; } if (sc.key !== lastKey) { keySw++; lastKey = sc.key; }
+    }
+  }
+  ok(bedSw < quarters * 0.2, `musiqi çox tez-tez dəyişir: ${bedSw} / ${quarters} rüb`);
+  ok(seen.size >= 3, "bütöv həyatlarda ən azı 3 emosiya olmalıdır: " + [...seen]);
+  console.log(`      ${quarters} rüb: musiqi ${bedSw} dəfə, səhnə ${keySw} dəfə dəyişdi; ${cues} hadisə işarəsi (${JSON.stringify(cueN)}); emosiyalar: ${[...seen].join(", ")}`);
+});
+
 console.log(`\n${passed} keçdi, ${failed} uğursuz`);
 process.exit(failed ? 1 : 0);
