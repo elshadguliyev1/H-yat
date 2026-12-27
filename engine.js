@@ -144,7 +144,7 @@ function addGrandparents() {
   for (const p of P.people) if ((p.role === "nənə" || p.role === "baba") && p.age > 84) { p.alive = false; p.died = 0; }
 }
 // pocket money: under 18 the only money sources are family, things found on the street, and (16+) part-time work
-const POCKET_MAX = { ana: 10, ata: 10, "nənə": 15, baba: 15 };
+const POCKET_MAX = priceify([{ ana: 10, ata: 10, "nənə": 15, baba: 15 }], ["ana", "ata", "nənə", "baba"], "wage")[0];
 // ---------- social network ("Pıçıltı") ----------
 function socOpen() { if (!P.soc) P.soc = { handle: "@" + P.name.toLowerCase().replace(/[^a-zəığöşüç0-9]/g, "") + "_" + rnd(10, 99), followers: rnd(8, 40), posts: [], verified: false, feed: [] }; }
 const POST_TYPES = [
@@ -189,7 +189,7 @@ function makePost(typeId) {
   // consequences
   const extra = [];
   if (viral) { P.fame = clamp(P.fame + rnd(3, 8)); extra.push("🔥 Paylaşım viral oldu! Hər kəs səndən danışır."); }
-  if (T.id === "reklam") { const qk = P.age * 4 + (P.q || 0), A = P.soc.adQ = P.soc.adQ && P.soc.adQ.k === qk ? P.soc.adQ : { k: qk, n: 0 }; const pay = Math.round(P.soc.followers * (0.004 + R() * 0.006) / (1 + A.n++)); P.money += pay; extra.push(`💸 Reklamdan ${fmtMoney(pay)} qazandın.`); if (chance(0.25)) { P.soc.followers = Math.round(P.soc.followers * 0.97); extra.push("Bəzi izləyicilər çox reklamdan bezib getdi."); } }
+  if (T.id === "reklam") { const qk = P.age * 4 + (P.q || 0), A = P.soc.adQ = P.soc.adQ && P.soc.adQ.k === qk ? P.soc.adQ : { k: qk, n: 0 }; const pay = Math.round(P.soc.followers * (0.004 + R() * 0.006) / (1 + A.n++) * wageIdx()); P.money += pay; extra.push(`💸 Reklamdan ${fmtMoney(pay)} qazandın.`); if (chance(0.25)) { P.soc.followers = Math.round(P.soc.followers * 0.97); extra.push("Bəzi izləyicilər çox reklamdan bezib getdi."); } }
   if (T.risky) {
     if (P.job && ["polis", "muellim", "hekim"].includes(P.job.id) && chance(0.3)) { P.job.perf = clamp(P.job.perf - 25); extra.push(`⚠️ Müdiriyyət paylaşımını görüb sənə xəbərdarlıq etdi. ${P.job.id === "muellim" ? "Valideynlər şikayət yazıb." : ""}`); P.flags.xeberdarliq = (P.flags.xeberdarliq || 0) + 1; }
     else if (P.job && ["futbolcu", "mugenni", "aktyor"].includes(P.job.id) && chance(0.25)) { const fine = Math.round(salaryMonthly() * 0.5); P.money -= fine; P.fame = clamp(P.fame + 2); extra.push(`⚠️ Skandal! Mətbuat yazdı, ${fmtMoney(fine)} cərimə ödədin, amma adın daha çox eşidildi.`); }
@@ -402,13 +402,15 @@ function eduTick() {
   }
 }
 // yearly budget: every income and expense line is recorded (P.budget) so the player can see where money goes
-const BIZ_VALUE = [20000, 80000, 250000, 800000, 3000000];
+const BIZ_VALUE = priceify([[20000, 80000, 250000, 800000, 3000000]], [0, 1, 2, 3, 4])[0];
 function pensionMonthly() {
   const R_ = RULES.pension, w = P.work || { years: 0, salSum: 0 };
   const avg = w.years ? w.salSum / w.years : 0;
-  let m = R_.base_monthly + avg * R_.per_year_pct * w.years;
-  if (P.flags.military_pension != null) m = Math.max(m, (P.lastMilSal || avg) * R_.military_last_salary_pct);
-  return Math.round(Math.min(R_.max_monthly || Infinity, Math.max(R_.min_monthly, m)));
+  // salSum is kept in 2025 manat (indexed like real pensions); old saves held nominal sums close to that
+  const W = wageIdx();
+  let m = (R_.base_monthly + avg * R_.per_year_pct * w.years) * W;
+  if (P.flags.military_pension != null) m = Math.max(m, (P.lastMilSal || avg * W) * R_.military_last_salary_pct);
+  return Math.round(Math.min((R_.max_monthly || Infinity) * W, Math.max(R_.min_monthly * W, m)));
 }
 const onPension = () => !P.job && (P.flags.teqaud != null || P.flags.military_pension != null || P.age >= RULES.pension.age);
 // income and costs are yearly amounts; a quarter of the net is booked every 3 months.
@@ -421,41 +423,41 @@ function moneyTick(yearly) {
   if (P.job && !P.job.susp) {
     const c = CAREERS[P.job.id];
     add(inc, P.job.id === "biznes" ? "Biznes gəliri" : "Maaş", c.unstable ? salaryMonthly() * (P.job.monthsWorked || 8) : salaryMonthly() * 12);
-    P.work = P.work || { years: 0, salSum: 0 }; if (yearly) { P.work.years++; P.work.salSum += salaryMonthly(); }
+    P.work = P.work || { years: 0, salSum: 0 }; if (yearly) { P.work.years++; P.work.salSum += Math.round(real2025(salaryMonthly(), "wage")); }
     if (c.track === "military") P.lastMilSal = salaryMonthly();
   }
   if (onPension()) add(inc, "Təqaüd", pensionMonthly() * 12);
-  if (P.dekret && !P.dekret.back) add(inc, P.day < P.dekret.paid ? "Analıq müavinəti" : "Uşağa qulluq müavinəti", P.day < P.dekret.paid ? P.dekret.sal * 12 : 600);
+  if (P.dekret && !P.dekret.back) add(inc, P.day < P.dekret.paid ? "Analıq müavinəti" : "Uşağa qulluq müavinəti", P.day < P.dekret.paid ? P.dekret.sal * 12 : nominal(600, "wage"));
   for (const a of P.assets) {
     if (a.type === "mağaza") add(inc, "Kirayə gəliri", a.value * 0.06);
     if (a.type === "kiraye") add(inc, "Kirayə gəliri", a.value * 0.05);
     if (a.type === "biznes") add(inc, "Ailə biznesindən pay", a.value * 0.06);
   }
   kinMoney(inc); // grown children help an old parent (js/kin.js)
-  { const earned = Object.values(inc).reduce((x, y) => x + y, 0); if (P.age >= 18 && earned < 6000 && P.money < 0 && !(["uni", "magistr"].includes(P.edu.stage)) && !(P.army && !P.army.done)) add(inc, "Sosial yardım", RULES.social.aid_yearly); }
+  { const earned = Object.values(inc).reduce((x, y) => x + y, 0); if (P.age >= 18 && earned < nominal(6000, "wage") && P.money < 0 && !(["uni", "magistr"].includes(P.edu.stage)) && !(P.army && !P.army.done)) add(inc, "Sosial yardım", nominal(RULES.social.aid_yearly, "wage")); }
   // expenses
-  if (P.edu.stage === "uni" && P.flags.odenisli) add(exp, "Təhsil haqqı", 2500);
+  if (P.edu.stage === "uni" && P.flags.odenisli) add(exp, "Təhsil haqqı", nominal(2500, "edu"));
   const student = ["uni", "magistr"].includes(P.edu.stage) && P.age < 26, inArmy = P.army && !P.army.done;
   if (P.age >= 18 && !student && !inArmy) {
     // people adapt to what they earn: cheaper room, staying with parents, a tighter food budget
-    const income = Object.values(inc).reduce((x, y) => x + y, 0), tight = P.money < 0 || income < 9000;
+    const income = Object.values(inc).reduce((x, y) => x + y, 0), tight = P.money < 0 || income < nominal(9000, "wage");
     const ownHouse = P.assets.some(a => (a.type === "ev" || a.home) && a.type !== "kiraye");
     const withParents = !ownHouse && !person("həyat yoldaşı") && (P.age < 30 || tight) && (person("ana") || person("ata"));
-    if (withParents) add(exp, "Ailə büdcəsinə pay", tight ? 900 : 1500);
+    if (withParents) add(exp, "Ailə büdcəsinə pay", nominal(tight ? 900 : 1500, "food"));
     else {
-      if (!ownHouse) add(exp, tight ? "Kirayə (ucuz otaq)" : "Kirayə", tight ? 1800 : 3600);
-      add(exp, "Ərzaq və məişət", tight ? Math.max(1500, income * 0.3) + (person("həyat yoldaşı") ? 800 : 0) : 2400 + (person("həyat yoldaşı") ? 1200 : 0));
-      add(exp, "Kommunal", 600);
-      add(exp, "Nəqliyyat", P.assets.some(a => a.type === "maşın") ? 0 : 360);
+      if (!ownHouse) add(exp, tight ? "Kirayə (ucuz otaq)" : "Kirayə", nominal(tight ? 1800 : 3600, "rent"));
+      add(exp, "Ərzaq və məişət", tight ? Math.max(nominal(1500, "food"), income * 0.3) + nominal(person("həyat yoldaşı") ? 800 : 0, "food") : nominal(2400 + (person("həyat yoldaşı") ? 1200 : 0), "food"));
+      add(exp, "Kommunal", nominal(600, "util"));
+      add(exp, "Nəqliyyat", P.assets.some(a => a.type === "maşın") ? 0 : nominal(360));
     }
-    const kids = people("uşaq").filter(k => k.age < 18).length; if (kids) add(exp, "Uşaqlar (geyim, məktəb, dərnək)", kids * (tight ? 700 : 1500));
+    const kids = people("uşaq").filter(k => k.age < 18).length; if (kids) add(exp, "Uşaqlar (geyim, məktəb, dərnək)", kids * nominal(tight ? 700 : 1500));
     const sal = salaryMonthly() * 12; if (sal > 0 && P.money > 0) add(exp, "Geyim və əyləncə", sal * 0.3);
   }
   localCosts(exp); // the town decides rent, food, utilities (js/place.js)
-  if (P.age >= 55) add(exp, "Dərman və müayinə", (P.age - 50) * 40 + Math.max(0, 70 - P.st.health) * 15);
+  if (P.age >= 55) add(exp, "Dərman və müayinə", nominal((P.age - 50) * 40 + Math.max(0, 70 - P.st.health) * 15, "med"));
   for (const a of P.assets) {
-    if (a.type === "maşın") add(exp, "Maşın (sığorta, yanacaq, təmir)", 400 + a.value * 0.03);
-    else if (a.type === "ev") add(exp, "Ev saxlanması", a.value * 0.004 + 300);
+    if (a.type === "maşın") add(exp, "Maşın (sığorta, yanacaq, təmir)", nominal(400) + a.value * 0.03);
+    else if (a.type === "ev") add(exp, "Ev saxlanması", a.value * 0.004 + nominal(300));
     if (!yearly) continue;
     if (a.type === "maşın") a.value = Math.round(a.value * 0.9);
     else if (a.type === "ev") a.value = Math.round(a.value * (1.02 + R() * 0.05));
@@ -606,6 +608,7 @@ const WEDDING = {
   q: { full: { cost: 15000, rel: 15, t: "Cehizi tam hazırla, toy xərcinə də qoşul" }, part: { cost: 6000, rel: 7, t: "Cehizin əsas hissəsini al" }, toy: { cost: 2500, rel: 2, t: "Yalnız qızıl dəstini al" }, none: { cost: 0, rel: -10, t: "İmkanımız yoxdur, sadə olsun" } },
   k: { full: { cost: 95000, rel: 20, home: true, t: "Mənzil, maşın və toy: hamısı bizdən" }, part: { cost: 25000, rel: 10, t: "Toyu edək, mənzilin ilkin ödənişinə kömək edək" }, toy: { cost: 9000, rel: 4, t: "Toyun xərcini ödəyək, qalanını özü etsin" }, none: { cost: 0, rel: -12, t: "Özün qazan, özün qur" } }
 };
+for (const g of Object.values(WEDDING)) priceify(Object.values(g), "cost", "ceremony");
 function kidToMarry(minAge) { return P.people.find(p => p.role === "uşaq" && p.alive && !p.spouse && p.age >= minAge && p.age <= 40); }
 function partnerName(k) { const g = k.g === "k" ? "q" : "k", list = NAMES[g]; let h = 0; for (const c of k.id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return list[h % list.length]; }
 
@@ -613,7 +616,7 @@ function partnerName(k) { const g = k.g === "k" ? "q" : "k", list = NAMES[g]; le
 // each: { id, icon, t, rel, happy, cost?, texts[] }
 function interactionsFor(p) {
   const a = p.age, me = P.age, girl = p.g === "q", n = p.name, L = [];
-  const add = (id, icon, t, rel, happy, texts, cost) => L.push({ id, icon, t, rel, happy, texts, cost });
+  const add = (id, icon, t, rel, happy, texts, cost) => L.push({ id, icon, t, rel, happy, texts, cost: cost && nominal(cost) });
   if (p.role === "uşaq" || p.role === "nəvə") {
     if (a <= 2) {
       add("baby_hold", "🍼", "Qucağına al, layla çal", 9, 6, [`“Laylay, balam, laylay…” ${n} qucağında yuxuya getdi.`, `${n} barmağını bərk-bərk tutdu və güldü. Ürəyin əridi.`]);
@@ -749,6 +752,7 @@ const ACTIONS = [
   { id: "a_mezuniyyet", army: true, t: "Məzuniyyət istə", icon: "🏡", min: 18, if: () => !!P.army && !P.army.leave, fx: () => ({}), r: () => { P.army.leave = 1; if (chance(0.5)) { apply({ happy: 10 }); relAdd("ana", 10); relAdd("ata", 8); relAdd("sevgili", 10); relAdd("həyat yoldaşı", 10); return "10 günlük məzuniyyət verdilər! Qapını açanda anan əlindəki boşqabı yerə saldı."; } apply({ happy: -4 }); return "Komandir rədd etdi: “Hələ tezdir.” Bu dəfə alınmadı."; } },
   { id: "meditasiya", t: "Dincəl", icon: "🧘", min: 5, fx: () => ({ happy: rnd(3, 6), health: 1 }), r: () => pick(["Bütün günü yatdın.", "Dəniz kənarında oturdun.", "Serial izlədin, rahatladın."]) }
 ];
+priceify(ACTIONS, "cost", a => ["hekim", "q_muayine", "q_kurort"].includes(a.id) ? "med" : a.id === "q_kurs" ? "edu" : "cpi");
 // shop: home items marked home:true remove rent; kind drives yearly effects (moneyTick)
 const SHOP = [
   { id: "m1", cat: "masin", kind: "masin", type: "maşın", t: "İşlənmiş Lada (07)", price: 4500 }, { id: "m5", cat: "masin", kind: "masin", type: "maşın", t: "İşlənmiş Opel Astra", price: 12000 },
@@ -761,6 +765,7 @@ const SHOP = [
   { id: "t1", cat: "torpaq", kind: "torpaq", type: "torpaq", t: "6 sot torpaq sahəsi (rayon)", price: 9000 }, { id: "t2", cat: "torpaq", kind: "torpaq", type: "torpaq", t: "10 sot torpaq (Abşeron)", price: 45000 },
   { id: "b1", cat: "torpaq", kind: "magaza", type: "mağaza", t: "Kiçik mağaza (kirayə gəliri)", price: 80000 }, { id: "b2", cat: "torpaq", kind: "magaza", type: "mağaza", t: "Kommersiya obyekti (Bakı)", price: 250000 }
 ];
+priceify(SHOP, "price", it => it.type === "maşın" ? "car" : it.type === "ev" || it.type === "torpaq" || it.type === "mağaza" ? "house" : "cpi");
 const SHOP_CATS = { esya: "Əşyalar", masin: "Nəqliyyat", menzil: "Mənzil və ev", torpaq: "Torpaq və biznes" };
 const LOAN = { rate: 0.12, down: 0.2, years: { masin: 5, menzil: 15, torpaq: 10 } }; // simplified bank terms (game config)
 function annuity(principal, rate, years) { const r = rate; return Math.round(principal * r / (1 - Math.pow(1 + r, -years))); }

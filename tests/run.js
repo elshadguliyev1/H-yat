@@ -10,7 +10,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json", "data/events/money.json", "data/events/agents.json", "data/events/intrigue.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
-for (const f of ["data/rules.json", "data/careers.json", "data/achievements.json", "data/cases.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
+for (const f of ["data/rules.json", "data/prices.json", "data/careers.json", "data/achievements.json", "data/cases.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 
@@ -19,8 +19,9 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/case.js") + "\n" + read("js/world.js") + "\n" + read("js/gig.js") + "\n" + read("js/agents.js") + "\n" + read("js/intrigue.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("js/prices.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/case.js") + "\n" + read("js/world.js") + "\n" + read("js/gig.js") + "\n" + read("js/agents.js") + "\n" + read("js/intrigue.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
+    loadPrices(${read("data/prices.json")});
     loadCareers(${read("data/careers.json")});
     loadCases(${read("data/cases.json")});
     Object.defineProperty(globalThis, "CASES", { get: () => CASES });
@@ -69,7 +70,7 @@ function sandbox() {
     }
     Object.defineProperty(globalThis, "P", { get: () => P, set: v => { P = v; } });
     Object.defineProperty(globalThis, "RULES", { get: () => RULES });
-    globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die; globalThis.FACULTIES = FACULTIES; globalThis.examTry = examTry; globalThis.teamClub = teamClub; globalThis.teamSetPos = teamSetPos; globalThis.teamOn = teamOn; globalThis.teamTransfer = teamTransfer; globalThis.TEAM_STATS = TEAM_STATS; globalThis.endJob = endJob; globalThis.sportsFor = sportsFor; globalThis.sportJoin = sportJoin; globalThis.sportTrain = sportTrain; globalThis.sportActive = sportActive; globalThis.clubBuy = clubBuy; globalThis.clubTick = clubTick; globalThis.clubInject = clubInject; globalThis.clubWithdraw = clubWithdraw; globalThis.clubUpgrade = clubUpgrade; globalThis.clubBuyPlayer = clubBuyPlayer; globalThis.clubSellPlayer = clubSellPlayer; globalThis.clubSell = clubSell; globalThis.clubWorth = clubWorth; globalThis.clubsForSale = clubsForSale; globalThis.teamSign = teamSign; globalThis.teamTerms = teamTerms; globalThis.teamAgent = teamAgent; globalThis.teamRetire = teamRetire; globalThis.teamCoach = teamCoach; globalThis.teamOffers = teamOffers; globalThis.salaryMonthly = salaryMonthly; globalThis.CLUB_FOUND = CLUB_FOUND; globalThis.mobJoin = mobJoin; globalThis.mobOn = mobOn; globalThis.crew = crew; globalThis.opTargets = opTargets; globalThis.opEstimate = opEstimate; globalThis.opRun = opRun; globalThis.OP_PLANS = OP_PLANS; globalThis.mobRank = mobRank; globalThis.crimeTick = crimeTick; globalThis.bribeTargets = bribeTargets; globalThis.bribe = bribe; globalThis.takeOptions = takeOptions; globalThis.takeBribe = takeBribe; globalThis.exitOptions = exitOptions; globalThis.doExit = doExit; globalThis.turfFight = turfFight; globalThis.mobDoor = mobDoor; globalThis.lifeBook = lifeBook; globalThis.ageUp = ageUp; globalThis.GIGS = GIGS; globalThis.advanceQuarter = advanceQuarter; globalThis.DEALS = DEALS; globalThis.doDeal = doDeal; globalThis.makePost = makePost; globalThis.socOpen = socOpen; globalThis.moneyTick = moneyTick; globalThis.ITEMS = ITEMS; globalThis.giveItem = giveItem;
+    globalThis.SHOP = SHOP; globalThis.bandOf = bandOf; globalThis.Interp = Interp; globalThis.Cal = Cal; globalThis.person = person; globalThis.fmtMoney = fmtMoney; globalThis.ACTIONS = ACTIONS; globalThis.startJob = startJob; globalThis.interactionsFor = interactionsFor; globalThis.pensionMonthly = pensionMonthly; globalThis.bankOffer = bankOffer; globalThis.estate = estate; globalThis.onPension = onPension; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.people = people; globalThis.inPrison = inPrison; globalThis.jobOptions = jobOptions; globalThis.askRaise = askRaise; globalThis.askPromotion = askPromotion; globalThis.CAREERS = CAREERS; globalThis.deathRisk = deathRisk; globalThis.commitCrime = commitCrime; globalThis.trial = trial; globalThis.hasRecord = hasRecord; globalThis.everConvicted = everConvicted; globalThis.lockReason = lockReason; globalThis.SPORTS = SPORTS; globalThis.RULES = RULES; globalThis.polJoin = polJoin; globalThis.setOffice = setOffice; globalThis.polRun = polRun; globalThis.isPres = isPres; globalThis.govAvailable = govAvailable; globalThis.doGov = doGov; globalThis.CTRY_KEYS = CTRY_KEYS; globalThis.pick = pick; globalThis.itemsFor = itemsFor; globalThis.ITEMS = ITEMS; globalThis.askParents = askParents; globalThis.familyMeans = familyMeans; globalThis.owns = owns; globalThis.itemsTick = itemsTick; globalThis.pregStart = pregStart; globalThis.addPerson = addPerson; globalThis.openThreads = openThreads; globalThis.KID_HELP = KID_HELP; globalThis.SCENES = SCENES; globalThis.sceneFor = sceneFor; globalThis.SPR = SPR; globalThis.DEALS = DEALS; globalThis.CITIES = CITIES; globalThis.PLACES = PLACES; globalThis.die = die; globalThis.FACULTIES = FACULTIES; globalThis.examTry = examTry; globalThis.teamClub = teamClub; globalThis.teamSetPos = teamSetPos; globalThis.teamOn = teamOn; globalThis.teamTransfer = teamTransfer; globalThis.TEAM_STATS = TEAM_STATS; globalThis.endJob = endJob; globalThis.sportsFor = sportsFor; globalThis.sportJoin = sportJoin; globalThis.sportTrain = sportTrain; globalThis.sportActive = sportActive; globalThis.clubBuy = clubBuy; globalThis.clubTick = clubTick; globalThis.clubInject = clubInject; globalThis.clubWithdraw = clubWithdraw; globalThis.clubUpgrade = clubUpgrade; globalThis.clubBuyPlayer = clubBuyPlayer; globalThis.clubSellPlayer = clubSellPlayer; globalThis.clubSell = clubSell; globalThis.clubWorth = clubWorth; globalThis.clubsForSale = clubsForSale; globalThis.teamSign = teamSign; globalThis.teamTerms = teamTerms; globalThis.teamAgent = teamAgent; globalThis.teamRetire = teamRetire; globalThis.teamCoach = teamCoach; globalThis.teamOffers = teamOffers; globalThis.salaryMonthly = salaryMonthly; globalThis.CLUB_FOUND = CLUB_FOUND; globalThis.mobJoin = mobJoin; globalThis.mobOn = mobOn; globalThis.crew = crew; globalThis.opTargets = opTargets; globalThis.opEstimate = opEstimate; globalThis.opRun = opRun; globalThis.OP_PLANS = OP_PLANS; globalThis.mobRank = mobRank; globalThis.crimeTick = crimeTick; globalThis.bribeTargets = bribeTargets; globalThis.bribe = bribe; globalThis.takeOptions = takeOptions; globalThis.takeBribe = takeBribe; globalThis.exitOptions = exitOptions; globalThis.doExit = doExit; globalThis.turfFight = turfFight; globalThis.mobDoor = mobDoor; globalThis.lifeBook = lifeBook; globalThis.ageUp = ageUp; globalThis.GIGS = GIGS; globalThis.advanceQuarter = advanceQuarter; globalThis.DEALS = DEALS; globalThis.doDeal = doDeal; globalThis.makePost = makePost; globalThis.socOpen = socOpen; globalThis.moneyTick = moneyTick; globalThis.ITEMS = ITEMS; globalThis.giveItem = giveItem;
     globalThis.playLife = function (name, g, dream, seed, maxAge, log) { newLife(name, g, "Bakı", dream, seed); while (P.alive && P.age < (maxAge || 130)) playYear(log); return P; };
   `, ctx);
   return ctx;
@@ -253,7 +254,7 @@ test("karyera: maaş artımı və yüksəliş avtomatik deyil, maaş diapazonda 
     for (let y = 0; y < 8 && S.P.alive && S.P.job; y++) {
       const before = S.P.job.sal; const r = S.askRaise(); asks++; if (S.P.job.sal > before) ok1++;
       if (y % 2) { preq++; const lv = S.P.job.lv; S.askPromotion(); if (S.P.job.lv > lv) promos++; }
-      const c = S.CAREERS[S.P.job.id], [mn, mx] = c.sal[Math.min(S.P.job.lv, c.sal.length - 1)];
+      const c = S.CAREERS[S.P.job.id], [mn, mx] = S.bandOf(c, S.P.job.lv); // the band of the game year (js/prices.js)
       ok(S.P.job.sal <= Math.round(mx * 1.12) + 1, `maaş diapazondan çıxdı: ${S.P.job.sal} > ${mx}`);
       S.ageUp(); S.P.yearEvents = [];
       if (!S.P.job) break;
@@ -806,13 +807,13 @@ test("pul: təqaüd, qocalıq xərcləri, biznes təhvili, bank, miras, borc spi
   ok(!S.P.job && S.P.assets.some(a => a.type === "biznes"), "biznes övlada keçmədi");
   S.ageUp(); S.P.yearEvents = []; ok((S.P.budget.inc["Ailə biznesindən pay"] || 0) > 0, "ailə biznesindən pay gəlmir");
   // bank refuses when income is too low
-  S.P.job = null; S.startJob("ofisiant", 0); ok(!S.bankOffer(25000).ok, "aşağı maaşa 25 000 ₼ kredit verildi");
+  S.P.job = null; S.startJob("ofisiant", 0); ok(!S.bankOffer(S.nominal(25000)).ok, "aşağı maaşa 25 000 ₼ (2025 qiyməti) kredit verildi");
   // inheritance: equal shares among first-order heirs
   const E = S.estate(); ok(E.heirs.length > 0 && (E.total <= 0 || E.share > 0), "miras hesabı");
   // no hopeless debt spirals in ordinary lives
   let spirals = 0; const N3 = 200;
   for (let s = 1; s <= N3; s++) { let run = 0, worst = 0; S.playLife("D", s % 2 ? "k" : "q", "polis", 96000 + s, 130, null); }
-  for (let s = 1; s <= N3; s++) { S.newLife("D", s % 2 ? "k" : "q", "Bakı", "polis", 96000 + s); let run = 0, worst = 0; while (S.P.alive && S.P.age < 90) { S.playYear(); run = S.P.money < -20000 ? run + 1 : 0; worst = Math.max(worst, run); } if (worst >= 10) spirals++; }
+  for (let s = 1; s <= N3; s++) { S.newLife("D", s % 2 ? "k" : "q", "Bakı", "polis", 96000 + s); let run = 0, worst = 0; while (S.P.alive && S.P.age < 90) { S.playYear(); run = S.P.money < S.nominal(-20000) ? run + 1 : 0; worst = Math.max(worst, run); } if (worst >= 10) spirals++; }
   ok(spirals / N3 < 0.05, `borc spiralı: ${spirals}/${N3}`);
   console.log(`      (təqaüd: ${S.fmtMoney(p0)} → ${S.fmtMoney(S.pensionMonthly())}/ay stajla; 10+ il dərin borcda qalan həyatlar: ${spirals}/${N3})`);
 });
@@ -1440,7 +1441,7 @@ test("agentlər: yaddaş — kömək etdiyin adam illər sonra qayıdır, incitd
   const f = S.addPerson("dost", "k", 31); f.rel = 70; A.of(f).w = 3; f.ag.t[3] = 70;
   f.mem = [{ d: S.P.day - 365 * 4, k: "lent", w: 3 }, { d: S.P.day - 365 * 3, k: "helped", w: 2 }];
   ok(A.trust(f) > 1.5, "etibar hesablanmır");
-  S.P.money = -2500; if (S.P.job) S.endJob("test"); S.P.ag.last = -1e9; S.P.ag.cd = {};
+  S.P.money = -2500; if (S.P.job) S.endJob("test"); S.P.ag.last = -1e9; S.P.ag.cd = {}; S.P.toneLog = {}; // a heavy year (seed-dependent) would hold the scene back
   for (const p of S.P.people) if (p !== f && p.mem) p.mem = p.mem.filter(m => !["helped", "lent"].includes(m.k)); // the seeded life may hold an older, more trusted friend you helped; this check is about f
   let got = false;
   for (let i = 0; i < 60 && !got; i++) { S.P.ag.last = -1e9; S.P.ag.cd = {}; S.P.sched = S.P.sched.filter(s => !/^npc_ag/.test(s.event)); S.P.q = 0; S.agentsTick([], true); got = S.P.sched.some(s => s.event === "npc_ag_yaxsi") && S.P.npcFlags.ag_yaxsi === f.id; }
@@ -1564,7 +1565,7 @@ test("əlavə qazanc: 15 növ, şərtlər, gün, rüb limiti; bacarıqsız adam 
       for (let g = 0; g < 12; g++) { const o = S.gigList().filter(x => x.ok && !x.G.link && x.G.grp === "gun").sort((x, y) => (y.est[1] / y.G.days) - (x.est[1] / x.G.days))[0]; if (!o) break; const r = S.gigDo(o.id); if (r.fail) break; }
       gigQuarterNew();
     }
-    earned += S.gigEarned() - m0; years += 4;
+    earned += (S.gigEarned() - m0) / S.priceIdx("wage"); years += 4; // in 2025 manat (js/prices.js)
   }
   const perYear = earned / years;
   ok(perYear > 2000 && perYear < 12000, "bacarıqsız əlavə gəlir qeyri-realdır: " + Math.round(perYear) + " ₼/il");
@@ -1826,6 +1827,47 @@ test("adaptiv səs: real həyat boyu səhnə yalnız vəziyyət dəyişəndə d�
   ok(bedSw < quarters * 0.2, `musiqi çox tez-tez dəyişir: ${bedSw} / ${quarters} rüb`);
   ok(seen.size >= 3, "bütöv həyatlarda ən azı 3 emosiya olmalıdır: " + [...seen]);
   console.log(`      ${quarters} rüb: musiqi ${bedSw} dəfə, səhnə ${keySw} dəfə dəyişdi; ${cues} hadisə işarəsi (${JSON.stringify(cueN)}); emosiyalar: ${[...seen].join(", ")}`);
+});
+
+// ---------- real prices by calendar year (js/prices.js, data/prices.json) ----------
+test("qiymətlər: eyni səbət 2025-də 1995-dən ~5 dəfə bahadır (CPI), NaN yoxdur", () => {
+  const basket = [["food", 270], ["rent", 550], ["util", 60], ["cpi", 100]];
+  const cost = y => basket.reduce((a, [k, v]) => a + S.nominal(v, "cpi", y), 0);
+  const r = cost(2025) / cost(1995); ok(r > 4.5 && r < 6.2, "1995→2025 CPI nisbəti: " + r.toFixed(2));
+  for (let y = 1950; y <= 2120; y++) for (const k of ["cpi", "wage", "food", "rent", "house", "car", "tech", "util", "edu", "ceremony", "med", "gold"]) { const v = S.priceIdx(k, y); ok(isFinite(v) && v > 0, `${k} ${y}: ${v}`); }
+  ok(Math.abs(S.priceIdx("cpi", 2025) - 1) < 1e-9 && S.priceIdx("cpi", 2090) > S.priceIdx("cpi", 2050), "2025 baza və proqnoz artımı");
+  ok(S.price("wage_avg", { year: 2025 }) === 1103 && S.price("wage_min", { year: 2025 }) === 400, "2025 maaş istinadı");
+  ok(S.priceIdx("tech", 2090) / S.priceIdx("cpi", 2090) < 0.3 && S.priceIdx("tech", 2000) / S.priceIdx("cpi", 2000) > 2, "texnika zamanla nisbətən ucuzlaşır");
+});
+test("qiymətlər: maaş/qiymət nisbəti bütün illərdə real həddədir, real maaş uzunmüddətli artır", () => {
+  for (let y = 1990; y <= 2090; y++) {
+    const real = S.priceIdx("wage", y) / S.priceIdx("cpi", y); ok(real >= 0.3 && real <= 3, `${y}: real maaş ${real.toFixed(2)}`);
+    const wage = S.nominal(1103, "wage", y), basket = S.nominal(270, "food", y) + S.nominal(260, "rent", y) + S.nominal(60, "util", y);
+    ok(wage / basket > 0.5 && wage / basket < 6, `${y}: orta maaş ${wage} / minimal səbət ${basket}`);
+  }
+  const g = Math.pow(S.priceIdx("wage", 2090) / S.priceIdx("cpi", 2090) / (S.priceIdx("wage", 2025) / S.priceIdx("cpi", 2025)), 1 / 65) - 1;
+  ok(g > 0.01 && g < 0.02, "2025–2090 real maaş artımı ildə " + (g * 100).toFixed(2) + "%");
+});
+test("qiymətlər: oyun obyektləri il üzrə dəyişir; köhnə saxlanmış məbləğlər yenidən miqyaslanmır", () => {
+  S.newLife("Qiymət", "k", "Bakı", "proqramci", 4242); const P = S.P, day = y => Math.floor(Date.UTC(y, 5, 1) / 864e5);
+  const tel = S.ITEMS.find(i => i.id === "telefon"), lada = S.SHOP.find(i => i.id === "m1");
+  P.day = day(2025); const t25 = tel.price, l25 = lada.price, b25 = S.bandOf(S.CAREERS.muellim, 0);
+  ok(t25 === 600 && l25 === 4500 && b25[0] === 450, `2025 baza qiymətləri: ${t25} ${l25} ${b25}`);
+  P.day = day(2000); ok(S.SHOP.find(i => i.id === "e2").price < 30000 && S.bandOf(S.CAREERS.muellim, 0)[1] < 100, "2000-ci il: mənzil və maaş ucuz");
+  P.day = day(2060); ok(lada.price > l25 * 3 && S.bandOf(S.CAREERS.muellim, 0)[0] > 450 * 4, "2060: nominal artım");
+  P.money = 1234; P.assets = [{ type: "ev", t: "x", value: 50000 }]; P.day = day(2070); ok(P.money === 1234 && P.assets[0].value === 50000, "saxlanmış pul/aktiv dəyişmir");
+  for (const it of S.ITEMS) ok(isFinite(it.price) && it.price > 0, it.id);
+  for (const a of S.ACTIONS) if (a.cost != null) ok(isFinite(a.cost) && a.cost >= 0, a.id);
+  ok(S.Interp.text("Qiymət 1 000 ₼", { vars: {} }) !== "Qiymət 1 000 ₼", "hadisə mətnindəki ₼ məbləği il üzrə miqyaslanır");
+  P.day = day(2025); ok(S.Interp.text("Qiymət 1 000 ₼", { vars: {} }) === "Qiymət 1 000 ₼", "2025-də mətn dəyişmir");
+});
+test("qiymətlər: bütöv həyatda maaş indeksləşir, NaN yoxdur; tarixi hadisələr (2006, 2015) kitabxanadadır", () => {
+  for (const id of ["pr_denom", "pr_deval1", "pr_deval2"]) ok(S.Interp.byId(id), id);
+  for (let s = 0; s < 4; s++) {
+    const P = S.playLife("İqtisad", s % 2 ? "k" : "q", "proqramci", 9100 + s, 60);
+    ok(isFinite(P.money) && P.assets.every(a => isFinite(a.value)) && (P.loans || []).every(l => isFinite(l.left)), "NaN: seed " + s);
+    if (P.job && P.job.sal) ok(isFinite(P.job.sal) && P.job.sal > 0, "maaş");
+  }
 });
 
 console.log(`\n${passed} keçdi, ${failed} uğursuz`);

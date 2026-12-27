@@ -25,6 +25,7 @@
 <div id="app"></div>
 <div class="toast" id="toast" hidden></div>
 <script src="js/core.js"></script>
+<script src="js/prices.js"></script>
 <script src="js/db.js"></script>
 <script src="engine.js"></script>
 <script src="js/career.js"></script>
@@ -344,15 +345,15 @@ function panelAct() {
   const work = P.job && !P.job.susp && P.job.id !== "biznes" && CAREERS[P.job.id].track !== "politics" && !(P.army && !P.army.done);
   const W = [["raise", "💰", "Maaş artımı istə"], ["promo", "📈", "Vəzifə yüksəlişi üçün müraciət et"], ["boss", "🤝", "Rəhbərlə münasibət qur"], ["switch", "🔁", "Başqa iş yerinə keç"], ["own", "🏪", "Öz biznesini qur (5 000 ₼)"]].filter(([id]) => !(teamOn() && ["switch", "raise", "promo"].includes(id))); // club players: transfers and contracts instead
   const extra = [];
-  if (P.age >= 18 && P.money >= 500 && !(P.army && !P.army.done)) extra.push(["invest", "📊", "İnvestisiya et"]);
-  if (P.age >= 18 && !P.job && !(P.lic && P.lic.cpl) && P.flags.flight_school == null && P.money >= 45000 && medicalOk() && !(P.army && !P.army.done)) extra.push(["flight", "🛫", "Uçuş məktəbinə yazıl (45 000 ₼)"]);
+  if (P.age >= 18 && P.money >= INVEST.depozit.min && !(P.army && !P.army.done)) extra.push(["invest", "📊", "İnvestisiya et"]);
+  if (P.age >= 18 && !P.job && !(P.lic && P.lic.cpl) && P.flags.flight_school == null && P.money >= nominal(45000, "edu") && medicalOk() && !(P.army && !P.army.done)) extra.push(["flight", "🛫", `Uçuş məktəbinə yazıl (${fmtMoney(nominal(45000, "edu"))})`]);
   if (canMove()) extra.push(["move", "🚚", "Başqa şəhərə köç"]);
   if (typeof canEmigrate === "function" && canEmigrate()) extra.push(["emig", "✈️", emigOn() ? "Başqa ölkəyə köç" : "Xaricə köç"]);
   if (typeof emigOn === "function" && emigOn()) extra.push(["home", "🏠", "Vətənə qayıt"]);
   if (canBuyClub()) extra.push(["club", "🏟️", P.team && !P.team.active ? "Öz klubunu al və ya qur" : "İdman klubu al və ya qur"]);
   if (canTrade()) extra.push(["trade", "🔄", P.age < 12 ? "Oyuncaqlarını dəyiş və ya sat" : P.age < 18 ? "Al-sat və dəyiş" : "Al-sat, dəyiş, alverçilik"]);
   if (P.age >= 16 && !P.job && P.flags.pese_kursu == null && P.flags.pese_kurs_basladi == null && !(P.army && !P.army.done)) extra.push(["course", "🧰", "Peşə kursuna yazıl (pulsuz, 1 il)"]);
-  $("#panel").insertAdjacentHTML("beforeend", (work ? `<p class="sec-h">İş: ${esc(P.job.employer)}</p><div class="acts">${W.filter(([id]) => id !== "own" || P.money >= 5000).map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : "")
+  $("#panel").insertAdjacentHTML("beforeend", (work ? `<p class="sec-h">İş: ${esc(P.job.employer)}</p><div class="acts">${W.filter(([id]) => id !== "own" || P.money >= nominal(5000)).map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : "")
     + (extra.length ? `<p class="sec-h">İmkanlar</p><div class="acts">${extra.map(([id, i, t]) => `<button class="act" data-w="${id}" ${P.acts <= 0 ? "disabled" : ""}><span class="i" aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")}</div>` : ""));
   if (P.own) {
     const O = P.own, CA = [["view", "📋", `Klubun vəziyyəti · büdcə ${fmtMoney(O.budget)}`], ["market", "🔁", "Transfer bazarı"], ["fac", "🏗️", "İnfrastruktur"], ["money", "💼", "Maliyyə: pul qoy və ya çək"], ["sell", "🤝", "Klubu sat"]];
@@ -510,8 +511,8 @@ function workAction(id) {
   else if (id === "promo") r = askPromotion();
   else if (id === "boss") r = improveBoss();
   else if (id === "switch") r = switchEmployer();
-  else if (id === "own") { P.money -= 5000; startJob("biznes", 0, "Öz biznesini qurdu"); r = { text: "İşdən çıxıb kiçik dükan açdın. Artıq rəhbər sənsən — risk də sənindir.", changes: [["money", -5000]] }; }
-  else if (id === "flight") { P.money -= 45000; P.flags.flight_school = P.age; r = { text: "Özəl uçuş məktəbinə yazıldın. İki il sonra PPL və CPL lisenziyaları səni gözləyir.", changes: [["money", -45000]] }; }
+  else if (id === "own") { const c = nominal(5000); P.money -= c; startJob("biznes", 0, "Öz biznesini qurdu"); r = { text: "İşdən çıxıb kiçik dükan açdın. Artıq rəhbər sənsən — risk də sənindir.", changes: [["money", -c]] }; }
+  else if (id === "flight") { const c = nominal(45000, "edu"); P.money -= c; P.flags.flight_school = P.age; r = { text: "Özəl uçuş məktəbinə yazıldın. İki il sonra PPL və CPL lisenziyaları səni gözləyir.", changes: [["money", -c]] }; }
   else if (id === "course") { P.flags.pese_kurs_basladi = P.age; r = { text: "Məşğulluq mərkəzinin peşə kursuna yazıldın: elektrik ustası. Bir il sonra sertifikat." }; }
   log("💼 " + r.text); save();
   const s = sheet(`<div class="big">💼</div><p class="q">${esc(r.text)}</p><div class="fx">${fxChips(r.changes || [])}</div><button class="btn close">Yaxşı</button>`);
@@ -642,7 +643,7 @@ function jobPicker() {
   if (P.edu.stage === "uni" && !opts.length) return toast("Tələbəsən, hələ iş yoxdur.");
   const s = sheet(`<div class="big">🔎</div><p class="q">Hansı işə müraciət edirsən?</p>
     ${P.job ? `<p class="small muted" style="text-align:center;margin-top:-8px">İndiki işin: ${esc(jobTitle())}</p>` : ""}
-    <div class="choices">${opts.map(o => { const c = CAREERS[o.id], b0 = c.sal[Math.min(o.lv, c.sal.length - 1)], wf = wageFactor(o.id), b = [Math.round(b0[0] * wf), b0[1] && Math.round(b0[1] * wf)]; return `<button data-id="${o.id}">${jobArt(o.id) || c.icon} ${c.lv[o.lv]} · ${b[1] ? fmtMoney(b[0]) + "–" + fmtMoney(b[1]) + "/ay" : "gəlir dəyişkəndir"} <span class="muted small">· şans ${Math.round(clamp(o.odds * 100, 5, 95))}%</span></button>`; }).join("") || '<p class="muted">Hələ uyğun iş yoxdur.</p>'}
+    <div class="choices">${opts.map(o => { const c = CAREERS[o.id], b0 = bandOf(c, o.lv), wf = wageFactor(o.id), b = [Math.round(b0[0] * wf), b0[1] && Math.round(b0[1] * wf)]; return `<button data-id="${o.id}">${jobArt(o.id) || c.icon} ${c.lv[o.lv]} · ${b[1] ? fmtMoney(b[0]) + "–" + fmtMoney(b[1]) + "/ay" : "gəlir dəyişkəndir"} <span class="muted small">· şans ${Math.round(clamp(o.odds * 100, 5, 95))}%</span></button>`; }).join("") || '<p class="muted">Hələ uyğun iş yoxdur.</p>'}
     ${P.job ? `<button data-quit="1">🚪 İşdən çıx</button>` : ""}</div>
     <details style="margin-top:12px"><summary class="small muted">Bağlı yollar və səbəbləri</summary><div class="small" style="margin-top:6px">${lockedJobs().map(id => `<div style="padding:4px 0;border-bottom:1px solid var(--line)">${CAREERS[id].icon} <b>${CAREERS[id].t}</b> — <span class="muted">${esc(lockReason(id))}</span></div>`).join("")}</div></details>
     <button class="btn ghost close">Bağla</button>`);
@@ -709,7 +710,7 @@ function bankSheet() {
   const homes = P.assets.filter(a => a.type === "ev" || a.home);
   const s = sheet(`<div class="big">🏦</div><p class="q">Bank · Pulun: ${fmtMoney(P.money)}<br><span class="small muted">Kredit reytinqi: ${P.credit ?? 60}/100</span></p>
     <p class="sec-h">Nağd kredit (${Math.round(RULES.bank.cash_rate * 100)}%, ${RULES.bank.cash_years} il)</p>
-    <div class="choices">${[2000, 5000, 10000, 25000].map(a => { const o = bankOffer(a); return `<button data-loan="${a}">${fmtMoney(a)} <span class="muted small">· ildə ${fmtMoney(o.yearly)}${o.ok ? "" : " · " + esc(o.reasons[0])}</span></button>`; }).join("")}</div>
+    <div class="choices">${[2000, 5000, 10000, 25000].map(a => nominal(a)).map(a => { const o = bankOffer(a); return `<button data-loan="${a}">${fmtMoney(a)} <span class="muted small">· ildə ${fmtMoney(o.yearly)}${o.ok ? "" : " · " + esc(o.reasons[0])}</span></button>`; }).join("")}</div>
     ${(P.loans || []).length ? `<p class="sec-h">Kreditlərin</p><div class="small">${P.loans.map(l => `<div>🏦 ${esc(l.t)} — qalıq ${fmtMoney(l.left)}, ildə ${fmtMoney(l.yearly)}</div>`).join("")}</div><div class="choices" style="margin-top:8px"><button data-restr="1">🔁 Restrukturizasiya: ödənişi azalt, müddəti uzat</button></div>` : ""}
     ${homes.length >= 2 ? `<p class="sec-h">Əlavə mənzil</p><div class="choices">${homes.slice(1).map(a => `<button data-rent="${P.assets.indexOf(a)}">🏢 ${esc(a.t)} — kirayəyə ver (ildə ~${fmtMoney(a.value * 0.05)})</button>`).join("")}</div>` : ""}
     <p class="small muted">Depozit və səhm üçün: Fəaliyyət → İnvestisiya et.</p><button class="btn ghost close">Bağla</button>`);
@@ -827,9 +828,9 @@ function personSheet(p) {
   if (p.role === "sevgili" && P.age >= 18 && p.rel >= 60) opts.push({ id: "propose", t: "💍 Evlilik təklif et" });
   if (p.role === "sevgili") opts.push({ id: "breakup", t: "💔 Ayrıl" });
   if (p.role === "həyat yoldaşı") opts.push({ id: "divorce", t: "📄 Boşan" });
-  if (POCKET_MAX[p.role] && P.age < 18) opts.push({ id: "money", t: `🙏 Cib xərcliyi istə (ən çox ${POCKET_MAX[p.role]} ₼)` });
+  if (POCKET_MAX[p.role] && P.age < 18) opts.push({ id: "money", t: `🙏 Cib xərcliyi istə (ən çox ${fmtMoney(POCKET_MAX[p.role])})` });
   if (p.role === "həyat yoldaşı" && people("uşaq").length < 4 && P.age < 48) opts.push({ id: "baby", t: "👶 Uşaq istəyirik" });
-  if (p.role === "uşaq" && P.age >= 18) for (const [hid, H] of Object.entries(KID_HELP)) if (H.ok(p)) opts.push({ id: "h:" + hid, t: `${H.icon} ${H.t.replace(" (2 000 ₼)", "")} (${fmtMoney(H.cost)})`, cost: H.cost });
+  if (p.role === "uşaq" && P.age >= 18) for (const [hid, H] of Object.entries(KID_HELP)) if (H.ok(p)) opts.push({ id: "h:" + hid, t: `${H.icon} ${H.t} (${fmtMoney(H.cost)})`, cost: H.cost });
   const b = bondOf(p), L = p.life || {};
   const kidInfo = p.role === "uşaq" && p.age >= 17 ? `<br><span class="small muted">${[L.edu ? { ali: "Ali təhsil", "peşə": "Peşə təhsili", orta: "Orta təhsil" }[L.edu] : "", p.job ? p.job : p.age >= 18 ? "işləmir" : "", L.moved ? L.moved.replace(/(y?a|y?ə)$/, "") + "da yaşayır" : "", L.house ? "öz evi var" : ""].filter(Boolean).map(esc).join(" · ")}</span>` : "";
   const bondHtml = `<div class="bond">${Object.entries(BOND).map(([k, t]) => `<span>${t}</span><i><b class="${k === "m" ? "m" : ""}" style="width:${b[k]}%"></b></i><span class="muted">${bondWord(k, b[k])}</span>`).join("")}</div>`;
@@ -841,7 +842,7 @@ function personSheet(p) {
     const id = b.dataset.id;
     if (id.startsWith("h:")) { const r = kidHelp(p, id.slice(2)); text = r.text; ch = r.changes; }
     if (id.startsWith("i:")) { const r = runInteraction(p, inter.find(x => "i:" + x.id === id)); text = r.text; ch = r.changes; }
-    if (id === "propose") { if (chance(p.rel / 110)) { p.role = "həyat yoldaşı"; P.flags.evli = P.age; P.money -= 5000; ch = [["money", -5000], ...apply({ happy: 18 })]; text = `“Hə!” dedi! 💍 Toy edildi, ${p.name} artıq həyat yoldaşındır.`; } else { p.rel = clamp(p.rel - 15); ch = apply({ happy: -12 }); text = `${p.name} “hələ hazır deyiləm” dedi…`; } }
+    if (id === "propose") { if (chance(p.rel / 110)) { p.role = "həyat yoldaşı"; P.flags.evli = P.age; const wc = nominal(5000, "ceremony"); P.money -= wc; ch = [["money", -wc], ...apply({ happy: 18 })]; text = `“Hə!” dedi! 💍 Toy edildi, ${p.name} artıq həyat yoldaşındır.`; } else { p.rel = clamp(p.rel - 15); ch = apply({ happy: -12 }); text = `${p.name} “hələ hazır deyiləm” dedi…`; } }
     if (id === "breakup") { p.role = "keçmiş sevgili"; ch = apply({ happy: -6 }); text = `${p.name} ilə ayrıldınız.`; }
     if (id === "divorce") { p.role = "keçmiş həyat yoldaşı"; const half = Math.max(0, Math.round(P.money / 2)); P.money -= half; ch = [["money", -half], ...apply({ happy: -15 })]; text = `Boşandınız. Əmlak bölündü.`; }
     if (id === "money") {
@@ -993,8 +994,8 @@ const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "da
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {
-    const [rules, careers, ...lists] = await Promise.all(["data/rules.json", "data/careers.json", ...EVENT_FILES].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
-    RULES = rules; loadCareers(careers); Interp.load(lists);
+    const [rules, careers, prices, ...lists] = await Promise.all(["data/rules.json", "data/careers.json", "data/prices.json", ...EVENT_FILES].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
+    RULES = rules; loadPrices(prices); loadCareers(careers); Interp.load(lists);
     const errs = Interp.validate(lists); if (errs.length) console.warn("Hadisə kitabxanasında xəta:", errs);
     await DB.open();
     await Meta.load(); // achievements, goals, daily event, tutorial (js/meta.js)

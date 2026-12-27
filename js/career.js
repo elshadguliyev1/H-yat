@@ -7,7 +7,8 @@
 let CAREERS = {}; // filled from data/careers.json
 function loadCareers(json) { CAREERS = Object.fromEntries(Object.entries(json).filter(([k]) => !k.startsWith("_"))); }
 
-const bandOf = (c, lv) => c.sal[Math.min(lv, c.sal.length - 1)];
+// careers.json sal is in 2025 manat (avg wage 1103, minimum 400); the band of the game year follows the wage index (js/prices.js)
+const bandOf = (c, lv) => c.sal[Math.min(lv, c.sal.length - 1)].map(v => nominal(v, "wage"));
 const inBand = (c, lv, pos) => { const [a, b] = bandOf(c, lv); return Math.round(a + (b - a) * pos); };
 
 // ---------- requirements ----------
@@ -57,7 +58,7 @@ function startJob(id, lv, note, opts = {}) {
   if (id === "futbolcu" && P.sport && P.sport.active && P.sport.id === "futbol") sportEnd("peşəkar futbola keçdi"); // the club takes over from the youth section
   if (lv == null) lv = ((c.paths || []).find(reqOk) || {}).lv || 0;
   P.job = { id, lv, years: 0, lvYears: 0, perf: 60, since: P.age, sal: opts.sal || inBand(c, lv, 0.15 + R() * 0.35),
-    employer: opts.employer || pick(c.employers || ["—"]), boss: rnd(45, 65), company: rnd(40, 90) };
+    employer: opts.employer || pick(c.employers || ["—"]), boss: rnd(45, 65), company: rnd(40, 90), salY: priceYear() };
   P.stats.jobsHad++;
   careerLog(`${note || "İşə başladı"}: ${c.lv[lv]}`, "start");
   log(`${c.icon} ${note || "İşə başladı"}: ${c.lv[lv]} — ${P.job.employer} (${fmtMoney(P.job.sal)}/ay).`);
@@ -125,6 +126,8 @@ function jobTick() {
   const j = P.job, c = CAREERS[j.id];
   if (j.susp) return;
   j.years++; j.lvYears = (j.lvYears || 0) + 1;
+  // yearly wage indexation: pay follows the country's wage level (stored salaries stay nominal; old saves start from now)
+  { const y = priceYear(); if (j.salY && y > j.salY && j.sal > 0 && c.sal) { const cap = Math.round(bandOf(c, j.lv)[1] * 1.12), was = j.sal; j.sal = Math.round(j.sal * wageIdx(y) / wageIdx(j.salY)); if (j.sal > cap && was <= Math.round(cap * wageIdx(j.salY) / wageIdx(y)) + 2) j.sal = Math.max(was, cap); } j.salY = y; }
   if (c.track === "politics") return; // offices change only through elections and appointments (js/politics.js)
   const key = c.key === "health" ? P.st.health : P.st[c.key];
   j.perf = clamp(Math.round(j.perf * 0.5 + (key * 0.5 + (j.boss - 50) * 0.2 + rnd(0, 40)) * 0.5));
@@ -132,17 +135,17 @@ function jobTick() {
   j.company = clamp(j.company + rnd(-12, 10) + (typeof agCoDrift === "function" ? agCoDrift() : 0)); // the economy cycle (js/agents.js)
   if (c.track === "aviation") P.hours = (P.hours || 0) + rnd(600, 850);
   if (c.unstable) { const months = rnd(5, 11); j.monthsWorked = months; }
-  if (j.id === "biznes") { const base = [600, 2000, 6000, 18000, 50000][j.lv]; j.income = Math.round(base * (0.3 + R() * 1.4) * (P.st.smarts / 70)); if (chance(0.12)) { j.income = -Math.round(base * 0.8); log("📉 Biznes bu il ziyana düşdü."); } }
+  if (j.id === "biznes") { const base = nominal([600, 2000, 6000, 18000, 50000][j.lv]); j.income = Math.round(base * (0.3 + R() * 1.4) * (P.st.smarts / 70)); if (chance(0.12)) { j.income = -Math.round(base * 0.8); log("📉 Biznes bu il ziyana düşdü."); } }
   if (teamOn()) return; // a club player: the contract, the season and the end of the career live in js/team.js
   if (j.id === "futbolcu" && P.age >= 33 && chance((P.age - 32) / 5)) { endJob("təqaüdə çıxdı"); log("⚽ Futbol karyerasını bitirdi. Stadion ayaq üstə alqışladı."); return; }
   // company in crisis → layoffs
-  if (j.company < 18 && c.track === "business" && chance(0.35)) { j.income = -Math.round(Math.abs(j.income || 0) * 0.6 + 1000); log("📉 Bazar çökdü: biznes bu il ziyana işlədi."); apply({ happy: -8 }); }
+  if (j.company < 18 && c.track === "business" && chance(0.35)) { j.income = -Math.round(Math.abs(j.income || 0) * 0.6 + nominal(1000)); log("📉 Bazar çökdü: biznes bu il ziyana işlədi."); apply({ happy: -8 }); }
   if (j.company < 18 && !["military", "law", "rescue", "business", "politics"].includes(c.track) && chance(0.35)) { const t = jobTitle(); endJob("ixtisar"); log(`📉 ${t}: şirkət böhrana düşdü, ixtisara düşdün.`); apply({ happy: -12 }); return; }
   // own business: many close in the first years; growing means putting money back in (and a market that allows it)
   if (j.id === "biznes") {
     const fail = 0.05 + (j.lv === 0 ? 0.05 : 0) + (P.st.smarts < 50 ? 0.04 : 0) + (j.company < 30 ? 0.08 : 0);
     if (j.years >= 1 && chance(fail)) { const t = jobTitle(); endJob("iflas"); log(`📉 ${t}: biznes bağlandı. Borclar, boş rəflər, son dəfə bağlanan qapı.`); apply({ happy: -15 }); return; }
-    const cost = [15000, 60000, 200000, 700000][j.lv], minB = (c.minYears || [])[j.lv] ?? 99;
+    const cost = nominal([15000, 60000, 200000, 700000][j.lv]), minB = (c.minYears || [])[j.lv] ?? 99;
     if (cost && j.perf >= 70 && j.lvYears >= minB && P.money >= cost * 1.3 && chance(0.2 + j.company / 400)) { P.money -= cost; log(`🏗️ Biznesə ${fmtMoney(cost)} yenidən yatırıldı: yeni filial, işçilər, avadanlıq.`); promote(); }
     return;
   }
@@ -213,6 +216,7 @@ const INVEST = {
   sehm: { t: "Səhmlər", icon: "📈", min: 1000, note: "Riskli: il ərzində −30%…+40%" },
   kiraye: { t: "Kirayə üçün mənzil", icon: "🏢", min: 60000, note: "Hər il kirayə gəliri, dəyəri yavaş artır" }
 };
+priceify(Object.values(INVEST), "min", i => i.t === "Kirayə üçün mənzil" ? "house" : "cpi");
 function invest(kind, amount) {
   const I = INVEST[kind]; if (!I || amount < I.min || amount > P.money) return null;
   P.money -= amount; P.assets.push({ type: kind, t: I.t, value: amount, since: P.age, cost: amount });

@@ -1,0 +1,38 @@
+{
+ "_doc": "Azərbaycan qiymətləri (yeni manat, AZN). base: istinad ili (2025 = 1). cpi: istehlak qiymətləri indeksi (WB/stat.gov.az; 1995-dən əvvəl oyun üçün sabitlənmiş ekvivalent — 1992–95 hiperinflyasiyası köhnə əmanətləri silib, yeni manat ekvivalenti mənasızdır). cpi_proj: [son il, illik inflyasiya]. idx: kateqoriya indeksləri — real: CPI-yə nisbətən real səviyyə (2025 = 1, il üzrə düyünlər, aralarda loq-xətti interpolyasiya, ilk düyündən əvvəl sabit), g: 2025-dən sonra real artım [son il, illik]. nominal(il) = cpi(il) × real(il). ref: 2025 Bakı istinad qiymətləri. 2006-dan əvvəlki məbləğlər yeni manat ekvivalentindədir (5000 köhnə = 1 yeni).",
+ "base": 2025,
+ "cpi": {"1950":0.12,"1991":0.12,"1992":0.125,"1993":0.14,"1994":0.16,"1995":0.1851,"1996":0.2218,"1997":0.23,"1998":0.2281,"1999":0.2087,"2000":0.2125,"2001":0.2157,"2002":0.2217,"2003":0.2266,"2004":0.2418,"2005":0.2652,"2006":0.2875,"2007":0.3352,"2008":0.405,"2009":0.411,"2010":0.4345,"2011":0.4688,"2012":0.4739,"2013":0.4853,"2014":0.4921,"2015":0.5118,"2016":0.5753,"2017":0.6495,"2018":0.6644,"2019":0.6817,"2020":0.7008,"2021":0.7477,"2022":0.8516,"2023":0.9266,"2024":0.947,"2025":1},
+ "cpi_proj": [[2035,0.05],[9999,0.04]],
+ "idx": {
+  "cpi": {"real": {"2025":1}, "g": []},
+  "wage": {"real": {"1990":0.6,"1992":0.45,"1994":0.35,"2000":0.35,"2005":0.42,"2010":0.69,"2014":0.82,"2016":0.79,"2020":0.92,"2023":0.91,"2025":1}, "g": [[2090,0.015],[9999,0.005]], "_": "orta maaş/CPI (2005+ stat.gov.az: 123.6, 331.5, 444.5, 499.8, 707.7, 933.8, 1102.9 ₼); 1995–2004 real ~0.08–0.2 idi, oyun üçün 0.35-də saxlanır"},
+  "food": {"real": {"2000":0.52,"2005":0.63,"2010":0.68,"2016":0.77,"2020":0.85,"2025":1}, "g": []},
+  "rent": {"real": {"1995":0.39,"2000":0.68,"2005":1.17,"2010":1.17,"2014":1.22,"2016":0.95,"2020":0.86,"2023":0.88,"2025":1}, "g": [[2090,0.015],[9999,0.005]]},
+  "house": {"real": {"1995":0.22,"2000":0.44,"2005":0.87,"2010":0.93,"2014":0.87,"2016":1.0,"2020":0.85,"2023":0.91,"2025":1}, "g": [[2040,0.01],[9999,0.005]]},
+  "car": {"real": {"1995":1.57,"2000":1.55,"2005":1.51,"2010":1.01,"2014":1.02,"2016":1.3,"2020":1.18,"2023":1.08,"2025":1}, "g": []},
+  "tech": {"real": {"1995":4.86,"2000":3.76,"2005":2.26,"2010":1.08,"2014":1.02,"2016":1.04,"2020":1.14,"2023":1.0,"2025":1}, "g": [[9999,-0.03]]},
+  "util": {"real": {"1995":0.27,"2005":0.57,"2008":1.48,"2010":1.5,"2016":1.39,"2020":1.21,"2025":1}, "g": []},
+  "edu": {"real": {"2000":0.75,"2005":0.91,"2010":1.38,"2016":1.25,"2020":1.14,"2025":1}, "g": [[2090,0.015],[9999,0.005]]},
+  "ceremony": {"real": {"2000":0.56,"2005":0.7,"2010":0.96,"2016":0.91,"2020":0.89,"2025":1}, "g": [[9999,0.01]]},
+  "med": {"real": {"2000":0.52,"2005":0.72,"2010":0.87,"2016":0.9,"2020":0.9,"2025":1}, "g": [[9999,0.01]]},
+  "gold": {"real": {"2000":0.18,"2005":0.2,"2010":0.38,"2016":0.5,"2020":0.75,"2025":1}, "g": []}
+ },
+ "ref": {
+  "wage_avg": [1103,"wage"], "wage_min": [400,"wage"], "wage_baku": [1350,"wage"], "pension_avg": [540,"wage"], "pension_min": [320,"wage"],
+  "rent_baku_1room": [550,"rent"], "rent_baku_2room": [750,"rent"], "rent_region": [260,"rent"],
+  "m2_baku_new": [2800,"house"], "m2_baku_old": [2650,"house"], "m2_suburb": [1500,"house"], "m2_region": [950,"house"],
+  "car_used_lada": [4500,"car"], "car_used_corolla": [24000,"car"], "car_new_corolla": [50000,"car"], "car_new_mercedes_e": [160000,"car"],
+  "food_month_pp": [270,"food"], "bread_kg": [1.4,"food"], "beef_kg": [17.5,"food"],
+  "utilities_month": [60,"util"], "internet_month": [28,"cpi"], "mobile_month": [15,"cpi"], "metro_fare": [0.6,"cpi"], "ai92_l": [1.1,"cpi"],
+  "phone_budget": [300,"tech"], "phone_flagship": [2950,"tech"], "laptop": [1500,"tech"], "tv": [750,"tech"],
+  "tutor_hour": [30,"wage"], "uni_state_year": [2500,"edu"], "uni_private_year": [8500,"edu"], "driving_course": [450,"edu"],
+  "wedding": [25000,"ceremony"], "funeral": [7000,"ceremony"], "doctor_visit": [45,"med"], "dental_filling": [70,"med"], "surgery_private": [2500,"med"],
+  "gold585_g": [168,"gold"], "courier_order": [2.2,"wage"], "construction_day": [38,"wage"], "fruit_day": [25,"wage"], "waiter_shift": [32,"wage"]
+ },
+ "careers_sal": "data/careers.json sal = 2025 AZN aylıq (orta 1103, minimum 400, Bakı 1350 ilə uyğundur); başqa illər üçün wage indeksi ilə vurulur",
+ "history": [
+  {"y":2006,"m":1,"t":"Manatın denominasiyası: 5000 köhnə manat = 1 yeni manat"},
+  {"y":2015,"m":2,"t":"Devalvasiya: dollar 0.78 → 1.05 ₼"},
+  {"y":2015,"m":12,"t":"İkinci devalvasiya: dollar 1.05 → 1.55 ₼"}
+ ]
+}

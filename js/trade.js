@@ -11,6 +11,7 @@ const TRADE_ITEMS = [
   { id: "qrammofon", t: "Köhnə qrammofon", icon: "📯", price: 350, age: [25, 99], own: "qrammofon", trade: true, collect: 0.04, fx: { happy: 4 } },
   { id: "samovar", t: "Mis samovar", icon: "🫖", price: 250, age: [25, 99], own: "samovar", trade: true, collect: 0.03, fx: { happy: 3 } }
 ];
+priceify(TRADE_ITEMS, "price", "cpi");
 for (const it of TRADE_ITEMS) if (!ITEMS.some(x => x.id === it.id)) ITEMS.push(it);
 
 const itemByOwn = k => ITEMS.find(x => x.own === k);
@@ -102,6 +103,7 @@ const DEALS = [
   { id: "masin", t: "Ucuz qiymətə köhnə maşın", icon: "🚗", age: [21, 70], buy: 6000, sell: [6300, 7600], risk: 0.22 },
   { id: "antik", t: "Antikvar bazarında köhnə saat", icon: "🕰️", age: [45, 95], buy: 250, sell: [300, 700], risk: 0.25, smart: true }
 ];
+priceify(DEALS, ["buy", "sell"], d => d.id === "masin" ? "car" : ["tel", "noutbuk"].includes(d.id) ? "tech" : "cpi");
 function dealsFor() { return P.age < 14 ? [] : DEALS.filter(d => P.age >= d.age[0] && P.age <= d.age[1]); }
 function doDeal(d) {
   if (P.money < d.buy) return null;

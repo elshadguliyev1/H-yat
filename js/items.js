@@ -26,6 +26,9 @@ const ITEMS = [
   { id: "mebel", t: "Yeni mebel dəsti", icon: "🛋️", price: 4000, age: [20, 99], own: "mebel", life: 15, fx: { happy: 6 } },
   { id: "bilerzik", t: "Qızıl bilərzik (həyat yoldaşına)", icon: "💍", price: 2500, age: [20, 99], spouse: true, fx: { happy: 4 }, rel: "həyat yoldaşı" }
 ];
+// prices at 2025 level, answered in the game year's manat (js/prices.js): electronics get cheaper over time, gold follows gold
+const ITEM_KIND = it => ["telefon", "komputer", "konsol", "saat", "skuter"].includes(it.id) ? "tech" : ["zerg", "bilerzik"].includes(it.id) ? "gold" : it.id === "moto" ? "car" : "cpi";
+priceify(ITEMS, "price", ITEM_KIND);
 const owns = k => !!(P.owned && P.owned[k]);
 const itemsFor = () => ITEMS.filter(it => P.age >= it.age[0] && P.age <= it.age[1] && (!it.g || it.g === P.g) && (!it.spouse || person("həyat yoldaşı")) && !(it.own && owns(it.own)) && !it.trade);
 function giveItem(it, how) {
@@ -39,7 +42,7 @@ function giveItem(it, how) {
 function askParents(it) {
   const parent = person("ana") || person("ata") || person("nənə") || person("baba");
   if (!parent) return { ok: false, text: "Səndən başqa soruşacaq adam yoxdur. Bu arzu gözləyəcək." , changes: apply({ happy: -2 }) };
-  const means = familyMeans(), afford = [40, 120, 400, 900, 2000, 4000, 8000][Math.min(6, means)];
+  const means = familyMeans(), afford = nominal([40, 120, 400, 900, 2000, 4000, 8000][Math.min(6, means)], "wage");
   const p = it.price > afford * 1.5 ? 0.05 : clamp(Math.round((0.35 + parent.rel / 250 + (it.need ? 0.25 : 0) - it.price / (afford * 4)) * 100)) / 100;
   const who = parent.role === "ana" ? "Anan" : parent.role === "ata" ? "Atan" : parent.role === "nənə" ? "Nənən" : "Baban";
   if (chance(p)) { const ch = giveItem(it, "hədiyyə"); relAdd(parent.role, 3); return { ok: true, text: `${who} gülümsədi: “Yaxşı, amma dərslərin də əla olsun!” ${it.t} artıq sənindir.`, changes: ch }; }

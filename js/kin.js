@@ -72,8 +72,9 @@ const KID_HELP = {
   tuition: { icon: "🎓", t: "Universitet haqqını öz üzərimə götürürəm", cost: 9000, ok: k => k.age >= 15 && k.age <= 17 && !(k.life || {}).paid && !(k.life || {}).edu },
   house: { icon: "🏠", t: "Ev almağa kömək et", cost: 30000, ok: k => k.age >= 22 && !(k.life || {}).house },
   biz: { icon: "🏪", t: "Biznes açmağa pul ver", cost: 15000, ok: k => k.age >= 23 && k.age <= 50 && !(k.life || {}).biz },
-  debt: { icon: "🤝", t: "Çətin vaxtında dəstək ol (2 000 ₼)", cost: 2000, ok: k => k.age >= 18 && !k.job && (k.life || {}).edu && k.age >= 23 }
+  debt: { icon: "🤝", t: "Çətin vaxtında dəstək ol", cost: 2000, ok: k => k.age >= 18 && !k.job && (k.life || {}).edu && k.age >= 23 }
 };
+priceify(Object.values(KID_HELP), "cost", h => h.icon === "🎓" ? "edu" : h.icon === "🏠" ? "house" : "cpi");
 const BIZ_IDEAS = ["kafe", "gözəllik salonu", "onlayn mağaza", "avtoservis", "tikinti firması", "aptek", "kurs mərkəzi"];
 function kidHelp(k, id) {
   const H = KID_HELP[id], L = k.life = k.life || {};

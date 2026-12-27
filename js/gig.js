@@ -126,7 +126,8 @@ function gigState(id) {
   if (!why.length && G.cap && n >= G.cap + (id === "frilans" && !(P.job && !P.job.susp) ? 1 : 0)) why.push("bu rüb sifariş qalmayıb");
   if (!why.length && !G.link && P.days != null && P.days < G.days) why.push(`${G.days} gün lazımdır`);
   if (!why.length && !G.link && g.qd + G.days > gigMaxDays()) why.push(`bu rüb əlavə işə artıq ${g.qd} gün vermisən — daha gücün qalmayıb`);
-  return { id, G, ok: !why.length, why, est: why.length || G.link ? null : gigEstimate(id) };
+  const est = why.length || G.link ? null : gigEstimate(id);
+  return { id, G, ok: !why.length, why, est: est && est.map(gigN) };
 }
 function gigList() { return Object.keys(GIGS).map(gigState).filter(s => P.age >= s.G.min - 2); }
 function gigAny() { return P.age >= 16 && !inPrison() && !gigArmy(); }
@@ -196,7 +197,8 @@ function gigDo(id, oppId) {
   g.tot[id] = Math.round(((g.tot[id] || 0) + ctx.net) * 100) / 100;
   if (opp) { gigOppUse(opp, ctx); }
   gigWear(ctx);
-  const text = [ctx.text, ...ctx.notes].filter(Boolean).join(" ");
+  ctx.later = gigN(ctx.later);
+  const text = (typeof priceText === "function" ? priceText : x => x)([ctx.text, ...ctx.notes].filter(Boolean).join(" "), "wage");
   log(`${G.icon} ${G.t}: ${days} gün${ctx.net ? `, ${ctx.net > 0 ? "+" : ""}${fmtMoney(ctx.net)}` : ""}${ctx.later ? `, gözlənilən ödəniş ${fmtMoney(ctx.later)}` : ""}.`);
   save();
   return { text, changes: ctx.changes, net: ctx.net, later: ctx.later };
@@ -245,7 +247,12 @@ function gigSimple(ctx) {
   }[id] || [`${days} gün işlədin.`]);
 }
 // put money in the pocket now (or later), count costs; the change chip shows the net
-function gigBook(ctx, net) { net = Math.round(net * 100) / 100; ctx.net = Math.round((ctx.net + net) * 100) / 100; if (net) ctx.changes.unshift(gigPay(net)); }
+// all rates and costs in this file are written at 2025 level; a block's money is turned into the game year's manat here,
+// by the wage index (gig pay follows wages; the small running costs are taken along) — js/prices.js
+const gigIdx = () => (typeof wageIdx === "function" ? wageIdx() : 1);
+const gigN = v => Math.round(v * gigIdx() * 100) / 100;
+function gigBookN(ctx, net) { net = Math.round(net * 100) / 100; ctx.net = Math.round((ctx.net + net) * 100) / 100; if (net) ctx.changes.unshift(gigPay(net)); }
+function gigBook(ctx, net) { net = gigN(net); ctx.net = Math.round((ctx.net + net) * 100) / 100; if (net) ctx.changes.unshift(gigPay(net)); }
 // simplified tax (2% of turnover) for registered self-employed; unregistered risk a fine (yearly check)
 const gigTaxed = id => ["repetitor", "usta", "frilans", "konsalt", "evbiz", "muqavile"].includes(id);
 function gigTax(ctx, gross) { if (!gigTaxed(ctx.id) || !gst().voen) return 0; const t = Math.round(gross * 0.02); ctx.notes.push(`Sadələşdirilmiş vergi: ${fmtMoney(t)}.`); return t; }
@@ -320,19 +327,19 @@ const GIG_RUN = {
       const netv = Math.round(pay * (1 - (0.1 + R() * 0.1) - 0.02)); // platform 10–20%, withdrawal ~2%
       if (pay === 0) ctx.notes.push("Bir müştəri işi aldı, sonra hesabını bağladı. Pul yoxdur.");
       else if (pay < v) ctx.notes.push("Müştəri ilə mübahisə: arbitraj pulun yarısını qaytardı.");
-      if (netv > 0) { g.pend.push({ id: "frilans", amt: netv, day: Cal.addMonths(P.day, rnd(1, 4)), p: 0.97 }); total += netv; }
+      if (netv > 0) { g.pend.push({ id: "frilans", amt: gigN(netv), day: Cal.addMonths(P.day, rnd(1, 4)), p: 0.97 }); total += netv; }
       F.port++; F.done++;
       if (pay < v || (sk < 40 && chance(0.2))) { gigRepAdd("frilans", -5); F.bad++; } else gigRepAdd("frilans", rnd(4, 8));
     }
     if (rep >= 45 && F.cli < 4 && chance(0.25)) { F.cli++; ctx.notes.push("Bir müştəri dedi: “Növbəti layihə də səninlədir.”"); }
-    const tax = gigTax(ctx, total); if (tax && g.pend.length) { g.pend[g.pend.length - 1].amt -= tax; total -= tax; } // taken when the money comes
+    const tax = gigTax(ctx, total); if (tax && g.pend.length) { g.pend[g.pend.length - 1].amt -= gigN(tax); total -= tax; } // taken when the money comes
     ctx.gross = total; ctx.later = total; gigBook(ctx, -cost);
     ctx.text = `${props} müraciətdən ${wins} layihə aldın və bitirdin. Ödəniş platformada “gözləmədədir”: ${fmtMoney(total)} bir neçə aya gələcək.`;
   },
   konsalt(ctx) {
     const w = gigWage(), gross = Math.round(ctx.days * rnd(80, 200) * w * (0.8 + gigRepPro() / 250));
     const tax = gigTax(ctx, gross);
-    gst().pend.push({ id: "konsalt", amt: gross - tax, day: Cal.addMonths(P.day, rnd(1, 3)), p: 0.95 });
+    gst().pend.push({ id: "konsalt", amt: gigN(gross - tax), day: Cal.addMonths(P.day, rnd(1, 3)), p: 0.95 });
     ctx.gross = gross; ctx.later = gross - tax;
     ctx.text = `Bir şirkətə ${ctx.days} günlük məsləhət: hesabat, iclaslar, “bizdə belə olmaz” deyən direktor. Faktura göndərildi.`;
   },
@@ -372,7 +379,7 @@ const GIG_RUN = {
   },
   muqavile(ctx) {
     const pay = (ctx.opp && ctx.opp.terms.pay) || rnd(600, 1500), tax = gigTax(ctx, pay);
-    gst().pend.push({ id: "muqavile", amt: pay - tax, day: Cal.addMonths(P.day, rnd(1, 3)), p: 0.92 });
+    gst().pend.push({ id: "muqavile", amt: gigN(pay - tax), day: Cal.addMonths(P.day, rnd(1, 3)), p: 0.92 });
     ctx.gross = pay; ctx.later = pay - tax;
     ctx.text = `${ctx.days} gün layihədə işlədin. Müqavilə üzrə ${fmtMoney(pay)} işin təhvilindən sonra ödənəcək.`;
   }
@@ -414,8 +421,8 @@ function oppGen(msgs) {
   }
   // a business owner who has seen your work offers a share (needs a track record in some line of work)
   const best = Object.entries(gst().rep).sort((a, b) => b[1] - a[1])[0];
-  if (r < 0.32 && best && best[1] >= 55 && P.age >= 22 && P.money >= 2000) {
-    const amt = Math.min(15000, Math.max(2000, Math.round(P.money * 0.4 / 500) * 500));
+  if (r < 0.32 && best && best[1] >= 55 && P.age >= 22 && P.money >= gigN(2000)) {
+    const amt = Math.min(gigN(15000), Math.max(gigN(2000), Math.round(P.money * 0.4 / 500) * 500));
     gigOppAdd({ k: "ortaq", amt, src: "reputasiya", who: pick(["Kafe sahibi Rəşad", "Mağaza sahibi Elnarə", "Emalatxana sahibi Vüqar", "Kiçik firmanın sahibi Səbinə"]), exp, t: `İşini görən bir biznes sahibi ortaqlıq təklif edir: ${fmtMoney(amt)} qoy, gəlirdən pay al. Gəlir ola da bilər, olmaya da.` });
     return;
   }
@@ -427,7 +434,7 @@ function oppGen(msgs) {
   }
   // followers: a collaboration or a paid post
   if (r < 0.58 && P.soc && P.soc.followers >= 3000) {
-    const pay = Math.round(P.soc.followers * (0.003 + R() * 0.004));
+    const pay = Math.round(P.soc.followers * (0.003 + R() * 0.004) * gigIdx());
     gigOppAdd({ k: "gig", g: "kontent", src: "sosial", who: "Bir brend", exp, terms: { k: 1, bonus: pay }, t: `Bir brend birgə video təklif edir: ${fmtMoney(pay)} üstəgəl çəkiliş.` });
     return;
   }
@@ -443,9 +450,9 @@ function oppGen(msgs) {
 function gigOppUse(o, ctx) {
   P.opps = P.opps.filter(x => x !== o);
   const p = o.from && P.people.find(x => x.id === o.from);
-  if (o.terms && o.terms.bonus) { gigBook(ctx, o.terms.bonus); ctx.notes.push(`Brendin ödənişi: ${fmtMoney(o.terms.bonus)}.`); }
+  if (o.terms && o.terms.bonus) { gigBookN(ctx, o.terms.bonus); ctx.notes.push(`Brendin ödənişi: ${fmtMoney(o.terms.bonus)}.`); }
   if (p) {
-    if (chance(0.07)) { gigBook(ctx, -Math.round(ctx.net * 0.5)); if (typeof bondHit === "function") bondHit(p, { t: -10, m: 8 }); ctx.notes.push(`Tanışlıqla gələn işin pulunu tam vermədilər. ${p.name} utandığından gözünü qaldırmır.`); }
+    if (chance(0.07)) { gigBookN(ctx, -Math.round(ctx.net * 0.5)); if (typeof bondHit === "function") bondHit(p, { t: -10, m: 8 }); ctx.notes.push(`Tanışlıqla gələn işin pulunu tam vermədilər. ${p.name} utandığından gözünü qaldırmır.`); }
     else { p.rel = clamp(p.rel + 3); if (typeof bondHit === "function") bondHit(p, { t: 3 }); ctx.notes.push(`${p.name} sevindi: “Səndən razı qaldılar.”`); }
   }
 }
@@ -501,7 +508,7 @@ function gigYear(msgs) {
   const g = gst();
   // the tax office notices large unregistered income
   const taxable = Object.entries(g.yr).filter(([k]) => gigTaxed(k)).reduce((a, [, v]) => a + v, 0);
-  if (!g.voen && taxable > 6000 && chance(0.15)) { const fine = Math.round(taxable * 0.1); gigPay(-fine); if (msgs) msgs.push(`🧾 Vergi yoxlaması: qeydiyyatsız gəlirə görə ${fmtMoney(fine)} cərimə və borc.`); log(`🧾 Qeydiyyatsız əlavə gəlirə görə ${fmtMoney(fine)} vergi cəriməsi.`); }
+  if (!g.voen && taxable > 6000 && chance(0.15)) { const fine = Math.round(gigN(taxable * 0.1)); gigPay(-fine); if (msgs) msgs.push(`🧾 Vergi yoxlaması: qeydiyyatsız gəlirə görə ${fmtMoney(fine)} cərimə və borc.`); log(`🧾 Qeydiyyatsız əlavə gəlirə görə ${fmtMoney(fine)} vergi cəriməsi.`); }
   g.lyr = g.yr; g.yr = {}; g.lyd = g.yd; g.yd = 0;
   for (const k of Object.keys(g.rep)) if (!(g.lyr[k] > 0)) g.rep[k] = clamp(Math.round(g.rep[k] * 0.9)); // a line you stopped fades
   // partnership shares: a year of a small business
@@ -530,11 +537,11 @@ if (typeof localCosts === "function") { const _lc = localCosts; localCosts = fun
 (globalThis.INTERP_EXT = globalThis.INTERP_EXT || []).push({
   cond: {
     renting: v => finRenting() === v,
-    fund_gte: v => (P.fund || 0) >= v,
-    fund_lt: v => (P.fund || 0) < v,
+    fund_gte: v => (P.fund || 0) >= nominal(v),
+    fund_lt: v => (P.fund || 0) < nominal(v),
     fin_kin: v => !!finKin() === v,
     lost_job_recent: v => (!!(P.fin && P.fin.lost) && P.day - P.fin.lost.day < 400 && !(P.job && !P.job.susp)) === v,
-    debt_gt: v => loanTotal() > v,
+    debt_gt: v => loanTotal() > nominal(v),
     credit_lt: v => (P.credit ?? 60) < v,
     credit_gte: v => (P.credit ?? 60) >= v,
     gig_active: v => ((P.gig && (P.gig.yd || 0) + (P.gig.lyd || 0)) > 0) === v,
@@ -542,16 +549,16 @@ if (typeof localCosts === "function") { const _lc = localCosts; localCosts = fun
     unregistered_income: v => (!!P.gig && !P.gig.voen && Object.entries(P.gig.lyr || {}).filter(([k]) => gigTaxed(k)).reduce((a, [, x]) => a + x, 0) > 3000) === v
   },
   act: {
-    bill(o, ctx) { const amt = rnd(o[0], o[1]), r = finBill(amt); ctx.vars.bill = fmtMoney(amt); ctx.vars.bill_src = r.fromFund ? (r.fromMoney ? `${fmtMoney(r.fromFund)} təcili fonddan, qalanı hesabdan` : "hamısı təcili fonddan") : "hesabdan"; ctx.changes.push(["money", -r.fromMoney]); },
+    bill(o, ctx) { const amt = nominal(rnd(o[0], o[1]), "med"), r = finBill(amt); ctx.vars.bill = fmtMoney(amt); ctx.vars.bill_src = r.fromFund ? (r.fromMoney ? `${fmtMoney(r.fromFund)} təcili fonddan, qalanı hesabdan` : "hamısı təcili fonddan") : "hesabdan"; ctx.changes.push(["money", -r.fromMoney]); },
     fund_add(share, ctx) { const m = Math.max(0, Math.round(P.money * share)); if (!m) { ctx.vars.fund = fmtMoney(P.fund || 0); return; } P.money -= m; P.fund = (P.fund || 0) + m; ctx.vars.fund = fmtMoney(P.fund); ctx.changes.push(["money", -m]); log(`🛟 Təcili fonda ${fmtMoney(m)} ayırdı (cəmi ${fmtMoney(P.fund)}).`); },
     rent_up(k, ctx) { P.fin = P.fin || {}; P.fin.rentK = Math.round((P.fin.rentK || 1) * k * 100) / 100; ctx.vars.rent_k = Math.round((k - 1) * 100) + "%"; log(`🏠 Kirayə ${Math.round((k - 1) * 100)}% artdı.`); },
-    rent_reset(o, ctx) { P.fin = P.fin || {}; P.fin.rentK = 0.9; const c = rnd(200, 500); gigPay(-c); ctx.changes.push(["money", -c]); ctx.vars.amount = fmtMoney(c); log("🚚 Daha ucuz kirayəyə köçdü."); },
-    loan_try(amt, ctx) { const o = takeCashLoan(amt); ctx.vars.loan_res = o.ok ? `Bank ${fmtMoney(amt)} kredit verdi: ildə ${fmtMoney(o.yearly)} ödəniş.` : `Bank rədd etdi: ${o.reasons[0]}.`; if (o.ok) ctx.changes.push(["money", amt]); },
+    rent_reset(o, ctx) { P.fin = P.fin || {}; P.fin.rentK = 0.9; const c = nominal(rnd(200, 500), "rent"); gigPay(-c); ctx.changes.push(["money", -c]); ctx.vars.amount = fmtMoney(c); log("🚚 Daha ucuz kirayəyə köçdü."); },
+    loan_try(amt, ctx) { amt = nominal(amt); const o = takeCashLoan(amt); ctx.vars.loan_res = o.ok ? `Bank ${fmtMoney(amt)} kredit verdi: ildə ${fmtMoney(o.yearly)} ödəniş.` : `Bank rədd etdi: ${o.reasons[0]}.`; if (o.ok) ctx.changes.push(["money", amt]); },
     // lend to a relative: trust grows; whether it comes back is decided later (fin_qaytar)
-    lend(o, ctx) { const p = finKin(); if (!p) return; const amt = Math.min(Math.max(0, Math.round(P.money)), rnd(o[0], o[1])); if (amt <= 0) { ctx.vars.amount = "0 ₼"; return; } gigPay(-amt); ctx.changes.push(["money", -amt]); P.fin = P.fin || {}; P.fin.lent = { id: p.id, amt, day: P.day }; p.rel = clamp(p.rel + 8); if (typeof bondHit === "function") bondHit(p, { t: 6, s: 6, m: -5 }); (P.mem = P.mem || []).push({ tag: "borc_verdi", age: P.age, day: P.day, feel: 1, t: `${p.name} çətin günündə borc verdin` }); ctx.vars.amount = fmtMoney(amt); },
+    lend(o, ctx) { const p = finKin(); if (!p) return; const amt = Math.min(Math.max(0, Math.round(P.money)), nominal(rnd(o[0], o[1]))); if (amt <= 0) { ctx.vars.amount = "0 ₼"; return; } gigPay(-amt); ctx.changes.push(["money", -amt]); P.fin = P.fin || {}; P.fin.lent = { id: p.id, amt, day: P.day }; p.rel = clamp(p.rel + 8); if (typeof bondHit === "function") bondHit(p, { t: 6, s: 6, m: -5 }); (P.mem = P.mem || []).push({ tag: "borc_verdi", age: P.age, day: P.day, feel: 1, t: `${p.name} çətin günündə borc verdin` }); ctx.vars.amount = fmtMoney(amt); },
     refuse_kin(o) { const p = finKin(); if (!p) return; p.rel = clamp(p.rel - 8); if (typeof bondHit === "function") bondHit(p, { t: -6, m: 14 }); (P.mem = P.mem || []).push({ tag: "borc_vermedi", age: P.age, day: P.day, feel: -1, t: `${p.name} borc istədi, vermədin` }); },
     repay(o, ctx) { const L = P.fin && P.fin.lent; if (!L) return; const p = P.people.find(x => x.id === L.id); const b = p && typeof bondOf === "function" ? bondOf(p) : { s: 50 }; const back = p && p.alive && chance(0.45 + b.s / 250 + (p.job ? 0.15 : 0)); if (back) { gigPay(L.amt); ctx.changes.push(["money", L.amt]); if (typeof bondHit === "function") bondHit(p, { t: 8 }); ctx.vars.repay = `${p.name} borcu qaytardı: ${fmtMoney(L.amt)}. “Sən olmasaydın, bilmirəm nə edərdim.”`; } else { if (p && typeof bondHit === "function") bondHit(p, { t: -8, m: 10 }); ctx.vars.repay = p ? `${p.name} borcdan danışmır. Sən də soruşmursan. Amma hər bayram süfrəsində o pul ikinizin arasında oturur.` : "Borc qayıtmadı."; (P.missed = P.missed || []).push({ age: P.age, day: P.day, kind: "pul", t: `Qohuma verilən ${fmtMoney(L.amt)} qayıtmadı` }); } delete P.fin.lent; },
-    unemp(o, ctx) { const L = P.fin && P.fin.lost; const m = Math.round(Math.max(300, (L ? L.sal : 500) * 0.6) * 3); gigPay(m); ctx.changes.push(["money", m]); ctx.vars.amount = fmtMoney(m); },
+    unemp(o, ctx) { const L = P.fin && P.fin.lost; const m = Math.round(Math.max(nominal(300, "wage"), (L ? L.sal : nominal(500, "wage")) * 0.6) * 3); gigPay(m); ctx.changes.push(["money", m]); ctx.vars.amount = fmtMoney(m); },
     opp_gig(kind, ctx) { const o = gigOppAdd({ k: "gig", g: kind, src: "hadisə", who: "Tanış", exp: Cal.addMonths(P.day, 4), terms: { k: 1.1 }, t: `${GIGS[kind].t}: tanışın vasitəsilə yer var.` }); ctx.vars.opp = o ? GIGS[kind].t.toLowerCase() : "iş"; },
     credit(d) { P.credit = clamp((P.credit ?? 60) + d); },
     voen() { gst().voen = P.age; log("🧾 Fərdi sahibkar kimi qeydiyyatdan keçdi (VÖEN, sadələşdirilmiş vergi 2%)."); },

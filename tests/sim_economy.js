@@ -22,11 +22,12 @@ const has = f => fs.existsSync(path.join(ROOT, f));
 function sandbox() {
   const runSrc = read("tests/run.js");
   const EVENT_FILES = JSON.parse(runSrc.match(/const EVENT_FILES = (\[[^\]]*\])/)[1]);
-  const js = ["js/core.js", "engine.js", "js/career.js", "js/justice.js", "js/sport.js", "js/team.js", "js/club.js", "js/politics.js", "js/items.js", "js/family.js", "js/place.js", "js/kin.js", "js/art.js", "js/sprites.js", "js/trade.js", "js/fall.js", "js/book.js", "js/soul.js", "js/motion.js", "js/scene.js", "js/meta.js", "js/surprise.js", "js/expedition.js", "js/engineer.js", "js/crime.js", "js/case.js", "js/world.js", "js/gig.js", "js/agents.js", "js/intrigue.js", "js/interp.js"].filter(has);
+  const js = ["js/core.js", ...(has("js/prices.js") ? ["js/prices.js"] : []), "engine.js", "js/career.js", "js/justice.js", "js/sport.js", "js/team.js", "js/club.js", "js/politics.js", "js/items.js", "js/family.js", "js/place.js", "js/kin.js", "js/art.js", "js/sprites.js", "js/trade.js", "js/fall.js", "js/book.js", "js/soul.js", "js/motion.js", "js/scene.js", "js/meta.js", "js/surprise.js", "js/expedition.js", "js/engineer.js", "js/crime.js", "js/case.js", "js/world.js", "js/gig.js", "js/agents.js", "js/intrigue.js", "js/interp.js"].filter(has);
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
   vm.createContext(ctx);
   vm.runInContext(js.map(read).join("\n") + `
     RULES = ${read("data/rules.json")};
+    ${has("data/prices.json") ? `loadPrices(${read("data/prices.json")});` : ""}
     loadCareers(${read("data/careers.json")});
     ${has("data/cases.json") ? `loadCases(${read("data/cases.json")});` : ""}
     Interp.load([${EVENT_FILES.map(read).join(",")}]);

@@ -11,6 +11,10 @@ const Interp = (() => {
   const parentAlive = () => ["ana", "ata"].map(r => person(r)).filter(Boolean);
 
   // ---------------- conditions ----------------
+  // event amounts are written at 2025 prices: scale {money:x}, money conditions and "N ₼" in texts to the game year (js/prices.js)
+  const $N = v => typeof nominal === "function" ? nominal(v) : v;
+  const $FX = fx => fx && fx.money && typeof nominal === "function" ? Object.assign({}, fx, { money: nominal(fx.money) }) : fx;
+  const $T = s => typeof priceText === "function" ? priceText(s) : s;
   const C = {
     gender: v => P.g === v,
     stage: v => [].concat(v).includes(P.edu.stage),
@@ -27,9 +31,9 @@ const Interp = (() => {
     tal_gt: o => Object.entries(o).every(([k, v]) => P.tal[k] > v),
     trait_gt: o => Object.entries(o).every(([k, v]) => (P.tr[k] || 0) > v),
     trait_lt: o => Object.entries(o).every(([k, v]) => (P.tr[k] || 0) < v),
-    money_gt: v => P.money > v,
-    money_gte: v => P.money >= v,
-    money_lt: v => P.money < v,
+    money_gt: v => P.money > $N(v),
+    money_gte: v => P.money >= $N(v),
+    money_lt: v => P.money < $N(v),
     fame_gt: v => P.fame > v,
     followers_gte: v => !!P.soc && P.soc.followers >= v,
     social: v => !!P.soc === v,
@@ -171,9 +175,9 @@ const Interp = (() => {
     open_social() { socOpen(); },
     social_quiet() { socOpen(); P.soc.followers = 3; },
     dream_set(id) { P.dream = id; },
-    money_rand(r, ctx) { const m = rnd(r[0], r[1]); P.money = Math.round((P.money + m) * 100) / 100; ctx.vars.amount = fmtMoney(m); ctx.changes.push(["money", m]); },
+    money_rand(r, ctx) { const m = $N(rnd(r[0], r[1])); P.money = Math.round((P.money + m) * 100) / 100; ctx.vars.amount = fmtMoney(m); ctx.changes.push(["money", m]); },
     // money in qəpik (e.g. coins found on the street)
-    money_rand_q(r, ctx) { const q = rnd(r[0], r[1]); const m = q / 100; P.money = Math.round((P.money + m) * 100) / 100; ctx.vars.amount = fmtMoney(m); ctx.changes.push(["money", m]); },
+    money_rand_q(r, ctx) { const q = rnd(r[0], r[1]); const m = $N(q / 100); P.money = Math.round((P.money + m) * 100) / 100; ctx.vars.amount = fmtMoney(m); ctx.changes.push(["money", m]); },
     // a grown child's wedding: what the parents give depends on the choice (dowry for a daughter, home/car for a son)
     kid_wedding(help, ctx) {
       const k = kidToMarry(22); if (!k) return;
@@ -285,7 +289,7 @@ const Interp = (() => {
     return null;
   }
   function text(t, ctx) {
-    let s = String(t ?? "").replace(/\{(\w+)\}/g, (m, k) => ctx && ctx.vars && ctx.vars[k] != null ? ctx.vars[k] : TV[k] ? TV[k]() : dynVar(k) ?? m);
+    let s = $T(String(t ?? "")).replace(/\{(\w+)\}/g, (m, k) => ctx && ctx.vars && ctx.vars[k] != null ? ctx.vars[k] : TV[k] ? TV[k]() : dynVar(k) ?? m);
     return fill(s);
   }
   const KNOWN_PLACEHOLDERS = new Set(["ad", "ana", "ata", "dost", "sevgili", "yoldaş", "şəhər", "müəllim", "məşqçi", "müdir", "rəqib", "xəyal", "iş", "new", "child", "pol_result", "baby_reveal", "birth_result", "amount", "asset", "months", "exam", "city", "city_from", "dead", "nene", "baba", "sal_new", "kid_m", "kid_b", "biz_value", "kid_m_gen", "kid_m_dat", "yoldas_dat", "kid_m_word", "kid_partner", "grand_name", "grand_word", "grand_parent", "granny_word", "wcost_full", "wcost_part", "wcost_toy", "crime", "caught", "verdict", ...Object.keys(TV)]);
@@ -402,8 +406,8 @@ const Interp = (() => {
       if (ps.length === 2) o = roll < clamp(ps[0], 0.03, 0.97) ? c.odds[0] : c.odds[1];
       else { const s = ps.reduce((a, b) => a + b, 0); for (let i = 0; i < ps.length; i++) { roll -= ps[i] / s; if (roll <= 0 || i === ps.length - 1) { o = c.odds[i]; break; } } }
     }
-    if (o !== c) { ctx.changes.push(...apply(c.fx)); run(c.do, ctx); }
-    ctx.changes.push(...apply(o.fx));
+    if (o !== c) { ctx.changes.push(...apply($FX(c.fx))); run(c.do, ctx); }
+    ctx.changes.push(...apply($FX(o.fx)));
     run(o.do, ctx);
     if (o.trait || c.trait) { const tr = Object.assign({}, c.trait || {}, o.trait || {}); A.trait(tr); if (typeof fallFromChoice === "function") fallFromChoice(tr); }
     P.curEvent = null;
