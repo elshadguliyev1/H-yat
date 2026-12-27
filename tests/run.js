@@ -17,9 +17,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/interp.js") + `
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/scene.js") + "\n" + read("js/interp.js") + `
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/meta.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -846,6 +844,7 @@ test("Motion: DOM-suz sandbox-da çökmür, callback-ları ani çağırır, R()/
   eq(M._split("Bir. İki! Üç?").length, 3);
   const src = read("js/motion.js").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   if (/(^|[^.\w])(R|rnd|pick|chance)\s*\(/.test(src)) throw new Error("motion.js oyun təsadüfiliyini çağırır");
+});
 test("Görsəl dərinlik: hər şəhər, fəsil, vaxt və hava üçün canlı mənzərə SVG-si", () => {
   const cities = ["Bakı", "Sumqayıt", "Gəncə", "Mingəçevir", "Naxçıvan", "Lənkəran", "Şəki", "Quba", "Şamaxı", "Qəbələ", "İsmayıllı", "Xaçmaz", "Lerik", "Yoxdur"];
   let n = 0;
