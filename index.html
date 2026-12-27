@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/meta.css">
 </head>
 <body>
 <div id="app"></div>
@@ -42,6 +43,7 @@
 <script src="js/sound.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/scene.js"></script>
+<script src="js/meta.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -78,10 +80,12 @@ async function renderStart() {
       ${active.map(l => `<button class="btn ${l === active[0] ? "" : "ghost"}" data-id="${esc(l.id)}">${l.g === "k" ? "👦" : "👧"} Davam et · ${esc(l.name)}, ${l.age} yaş</button>`).join("")}
       <button class="btn ${active.length ? "ghost" : ""}" id="new">+ Yeni həyat başlat</button>
     </div>
+    ${Meta.startHtml()}
     ${active.length >= MAX_SLOTS ? `<p class="small muted" style="text-align:center">Eyni anda ən çox ${MAX_SLOTS} həyat saxlanılır.</p>` : ""}
     ${arch.length ? `<div class="card lives"><h3 style="font-size:16px;margin-bottom:6px">Tamamlanmış həyatlar</h3>${arch.slice(0, 10).map(l => `<div class="life-row"><span class="e">${l.g === "k" ? "👴" : "👵"}</span><div><b>${esc(l.name)}</b> · ${l.age} yaş<br><span class="muted">Xəyal: ${esc(l.dream || "?")} → Oldu: ${esc(l.became)}</span></div></div>`).join("")}</div>` : ""}
     ${DB.usingFallback ? `<p class="small muted" style="text-align:center">Brauzer verilənlər bazasına icazə vermədi: yaddaş məhdud rejimdədir.</p>` : ""}
   </div></section>`;
+  Meta.bindStart();
   app.querySelectorAll("[data-id]").forEach(b => b.onclick = async () => { await loadLife(b.dataset.id); DB.setMeta("active", P.id); tab = "life"; renderGame(); });
   $("#new").onclick = async () => {
     if (active.length >= MAX_SLOTS) { const old = active[active.length - 1]; if (!confirm(`Yer yoxdur. Ən köhnə həyat (${old.name}, ${old.age} yaş) silinsin?`)) return; await DB.deleteLife(old.id); }
@@ -181,6 +185,7 @@ function renderGame() {
   ({ life: panelLife, act: panelAct, gov: panelGov, soc: panelSoc, ppl: panelPpl, me: panelMe })[tab]();
   Motion.game();
   if (dueEvents().length && !$(".modal")) showNextEvent();
+  Meta.afterRender();
 }
 const MAJOR_RX = /evlən|toy|doğuldu|dünyaya gəl|vəfat|rəhmət|dünyasını dəyiş|öldü|diplom|qəbul olun|məzun|həbs|azadlığa|çempion|medal|boşan|nişan|işə qəbul|vəzifə|təqaüdə|prezident|seçildi|💍|👶|🎓|🏆|⚰️|🕯️/i;
 const BAD_RX = /xəstə|itir|ağla|mübahisə|kədər|qəza|zədə|borc|cərimə|həbs|ayrıl|boşan|vəfat|öldü|rəhmət|xəyanət|😢|💔/i;
@@ -909,6 +914,7 @@ function renderEnd() {
       ${P.assets.filter(a => a.type === "biznes").map(a => `<div>🏢 ${esc(a.t)} artıq ailədə davam edir.</div>`).join("")}</div>`; })()}
     ${P.flags.prezident != null && P.ctry ? `<div class="card small" style="text-align:left;margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">🏛️ Prezidentlik</h3><div>${P.pres.ended ? `${P.pres.years} il ölkəni idarə etdi, ${P.pres.term} müddət. Sonu: ${esc(P.pres.reason || "")}.` : "Vəzifədə dünyasını dəyişdi. Ölkə matəm elan etdi."}</div><div class="muted">Son göstəricilər: dəstək ${P.ctry.approval}%, iqtisadiyyat ${P.ctry.econ}, ordu ${P.ctry.army}, korrupsiya ${P.ctry.corruption}, ehtiyat fondu ${P.ctry.fund} mlrd ₼.</div></div>` : ""}
     ${(P.careerHist || []).length ? `<div class="card small" style="text-align:left;margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">Karyera yolu</h3>${P.careerHist.filter(h => h.kind !== "end").slice(-8).map(h => `<div>${h.age} yaş · ${esc(h.text)}</div>`).join("")}</div>` : ""}
+    ${Meta.endHtml()}
     <button class="btn" id="book" style="width:100%;margin-bottom:8px">📖 Həyat kitabını oxu</button>
     ${(() => { const S = soulReport(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:6px">Sən necə insan idin?</h3><p style="margin:4px 0"><b>${esc(S.archetype.n)}.</b> ${esc(S.archetype.t)}</p><p class="small muted" style="margin:8px 0 0">Tam portret “Həyat kitabı”nın sonundadır.</p><p style="margin:12px 0 0;font-style:italic;text-align:center">“${esc(S.question)}”</p></div>`; })()}
     <button class="btn ghost" id="again" style="width:100%">Yeni həyat başlat 🌱</button>
@@ -945,6 +951,7 @@ function bookReader() {
       <h4>Ən böyük peşmanlıq</h4><p>${esc(S.regret)}</p><h4>Ailəsinin xatırlayacağı</h4><p>${esc(S.remembered)}</p>
       <h4>Profil (şərti)</h4><div class="bk-bal">${S.scores.map(([t, v]) => `<span>${esc(t)}</span><i><b style="width:${v}%"></b></i><span>${v}</span>`).join("")}</div>
       <p class="bk-lesson">“${esc(S.question)}”</p></section>`; })()}
+    ${Meta.bookHtml()}
     <section class="bk-an"><h3>Başqa cür yaşasaydım?</h3><p class="small">Bunlar baş verməyib. Sadəcə seçimlərin başqa olsaydı, açıla biləcək yollardır.</p><div class="bk-what">${whatIf().map(w => `<div><b>${esc(w.t)}</b>${esc(w.d)}</div>`).join("")}</div></section>
     <button class="btn close" style="width:100%">Kitabı bağla</button></div>`);
   s.el.querySelector(".close").onclick = s.close;
@@ -961,6 +968,7 @@ const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.jso
     RULES = rules; loadCareers(careers); Interp.load(lists);
     const errs = Interp.validate(lists); if (errs.length) console.warn("Hadisə kitabxanasında xəta:", errs);
     await DB.open();
+    await Meta.load(); // achievements, goals, daily event, tutorial (js/meta.js)
     const imported = await DB.importLegacy(migrateLife);
     const active = imported || await DB.getMeta("active");
     if (active) { await loadLife(active); if (P && P.alive) { renderGame(); return; } if (P && !P.endSeen) { renderEnd(); return; } P = null; }

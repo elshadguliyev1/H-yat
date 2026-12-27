@@ -10,7 +10,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
-for (const f of ["data/rules.json", "data/careers.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
+for (const f of ["data/rules.json", "data/careers.json", "data/achievements.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
 
 function sandbox() {
   const store = {};
@@ -19,10 +19,12 @@ function sandbox() {
   vm.createContext(ctx);
   vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/interp.js") + `
   vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/scene.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/meta.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
     Interp.load(LISTS);
+    Meta.setData(${read("data/achievements.json")}); globalThis.Meta = Meta;
     // a bot that plays one year with seeded decisions (so a seed reproduces a whole life)
     globalThis.playYear = function (log) {
       // one year = four quarters: one action per quarter, the quarter's events, then +3 months (the 4th ends on the birthday)
@@ -877,6 +879,78 @@ test("Görsəl dərinlik: 20+ yeni hadisə səhnəsi (<6KB), avatarın yaşlanma
   const P2 = S.playLife("Albom", "q", "hekim", 9600, 75); if (P2.alive) S.die("qocalıq");
   const m = S.memoryCollage(); ok((m.match(/<figure class="mc/g) || []).length >= 5 && !/undefined|NaN/.test(m), "xatirə albomu natamamdır");
 });
+test("nailiyyətlər: 60+ tərif, şərtlər 40 həyatda xətasız yoxlanır, həyatlar arası qalır", () => {
+  const M = S.Meta; M._reset();
+  const errs = M.validate(); if (errs.length) throw new Error(errs.slice(0, 8).join("; "));
+  const A = M.data.achievements; ok(A.length >= 60, "az nailiyyət: " + A.length);
+  for (const r of ["adi", "nadir", "gizli"]) ok(A.some(a => a.r === r), "nadirlik yoxdur: " + r);
+  for (const t of ["Yüz yaşın sahibi", "Heç vaxt yalan danışmadım", "Üç nəsil bir süfrədə", "Tərsinə xəyal"]) ok(A.some(a => a.t === t), "yoxdur: " + t);
+  const seen = new Set(); let perLife = 0;
+  for (let s = 1; s <= 40; s++) {
+    const P = S.playLife("Nail", s % 2 ? "k" : "q", ["polis", "hekim", "alim", "biznes"][s % 4], 4200 + s, 130);
+    ok(!P.alive || P.age >= 130, "həyat bitmədi");
+    ok(P.metaL && Array.isArray(P.metaL.ach), "həyatın nailiyyət siyahısı yoxdur");
+    for (const id of P.metaL.ach) { ok(M.store.ach[id], "qlobal yaddaşa düşmədi: " + id); seen.add(id); }
+    ok(new Set(P.metaL.ach).size === P.metaL.ach.length, "təkrar nailiyyət");
+    ok(M.store.lives[P.id] && M.store.lives[P.id].age === P.age, "ölüm qeydi yoxdur");
+    perLife += P.metaL.ach.length;
+    ok(P.goals && P.goals.list.every(g => g.st !== "active"), "ölümdən sonra aktiv məqsəd qaldı");
+  }
+  ok(seen.size >= 25, "40 həyatda az nailiyyət açıldı: " + seen.size);
+  ok(M.store.ach.a_bir_daha && M.store.livesN >= 40, "həyat sayğacı işləmir");
+  // achievements of a life do not depend on what was unlocked before (the same seed gives the same list)
+  const a1 = S.playLife("Nail", "k", "polis", 4201, 130).metaL.ach.join();
+  M._reset(); const a2 = S.playLife("Nail", "k", "polis", 4201, 130).metaL.ach.join();
+  eq(a1, a2, "nailiyyətlər qlobal vəziyyətdən asılıdır");
+  const recs = M.recordsFrom([{ id: "x1", name: "A", age: 91, money: 10, kids: 1 }, { id: "x2", name: "B", age: 40, money: 9e5, kids: 4 }, { name: null }]);
+  eq(recs.oldest.name, "A"); eq(recs.richest.name, "B"); eq(recs.kids.name, "B"); eq(recs.n, 2);
+  console.log(`      (40 həyat: ${seen.size}/${A.length} nailiyyət açıldı, həyat başına ${(perLife / 40).toFixed(1)})`);
+});
+
+test("meta: köhnə yaddaşda meta yoxdursa çökmür; bələdçi bir dəfə; məqsədlər və günün hadisəsi real təsir edir", () => {
+  const M = S.Meta;
+  for (const bad of [undefined, null, "x", 5, [], { ach: null, daily: "y", lives: [] }, { daily: { last: "z", streak: "3" } }]) {
+    const n = M.normalize(bad); ok(n.ach && typeof n.ach === "object" && n.daily && n.lives, "normalize: " + JSON.stringify(bad));
+  }
+  M.store = { ach: null }; M._reset();
+  // an old save without any meta fields keeps playing
+  S.playLife("Köhnə", "k", "polis", 31337, 30);
+  const old = JSON.parse(JSON.stringify(S.P)); delete old.metaL; delete old.goals;
+  S.P = S.migrateLife(old);
+  for (let i = 0; i < 5 && S.P.alive; i++) S.playYear();
+  ok(S.P.goals && S.P.metaL && S.P.metaL.lies === null, "köhnə həyat üçün meta yaradılmadı");
+  // tutorial: once
+  ok(M.needTutor(), "bələdçi ilk dəfə göstərilmir"); M.tutDone(true); ok(!M.needTutor(), "bələdçi ikinci dəfə göstərilir");
+  ok(M.store.tut && M.store.ach.a_beledci, "bələdçi nailiyyəti");
+  const saved = JSON.parse(JSON.stringify(M.store)); M._reset(); M.store = saved; ok(!M.needTutor(), "yaddaşdan sonra bələdçi yenə göstərilir");
+  // goals: an offer of 3 at the start, deterministic, and finishing one rewards
+  S.newLife("Hədəf", "q", "Bakı", "alim", 777);
+  const o = S.P.goals.offer; ok(o && o.ids.length === 3, "başlanğıc təklifi 3 məqsəd deyil");
+  S.newLife("Hədəf", "q", "Bakı", "alim", 777); eq(S.P.goals.offer.ids.join(), o.ids.join(), "təklif deterministik deyil");
+  const g = M.chooseGoal("g_agil" in M.GOALS && o.ids.includes("g_agil") ? "g_agil" : o.ids[0]);
+  ok(g && S.P.goals.list.length === 1, "məqsəd seçilmədi");
+  const G0 = M.GOALS[g.id], h0 = S.P.st.happy, p0 = M.points();
+  S.P.goals.list[0] = Object.assign(S.P.goals.list[0], { id: "g_agil" }); S.P.st.smarts = 70; S.P.st.happy = 50;
+  S.playYear();
+  eq(S.P.goals.list[0].st, "done", "məqsəd tamamlanmadı"); ok(M.points() > p0, "xal artmadı");
+  ok(S.P.mem.some(m => m.tag === "meqsed_g_agil"), "xatirə yazılmadı");
+  ok(S.P.goals.next === 15, "növbəti təklif 10 il sonra deyil");
+  while (S.P.age < 15) S.playYear(); ok(S.P.goals.offer && S.P.goals.offer.age === 15, "15 yaşında yeni təklif gəlmədi");
+  // daily event: chosen from the real date, once per day, streak
+  const d1 = new Date(2026, 0, 10), d2 = new Date(2026, 0, 11), d4 = new Date(2026, 0, 13);
+  eq(M.dailyFor(M.dayOf(d1).key, 30).id, M.dailyFor(M.dayOf(d1).key, 30).id);
+  let diff = 0; for (let i = 0; i < 20; i++) if (M.dailyFor("2026-02-" + (10 + i), 30).id !== M.dailyFor("2026-02-" + (11 + i), 30).id) diff++; ok(diff > 10, "günün hadisəsi dəyişmir");
+  M.store = {}; S.newLife("Gün", "k", "Bakı", "hekim", 55); while (S.P.age < 20) S.playYear();
+  const st0 = JSON.stringify(S.P.st) + S.P.log.length;
+  const r1 = M.claimDaily(0, d1); ok(r1 && r1.streak === 1, "ilk gün");
+  ok(JSON.stringify(S.P.st) + S.P.log.length !== st0, "günün hadisəsi heç nə dəyişmədi");
+  ok(M.claimDaily(0, d1) === null, "eyni gün iki dəfə");
+  eq(M.claimDaily(1, d2).streak, 2, "ardıcıllıq artmadı");
+  const acts = S.P.acts = 2; const r3 = M.claimDaily(0, new Date(2026, 0, 12)); eq(r3.streak, 3); eq(S.P.acts, acts + 1, "3 gün: +1 fəaliyyət yoxdur"); ok(r3.mult > 1);
+  ok(M.store.ach.a_ardicil_3, "ardıcıllıq nailiyyəti");
+  M.claimDaily(0, new Date(2026, 0, 20)); eq(M.store.daily.streak, 1, "buraxılan gün zənciri qırmadı");
+});
+
 test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0; const careers = {};
   const dreams = ["polis", "hekim", "futbolcu", "mugenni", "muellim", "proqramci", "biznes", "aktyor"];

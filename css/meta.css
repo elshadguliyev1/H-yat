@@ -1,0 +1,85 @@
+/* Meta layer UI (js/meta.js): achievements, goals, daily event, tutorial, records. Uses the "Kəhrəba gecə" tokens. */
+.r-adi { --rc: var(--bronze) } .r-nadir { --rc: var(--blue) } .r-gizli { --rc: var(--violet) } .r-efsane { --rc: var(--gold) } .r-goal { --rc: var(--good) }
+
+/* unlock toast-card */
+.ach-pop { pointer-events: none; position: fixed; z-index: 45; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(92vw, 400px);
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-lg);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 22%, var(--surface-2)), var(--surface)); border: 1px solid color-mix(in srgb, var(--rc) 55%, transparent);
+  box-shadow: var(--e3), 0 0 40px -10px color-mix(in srgb, var(--rc) 70%, transparent); animation: mPopIn var(--d3) var(--spring) both }
+.ach-pop.out { animation: mPopOut .35s var(--ease) both }
+.ach-pop .ic { font-size: 30px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--rc) 18%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 45%, transparent) inset }
+.ach-pop small { display: block; font-size: var(--t-xs); font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--rc) }
+.ach-pop b { font-family: var(--f-display); font-size: var(--t-lg); font-weight: 600 }
+.ach-pop em { font-style: normal; font-weight: 800; color: var(--rc); font-size: var(--t-sm) }
+@keyframes mPopIn { from { opacity: 0; transform: translate(-50%, -24px) scale(.94) } to { opacity: 1; transform: translate(-50%, 0) scale(1) } }
+@keyframes mPopOut { to { opacity: 0; transform: translate(-50%, -16px) } }
+
+/* tutorial spotlight */
+.tut { position: fixed; inset: 0; z-index: 40 }
+.tut-hole { position: fixed; border-radius: var(--r-md); box-shadow: 0 0 0 200vmax rgba(8, 6, 5, .78), 0 0 0 2px var(--accent), 0 0 30px 4px rgba(233, 160, 75, .35); transition: all var(--d2) var(--ease); pointer-events: none }
+.tut-card { position: fixed; left: 50%; transform: translateX(-50%); width: min(calc(100vw - 24px), 420px); padding: var(--s4); border-radius: var(--r-lg); background: var(--surface-2); border: 1px solid var(--line-2); box-shadow: var(--e3); transition: top var(--d2) var(--ease) }
+.tut-step { font: 800 var(--t-xs)/1.2 var(--f-body); text-transform: uppercase; letter-spacing: .14em; color: var(--bronze); margin-bottom: 6px }
+.tut-card h3 { font-size: var(--t-xl); margin-bottom: 6px }
+.tut-card p { margin: 0 0 12px; color: var(--fg-2) }
+.tut-dots { display: flex; gap: 6px; margin-bottom: 12px } .tut-dots i { flex: 1; height: 3px; border-radius: 3px; background: var(--line-2) } .tut-dots i.on { background: var(--accent) }
+.tut-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 8px } .tut-btns .btn { min-height: 44px; padding: 10px 14px }
+
+/* start screen + me tab buttons */
+.m-start { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px }
+.m-start .btn, .m-mebtns .btn { min-height: 48px; padding: 10px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; font-size: var(--t-sm) }
+.m-start .btn small, .m-mebtns .btn small { font-size: var(--t-xs); color: var(--muted); font-weight: 700 }
+.m-start p { grid-column: 1 / -1; text-align: center; margin: 4px 0 0 }
+.m-mebtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px }
+
+/* collection */
+.m-page { padding-block: calc(18px + env(safe-area-inset-top)) 40px }
+.m-back { padding: 8px 14px; min-height: 40px; margin-bottom: 14px }
+.m-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px }
+.m-head h2 { font-size: var(--t-2xl) } .m-head p { margin: 2px 0 0 } .m-head .acc { color: var(--accent) }
+.m-ring { --p: 0; flex: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface-3) 0); position: relative }
+.m-ring::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--surface) }
+.m-ring b { position: relative; font: 800 var(--t-lg) var(--f-display) }
+.m-perks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px }
+.m-perks .chip { white-space: normal }
+.m-cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none }
+.m-cats button { flex: none; border: 1px solid var(--line-2); background: var(--surface-2); border-radius: 99px; padding: 7px 12px; font-size: var(--t-sm); font-weight: 800; color: var(--fg-2) }
+.m-cats button small { color: var(--muted); font-weight: 700 }
+.m-cats button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); border-color: rgba(233, 160, 75, .35) }
+.m-grid { display: grid; gap: 8px }
+@media (min-width: 560px) { .m-grid { grid-template-columns: 1fr 1fr } }
+.m-ach { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 12px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); opacity: .55 }
+.m-ach.on { opacity: 1; border-color: color-mix(in srgb, var(--rc) 45%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 12%, var(--surface)), var(--surface)) }
+.m-ach .ic { font-size: 24px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-3); filter: grayscale(1) }
+.m-ach.on .ic { filter: none; background: color-mix(in srgb, var(--rc) 18%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 40%, transparent) inset }
+.m-ach b { display: block; font-family: var(--f-display); font-weight: 600 } .m-ach small { display: block; color: var(--fg-2); font-size: var(--t-sm); line-height: 1.35 }
+.m-ach em { display: block; font-style: normal; font-size: var(--t-xs); font-weight: 800; color: var(--rc); margin-top: 4px }
+
+/* records */
+.m-recs { display: grid; gap: 8px }
+.m-rec { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line) }
+.m-rec .ic { font-size: 24px } .m-rec small { display: block; color: var(--muted); font-size: var(--t-xs); font-weight: 800; text-transform: uppercase; letter-spacing: .1em }
+.m-rec b { font-family: var(--f-display); font-weight: 600; overflow-wrap: anywhere } .m-rec em { font-style: normal; font-weight: 800; color: var(--accent); text-align: right }
+.m-tot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px }
+.m-tot div { background: var(--surface-2); border-radius: var(--r-md); padding: 10px; text-align: center } .m-tot small { display: block; color: var(--muted); font-size: var(--t-xs) } .m-tot b { font: 800 var(--t-lg) var(--f-display) }
+
+/* goals + daily in the game */
+.m-daily { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; text-align: left; margin-bottom: 10px; color: var(--fg);
+  border-color: rgba(227, 178, 79, .35); background: linear-gradient(135deg, rgba(227, 178, 79, .14), var(--surface) 70%) }
+button.m-daily { cursor: pointer; transition: transform var(--d1) var(--ease) } button.m-daily:active { transform: scale(.98) }
+.m-daily .ic { font-size: 28px } .m-daily b { display: block; font-family: var(--f-display); font-weight: 600; font-size: var(--t-lg) } .m-daily small { color: var(--fg-2); font-size: var(--t-sm) }
+.m-daily .arr { color: var(--gold); font-weight: 800 } .m-daily.done { opacity: .75; border-color: var(--line) ; background: var(--surface) }
+.m-goals { margin-bottom: 10px; display: grid; gap: 8px } .m-goals h3 { font-size: var(--t-md) }
+.m-goal { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center } .m-goal .ic { font-size: 20px }
+.m-goal b { display: block; font-weight: 800; font-size: var(--t-sm) } .m-goal small { color: var(--muted); font-size: var(--t-xs) }
+.m-goal.s-done small { color: var(--good) } .m-goal.s-fail small { color: var(--bad) } .m-goal.s-fail b, .m-goal.s-open b { color: var(--muted) }
+.m-bar { display: block; height: 4px; border-radius: 4px; background: var(--surface-3); margin-top: 4px; overflow: hidden } .m-bar b { display: block; height: 100%; background: var(--good) }
+.m-goalpick button { display: grid; gap: 2px; text-align: left } .m-goalpick small { color: var(--muted); font-size: var(--t-xs); font-weight: 700 }
+.m-perkpick { display: grid; gap: 6px; margin-bottom: 14px }
+.m-perkpick button { text-align: left; border: 1px solid var(--line-2); background: var(--surface-2); border-radius: var(--r-md); padding: 10px 12px }
+.m-perkpick button small { display: block; color: var(--muted); font-size: var(--t-xs) }
+.m-perkpick button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft) }
+.m-endach { display: flex; flex-wrap: wrap; gap: 6px } .m-endach .chip { border-color: color-mix(in srgb, var(--rc) 45%, transparent); color: var(--rc); white-space: normal }
+
+@media (prefers-reduced-motion: reduce) {
+  .ach-pop, .ach-pop.out { animation: none } .tut-hole, .tut-card { transition: none }
+}
