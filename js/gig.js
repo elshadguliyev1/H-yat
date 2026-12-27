@@ -482,13 +482,13 @@ function gigQuarter(msgs) {
     if (x.day > P.day) { keep.push(x); continue; }
     if (chance(x.p)) { gigPay(x.amt); g.tot[x.id] = Math.round(((g.tot[x.id] || 0) + x.amt) * 100) / 100; if (msgs) msgs.push(`💸 ${GIGS[x.id] ? GIGS[x.id].t : "Ödəniş"}: gözlənilən ${fmtMoney(x.amt)} nəhayət hesabına gəldi.`); }
     else if (!x.late) { x.late = 1; x.day = Cal.addMonths(P.day, 3); keep.push(x); if (msgs) msgs.push(`⏳ ${fmtMoney(x.amt)} yenə gecikir. “Gələn ay,” deyirlər.`); }
-    else { (P.missed = P.missed || []).push({ age: P.age, day: P.day, kind: "pul", t: `${fmtMoney(x.amt)} heç vaxt ödənmədi` }); if (msgs) msgs.push(`🕳️ ${fmtMoney(x.amt)} heç vaxt gəlmədi. Müştəri yoxa çıxdı.`); }
+    else { (P.missed = P.missed || []).push({ day: P.day, age: P.age, kind: "pul", src: "gig", shown: null, t: `${fmtMoney(x.amt)} heç vaxt ödənmədi` }); if (msgs) msgs.push(`🕳️ ${fmtMoney(x.amt)} heç vaxt gəlmədi. Müştəri yoxa çıxdı.`); }
   }
   g.pend = keep;
   // offers expire: what was not taken goes to the list of roads not taken
   if (P.opps && P.opps.length) {
     const left = [];
-    for (const o of P.opps) { if (o.exp > P.day) left.push(o); else if (!o.used) (P.missed = P.missed || []).push({ age: P.age, day: P.day, kind: "fürsət", t: o.t, src: o.src }); }
+    for (const o of P.opps) { if (o.exp > P.day) left.push(o); else if (!o.used) (P.missed = P.missed || []).push({ day: P.day, age: P.age, kind: "fürsət", t: o.t, src: o.src, shown: null }); }
     P.opps = left; if (P.missed && P.missed.length > 40) P.missed = P.missed.slice(-40);
   }
   // a colleague at the job you have (one per job: work friendships are where most offers come from)

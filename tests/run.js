@@ -569,7 +569,8 @@ test("eniş: tənbəllik, qumar və içki həyatı aşağı çəkir; kömək ist
   const ana = S.person("ana") || S.addPerson("ana", "q", 50); ana.rel = 80; const rel0 = ana.rel;
   ok(S.idleAdult(), "işsiz 21 yaşlı 'boş' sayılmır");
   S.P.flags.qumar = 21; S.P.flags.alkoqol = 21; S.P.tr.discipline = 20; const h0 = S.P.st.happy, he0 = S.P.st.health;
-  for (let y = 0; y < 8; y++) { S.P.job = null; S.fallTick([]); S.P.age++; }
+  // the habits stay all 8 years (the seeded dice may otherwise let him quit early, which is a different life)
+  for (let y = 0; y < 8; y++) { S.P.job = null; S.P.flags.qumar ??= 21; S.P.flags.alkoqol ??= 21; S.fallTick([]); S.P.age++; }
   ok(S.P.fall >= 75 && S.fallStage().id === "dib", "8 il pis həyat dibə aparmadı: " + S.P.fall);
   ok(ana.rel < rel0 && S.P.flags.tufeyli != null, "valideynin hesabına yaşamaq görünmür");
   ok(S.P.st.happy <= h0 - 20 && S.P.st.health < he0 && (S.P.fallStages || []).some(x => x.id === "dib"), "enişin qiyməti yoxdur: " + S.P.st.happy + " " + JSON.stringify(S.P.fallStages));
@@ -652,7 +653,7 @@ test("komanda idmanı: klub, mövqe, mövsüm statistikası, transfer (ölkədax
   ok(seasons > N4 * 4, "mövsüm azdır: " + seasons); ok(offers > 0 && foreign > 0, "transfer təklifi/xarici klub yoxdur: " + offers + "/" + foreign);
   // basketball and volleyball: through the professional athlete contract
   for (const sp of ["basketbol", "voleybol"]) {
-    S.newLife("B", "k", "Bakı", "polis", 94000 + sp.length); while (S.P.age < 20) S.playYear(); S.P.army = { done: true, months: 0, basis: "officer" };
+    S.newLife("B", "k", "Bakı", "polis", 94000 + sp.length); while (S.P.age < 20) S.playYear(); S.P.army = { done: true, months: 0, basis: "officer" }; S.P.legal = { record: [], case: null, prison: null, history: [] }; // the seeded youth may end in prison; this check is about the club, not crime
     S.sportJoin(sp); S.startJob("idmanci", 0, "test");
     ok(S.teamOn() && S.P.team.sport === sp, sp + ": klub yoxdur");
     for (let y = 0; y < 3 && S.teamOn(); y++) S.playYear();
@@ -1440,6 +1441,7 @@ test("agentlər: yaddaş — kömək etdiyin adam illər sonra qayıdır, incitd
   f.mem = [{ d: S.P.day - 365 * 4, k: "lent", w: 3 }, { d: S.P.day - 365 * 3, k: "helped", w: 2 }];
   ok(A.trust(f) > 1.5, "etibar hesablanmır");
   S.P.money = -2500; if (S.P.job) S.endJob("test"); S.P.ag.last = -1e9; S.P.ag.cd = {};
+  for (const p of S.P.people) if (p !== f && p.mem) p.mem = p.mem.filter(m => !["helped", "lent"].includes(m.k)); // the seeded life may hold an older, more trusted friend you helped; this check is about f
   let got = false;
   for (let i = 0; i < 60 && !got; i++) { S.P.ag.last = -1e9; S.P.ag.cd = {}; S.P.sched = S.P.sched.filter(s => !/^npc_ag/.test(s.event)); S.P.q = 0; S.agentsTick([], true); got = S.P.sched.some(s => s.event === "npc_ag_yaxsi") && S.P.npcFlags.ag_yaxsi === f.id; }
   ok(got, "köməyin qaytarılması planlanmadı");
@@ -1645,7 +1647,8 @@ test("köhnə yaddaş: P.gig, P.opps, P.fund olmadan əlavə qazanc və rüb ç�
   const old = JSON.parse(JSON.stringify(S.P)); delete old.gig; S.P = S.migrateLife(old); S.playYear(); ok(S.P.alive !== undefined && S.P.gig, "köhnə yaddaşla davam etmədi");
 });
 test("iqtisadiyyat simulyasiyası: 5 bot strategiyası, sonsuz pul dövrəsi yoxdur", () => {
-  const out = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "sim_economy.js"), "8"], { encoding: "utf8", timeout: 240000 });
+  // 20 lives per strategy: with 8, "p90" is simply the richest life, so one legitimate star career (Olympic medallist) read as an exploit
+  const out = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "sim_economy.js"), "20"], { encoding: "utf8", timeout: 240000 });
   ok(out.status === 0, "simulyasiya ekspluatasiya tapdı və ya çökdü:\n" + (out.stdout || "").split("\n").filter(l => /⚠️|Error|at /.test(l)).join("\n") + (out.stderr || "").slice(0, 400));
   const line = (out.stdout.match(/Passiv median.*$/m) || [""])[0]; console.log("      (" + line + ")");
 });

@@ -347,7 +347,7 @@ function agWorldScenes(want, adult) {
   // delayed consequences of the player's own decisions
   const L = P.agD.loan; if (L && L.lent && !L.done && P.age - L.at >= L.wait) { const p = agById(L.id); if (p && p.alive) { L.done = true; const f = agFate(((p.ag.t[1] + p.ag.t[3]) / 200 + Math.max(-0.3, Math.min(0.3, agTrust(p) / 10))) * (p.ag.w >= 2 ? 1 : 0.7), agRep().com / 100); L.paid = f.ok; want.push({ F: f.ok ? "borcq" : "borcu", p, data: { amt: L.lent, y: P.age - L.at }, pri: 3 }); } else if (!p || !p.alive) L.done = true; }
   const O = P.agD.owe; if (O && !O.done && P.age - O.at >= 2) { const p = agById(O.id); if (p && p.alive && chance(0.5)) want.push({ F: "geri", p, data: { amt: O.amt, y: P.age - O.from, x: O.asked ? "Bu, ikinci dəfədir soruşur; səsində artıq səbr qalmayıb." : "" }, pri: 3 }); else if (!p || !p.alive) O.done = true; }
-  const B = P.agD.biz; if (B && B.inv == null && !B.done && !B.missed) { const p = agById(B.id); if (p && p.ag && p.ag.biz && p.ag.biz.res === "ok") { B.missed = true; P.missed.push({ day: P.day, t: `${gen(p.name)} ${p.ag.biz.t} işinə ortaq olmadın. O iş indi böyüyüb.`, src: "ag" }); } }
+  const B = P.agD.biz; if (B && B.inv == null && !B.done && !B.missed) { const p = agById(B.id); if (p && p.ag && p.ag.biz && p.ag.biz.res === "ok") { B.missed = true; P.missed.push({ day: P.day, age: P.age, kind: "yol", shown: null, t: `${gen(p.name)} ${p.ag.biz.t} işinə ortaq olmadın. O iş indi böyüyüb.`, src: "ag" }); } }
   if (!adult) {
     for (const p of live) if (p.ag && p.ag.feud && P.age >= 14 && agFamily(p) && p.rel >= 45 && chance(0.1)) { const q = agById(p.ag.feud.id); if (q && q.alive) want.push({ F: "dava", p, data: { q: q.id, y: q.name, x: "Böyüklər küsüb, sən isə arada qalmısan." } }); break; }
     return;
@@ -379,7 +379,7 @@ function agWorldScenes(want, adult) {
   if (P.age >= 20 && P.age <= 45 && !person("həyat yoldaşı") && !person("sevgili") && chance(0.12)) { const m = live.filter(p => ["dost", "həmkar", "qonşu", "ana", "bacı", "xala"].includes(p.role) && p.rel >= 50).sort((a, b) => b.rel - a.rel)[0]; if (m) want.push({ F: "tanis", p: m, data: { x: NAMES[P.g === "k" ? "q" : "k"][agH("tanis" + P.age) % NAMES[P.g === "k" ? "q" : "k"].length] } }); }
   // old age: memories and the roads not taken
   if (P.age >= 66 && chance(0.4)) { const x = agNostalgia(); if (x) want.push({ F: "xat", data: { x } }); }
-  if (P.age >= 62 && P.missed.some(m => !m.shown) && chance(0.35)) { const m = P.missed.filter(x => !x.shown)[0]; want.push({ F: "pesman", data: { x: m.t, i: P.missed.indexOf(m) } }); }
+  if (P.age >= 62 && P.missed.some(agMissBig) && chance(0.35)) { const m = P.missed.filter(agMissBig)[0]; want.push({ F: "pesman", data: { x: m.t, i: P.missed.indexOf(m) } }); }
 }
 // a short "what became of them" line for a person (job, family, city)
 function agLifeOf(p) {
@@ -440,7 +440,7 @@ function agAmbVerdict(m) {
     const D = AG_AMB[prev.k], done = D && D.ok();
     prev.res = done ? (P.st.happy < 45 ? "bos" : "ok") : "no";
     ver = prev.res === "ok" ? `${prev.m} yaşında ${D.t} istəyirdin. Bacardın. Bu, kiçik iş deyildi.` : prev.res === "bos" ? `${prev.m} yaşında ${D.t} istəyirdin və buna çatdın. Amma nədənsə sevinc gözlədiyin kimi gəlmədi: zirvədə bir boşluq var.` : `${prev.m} yaşında ${D.t} istəyirdin. Alınmadı. Hərdən gecələr bu barədə düşünürsən.`;
-    if (prev.res === "no") P.missed.push({ day: P.day, t: `${prev.m} yaşında ${D.t} istəyirdin, amma həyat başqa yola apardı.`, src: "amb" });
+    if (prev.res === "no") P.missed.push({ day: P.day, age: P.age, kind: "yol", shown: null, t: `${prev.m} yaşında ${D.t} istəyirdin, amma həyat başqa yola apardı.`, src: "amb" });
   }
   return { m, ver: ver || (m === 15 ? "On beş yaş: dünyanın sənə nə qədər böyük göründüyü yaş." : "Arxada qalan illərə baxıb irəliyə nə istədiyini düşünürsən.") };
 }
@@ -601,7 +601,7 @@ function agAct(v, ctx) {
       money(-cost); agMem(p, "helped", 3); rel(p, 10); repAdd("fam", 3);
       const f = agFate(care, clamp(1 - (p.age - 40) / 60, 0, 1));
       if (f.ok) { delete A.ill; say(`${N} sağaldı.${note} ${op === "dovlet" ? "Dövlət xəstəxanasında növbə uzun idi, amma bir həkim işini vicdanla gördü." : f.why === "luck" ? "Həkimlər özləri də təəccübləndi: belə hallarda hər şey bu qədər yaxşı bitmir." : "Vaxtında başlanan müalicə öz işini gördü."}`); }
-      else if (p.age >= 70 && chance(0.45)) { p.alive = false; p.died = P.age; log(`🕯️ ${N} dünyasını dəyişdi.`); fx({ happy: -12 }); say(`Hər şeyi etdin, amma ${N} sağalmadı.${note} ${op === "pay" ? "Ən yaxşı klinika da, ən bahalı dərman da bəzən gücsüzdür. Bu sənin günahın deyildi." : "Bəlkə başqa cür olsaydı… Bu sual səninlə qalacaq."}`); if (op === "dovlet") P.missed.push({ day: P.day, t: `${gen(N)} müalicəsinə qənaət etdin.`, src: "ag" }); }
+      else if (p.age >= 70 && chance(0.45)) { p.alive = false; p.died = P.age; log(`🕯️ ${N} dünyasını dəyişdi.`); fx({ happy: -12 }); say(`Hər şeyi etdin, amma ${N} sağalmadı.${note} ${op === "pay" ? "Ən yaxşı klinika da, ən bahalı dərman da bəzən gücsüzdür. Bu sənin günahın deyildi." : "Bəlkə başqa cür olsaydı… Bu sual səninlə qalacaq."}`); if (op === "dovlet") P.missed.push({ day: P.day, age: P.age, kind: "yol", shown: null, t: `${gen(N)} müalicəsinə qənaət etdin.`, src: "ag" }); }
       else { A.ill = P.age; p.rel = clamp(p.rel + 2); say(`${N} evə qayıtdı, amma əvvəlki kimi deyil: xəstəlik tam getmədi.${note} İndi ona hər gün baxmaq lazımdır.`); }
       break; }
     // ---- back from abroad ----
@@ -612,8 +612,8 @@ function agAct(v, ctx) {
     case "qdost:cay": if (p.role === "keçmiş dost") p.role = "dost"; rel(p, 18); agMem(p, "reconciled", 2); fx({ happy: 6 });
       if (A.w >= 3 && !P.job && P.age < 60) { P.agLead = { until: Cal.addMonths(P.day, 12), mul: 1.5 }; say(`Üç saat oturdunuz. Həyətdəki tut ağacını, sınan pəncərəni, ilk siqareti xatırladınız. Ayrılanda ${N} dedi: “İşsizsən? Mənə zəng et, bir yer tanıyıram.”`); }
       else say(`Üç saat oturdunuz. Həyətdəki tut ağacını, sınan pəncərəni, qaçdığınız dərsləri xatırladınız. Elə bil heç ayrılmamışdınız.`); break;
-    case "qdost:sonra": { const f = agFate((P.tr && P.tr.social || 50) / 100, 0.4); if (f.ok) { rel(p, 8); agMem(p, "visited", 1); say(`Nömrəni yazdın və bu dəfə, doğrudan da, zəng etdin. Həftəsonu görüşdünüz.`); } else { P.missed.push({ day: P.day, t: `Uşaqlıq dostun ${N} illər sonra qarşına çıxdı. “Zəng edərəm” dedin və etmədin.`, src: "ag" }); say(`Nömrəni yazdın. “Zəng edərəm.” Günlər keçdi, sonra aylar. Telefonda o nömrə hələ də durur.`); } break; }
-    case "qdost:tez": P.missed.push({ day: P.day, t: `${N} illər sonra küçədə adını çağırdı. Sən tələsirdin.`, src: "ag" }); rel(p, -4); say(`“Tələsirəm, sonra görüşərik.” ${N} gülümsəyib əl elədi. Sonra çox fikirləşdin: hara tələsirdin?`); break;
+    case "qdost:sonra": { const f = agFate((P.tr && P.tr.social || 50) / 100, 0.4); if (f.ok) { rel(p, 8); agMem(p, "visited", 1); say(`Nömrəni yazdın və bu dəfə, doğrudan da, zəng etdin. Həftəsonu görüşdünüz.`); } else { P.missed.push({ day: P.day, age: P.age, kind: "yol", shown: null, t: `Uşaqlıq dostun ${N} illər sonra qarşına çıxdı. “Zəng edərəm” dedin və etmədin.`, src: "ag" }); say(`Nömrəni yazdın. “Zəng edərəm.” Günlər keçdi, sonra aylar. Telefonda o nömrə hələ də durur.`); } break; }
+    case "qdost:tez": P.missed.push({ day: P.day, age: P.age, kind: "yol", shown: null, t: `${N} illər sonra küçədə adını çağırdı. Sən tələsirdin.`, src: "ag" }); rel(p, -4); say(`“Tələsirəm, sonra görüşərik.” ${N} gülümsəyib əl elədi. Sonra çox fikirləşdin: hara tələsirdin?`); break;
     // ---- an ex got married ----
     case "ex:tebrik": agMem(p, "reconciled", 1); fx({ happy: 1 }); say(`Qısa bir təbrik yazdın. Cavab gəldi: “Sağ ol. Sənə də xoşbəxtlik.” Köhnə bir qapı səssizcə örtüldü.`); break;
     case "ex:bax": fx({ happy: -4 }); say(`Şəkilə uzun-uzun baxdın, sonra telefonu üzü üstə qoydun. Keçmiş keçmişdə qalmalıdır, amma bu gecə yuxu gec gəldi.`); break;
@@ -633,7 +633,7 @@ function agAct(v, ctx) {
       else { j.company = clamp(j.company + 25); if (D.plan === "qal") { j.boss = clamp(j.boss + 10); say(`Şirkəti yeni investor aldı və ayaqda qaldı. Sona qədər qalanları unutmadılar: müdir səni yeni rəhbərliyə ilk sıradakı adam kimi təqdim etdi.`); } else say(`Şirkət çətinliklə də olsa ayaqda qaldı. Şayiələr şişirdilmişmiş. Hələlik.`); }
       break; }
     // ---- hard work overlooked ----
-    case "haqsiz:sus": fx({ happy: -6 }); P.job.boss = clamp(P.job.boss + 3); P.missed.push({ day: P.day, t: `Vəzifə sənin idi, amma ${acc(N)} təyin etdilər. Sən susdun.`, src: "ag" }); say(`Susdun. Axşam evdə heç kim nə olduğunu soruşmadı, sən də demədin. Yaxşı işləmək zəruridir, amma kifayət etmir: bunu bu gün öyrəndin.`); break;
+    case "haqsiz:sus": fx({ happy: -6 }); P.job.boss = clamp(P.job.boss + 3); P.missed.push({ day: P.day, age: P.age, kind: "yol", shown: null, t: `Vəzifə sənin idi, amma ${acc(N)} təyin etdilər. Sən susdun.`, src: "ag" }); say(`Susdun. Axşam evdə heç kim nə olduğunu soruşmadı, sən də demədin. Yaxşı işləmək zəruridir, amma kifayət etmir: bunu bu gün öyrəndin.`); break;
     case "haqsiz:sikayet": { const f = agFate((P.job.boss || 50) / 100, agRep().pro / 100, -0.05); if (f.ok) { P.job.lvYears = (P.job.lvYears || 0) + 2; P.job.boss = clamp(P.job.boss + 4); say(`Müdir uzun-uzun dinlədi, sonra dedi: “Haqlısan. Növbəti dəfə sənsən, söz verirəm.” Görək, sözünün üstündə duracaqmı.`); } else { P.job.boss = clamp(P.job.boss - 12); repAdd("pro", -2); say(`Müdir soyuq baxdı: “Qərar verilib. Narazısansa, qapı açıqdır.” Bu söhbətdən sonra iş yerində havanın necə dəyişdiyini hiss etdin.`); } break; }
     case "haqsiz:get": P.agLead = { until: Cal.addMonths(P.day, 12), mul: 1.4 }; repAdd("pro", 1); say(`Bu axşam üç yerə CV göndərdin. Qalmaq sənin seçimin deyil, getmək isə sənin əlindədir.`); break;
     case "haqsiz:yuxari": { const f = agFate(P.job.perf / 100, agRep().pro / 100, -0.1); if (f.ok && promote(true)) { repAdd("pro", 4); say(`Rəqəmləri, hesabatları, tarixləri bir qovluğa yığıb yuxarıya göndərdin. Bir ay sonra qərar dəyişdi: vəzifə sənindir (${jobTitle()}). Amma ${N} ilə aranız artıq əvvəlki kimi deyil.`); rel(p, -15); } else { P.job.boss = clamp(P.job.boss - 15); P.job.perf = clamp(P.job.perf - 8); say(`Qovluq yuxarı getdi və... geri qayıtdı, üstündə müdirinin imzası ilə: “Baxıldı.” Müdir artıq salamını da almır.`); } break; }
@@ -645,12 +645,12 @@ function agAct(v, ctx) {
     // ---- rich but lonely ----
     case "tenha:zeng": { const q = P.people.filter(x => x.alive && /dost/.test(x.role)).sort((a, b) => b.rel - a.rel)[0]; if (q) { if (q.role === "keçmiş dost") q.role = "dost"; rel(q, 15); agMem(q, "reconciled", 2); fx({ happy: 6 }); say(`${q.name} telefonu üçüncü zəngdə götürdü. “Sən? Bu qədər ildən sonra?” Bir saat danışdınız. Sabah görüşürsünüz.`); } else { fx({ happy: -2 }); say(`Nömrələri bir-bir keçdin. Zəng edə biləcəyin bir ad tapmadın. Pul çox şey alır, amma köhnə dost almır.`); } break; }
     case "tenha:sufre": { money(-600); for (const q of P.people.filter(x => x.alive && agFamily(x))) { rel(q, 6); agMem(q, "visited", 1); } repAdd("fam", 4); fx({ happy: 7 }); say(`Böyük bir süfrə açdın və hamını çağırdın. Əvvəl hamı ehtiyatlı idi, sonra gülüş səsi evi doldurdu. Bu ev çoxdandır belə səs eşitməmişdi.`); break; }
-    case "tenha:is": fx({ happy: -4 }); P.missed.push({ day: P.day, t: "Pul qazandın, amma yanında qalanlar azaldı.", src: "ag" }); say(`İşə qayıtdın. İş sakitləşdirir, sual vermir. Amma gecə ev yenə səssiz olacaq.`); break;
+    case "tenha:is": fx({ happy: -4 }); P.missed.push({ day: P.day, age: P.age, kind: "yol", shown: null, t: "Pul qazandın, amma yanında qalanlar azaldı.", src: "ag" }); say(`İşə qayıtdın. İş sakitləşdirir, sual vermir. Amma gecə ev yenə səssiz olacaq.`); break;
     // ---- a poor person gets a chance ----
     case "sans:qebul": { const o = jobOptions().sort((a, b) => b.odds - a.odds)[0]; agMem(p, "helped_by", 3); rel(p, 10); P.agLead = { until: Cal.addMonths(P.day, 12), mul: 1.8 };
       if (o && (!P.job || o.odds > 0.3)) { startJob(o.id, null, `${gen(N)} tövsiyəsi ilə işə başladı`); say(`${N} təkcə qapını göstərmədi, səni içəri də apardı. İndi ${jobTitle().toLowerCase()} kimi işləyirsən. Belə şanslar hamıya düşmür; bu dəfə sənə düşdü.`); }
       else { money(800); say(`${N} sənə bir kurs üçün pul verdi: “Sənə borc deyil, sərmayədir.” Qapı açıldı, keçmək sənin işindir.`); } break; }
-    case "sans:utan": P.missed.push({ day: P.day, t: `${N} sənə şans təklif etdi. Utandın və imtina etdin.`, src: "ag" }); rel(p, -3); say(`“Mən bacarmaram,” dedin. ${N} təəccüblə baxdı: “Mən elə bilirdim, sən bacararsan.” Bu cümlə illərlə qulağında qalacaq.`); break;
+    case "sans:utan": P.missed.push({ day: P.day, age: P.age, kind: "yol", shown: null, t: `${N} sənə şans təklif etdi. Utandın və imtina etdin.`, src: "ag" }); rel(p, -3); say(`“Mən bacarmaram,” dedin. ${N} təəccüblə baxdı: “Mən elə bilirdim, sən bacararsan.” Bu cümlə illərlə qulağında qalacaq.`); break;
     case "sans:niye": { if (A.t[3] >= 45) { rel(p, 4); say(`${N} güldü: “Heç nə. Vaxtilə biri də mənə belə əl uzatmışdı. İndi növbə məndədir.” Sonra əlavə etdi: “Bir gün sən də kiməsə uzadarsan.”`); P.agLead = { until: Cal.addMonths(P.day, 12), mul: 1.5 }; } else { rel(p, -6); say(`${N} bir az durdu, sonra dedi: “Bir gün mənə lazım olanda “yox” deməyəcəksən.” Bu, kömək deyildi, alış-veriş idi. Yaxşı ki, soruşdun.`); } break; }
     // ---- kindness returns ----
     case "yaxsi:qebul": { P.flags.ag_yaxsiliq = P.age; agMem(p, "helped_by", 3); rel(p, 8);
@@ -674,11 +674,11 @@ function agAct(v, ctx) {
     case "dava:qarisma": say(`“Bu, sizin aranızdadır,” dedin. Heç kim incimədi, heç kim də sevinmədi. Küsülülük öz-özünə qaldı.`); break;
     // ---- a child chooses a different road ----
     case "usaq:destek": A.sup = true; rel(p, 12); bondHit(p, { t: 10, s: 8 }); agMem(p, "helped", 2); say(`“Sənin həyatındır,” dedin. ${N} əvvəl inanmadı, sonra boynuna sarıldı. Nə olacağını heç kim bilmir. Amma o, artıq tək deyil.`); break;
-    case "usaq:israr": A.forced = true; A.amb = "ali"; rel(p, -12); bondHit(p, { m: 20, t: -10 }); agMem(p, "argued", 2); P.missed.push({ day: P.day, t: `${N} başqa yol istəyirdi, sən isə öz yolunu dedin.`, src: "ag" }); say(`“Mən sənin yaxşılığını istəyirəm,” dedin. ${N} susdu, otağına getdi. Qapı yavaşca örtüldü. Bəlkə bir gün sənə təşəkkür edəcək. Bəlkə də yox.`); break;
+    case "usaq:israr": A.forced = true; A.amb = "ali"; rel(p, -12); bondHit(p, { m: 20, t: -10 }); agMem(p, "argued", 2); P.missed.push({ day: P.day, age: P.age, kind: "yol", shown: null, t: `${N} başqa yol istəyirdi, sən isə öz yolunu dedin.`, src: "ag" }); say(`“Mən sənin yaxşılığını istəyirəm,” dedin. ${N} susdu, otağına getdi. Qapı yavaşca örtüldü. Bəlkə bir gün sənə təşəkkür edəcək. Bəlkə də yox.`); break;
     case "usaq:orta": rel(p, 4); bondHit(p, { t: 4 }); say(`“Əvvəl diplom, sonra istədiyin,” dedin. ${N} razılaşdı, amma gözlərində bir şey söndü. Kompromis həmişə yarım sevinc gətirir.`); break;
     // ---- someone introduces you ----
     case "tanis:gorus": { const g = P.g === "k" ? "q" : "k", nm = d.x; const f = agFate(P.st.looks / 120 + P.st.happy / 300, 0.5); if (f.ok) { const s = addPerson("sevgili", g, clamp(P.age + rnd(-5, 3), 18, 70), { rel: 60 }); if (nm) s.name = nm; agMem(p, "warm", 1); rel(p, 4); say(`${nm} ilə ilk görüş bir saat çəkməli idi, dörd saat çəkdi. ${N} ertəsi gün zəng edib soruşdu: “Hə? Necə idi?” Sən gülürdün.`); } else say(`${nm} ilə görüşdünüz. Nəzakətli, maraqlı söhbət... amma qığılcım yox idi. ${N} yenə də ümidini itirmir.`); break; }
-    case "tanis:yox": P.missed.push({ day: P.day, t: `${N} səni ${d.x} ilə tanış etmək istəyirdi. “Hazır deyiləm” dedin.`, src: "ag" }); say(`“Hələ hazır deyiləm,” dedin. ${N} köks ötürdü: “Hazır olmağı gözləsən, ömür keçər.”`); break;
+    case "tanis:yox": P.missed.push({ day: P.day, age: P.age, kind: "yol", shown: null, t: `${N} səni ${d.x} ilə tanış etmək istəyirdi. “Hazır deyiləm” dedin.`, src: "ag" }); say(`“Hələ hazır deyiləm,” dedin. ${N} köks ötürdü: “Hazır olmağı gözləsən, ömür keçər.”`); break;
     // ---- a debt of your own ----
     case "geri:ode": { const O = P.agD.owe; money(-O.amt); O.done = true; agMem(p, "repaid", 3); rel(p, 8); repAdd("com", 3); repAdd("pro", 1); P.flags.ag_sozunde = P.age; say(`Pulu sayıb ${dat(N)} verdin. “Sən sözünün adamısan,” dedi. Bu söz məhəllədə də yayıldı.`); break; }
     case "geri:mohlet": { const O = P.agD.owe; O.at = P.age; O.asked = true; rel(p, -4); say(`Bir az möhlət istədin. ${N} razılaşdı, amma səsindəki istilik bir az soyudu.`); break; }
@@ -699,9 +699,9 @@ function agAct(v, ctx) {
     case "xat:neve": { const g = P.people.filter(x => x.alive && x.role === "nəvə"); for (const x of g) rel(x, 6); fx({ happy: 5 }); say(`Nəvələri başına yığıb bu hekayəni danışdın. Ən balacası soruşdu: “Sonra nə oldu?” Sən də gülümsədin: sonra bütün həyat oldu.`); break; }
     case "xat:zeng": { const q = P.people.filter(x => x.alive && /dost|qardaş|bacı/.test(x.role)).sort((a, b) => b.rel - a.rel)[0]; if (q) { rel(q, 10); agMem(q, "visited", 1); fx({ happy: 6 }); say(`${dat(q.name)} zəng etdin. “Yadındadır?” deyə başladın və bir saat sonra ikiniz də gülürdünüz. Yaddaş ortaq olanda yüngülləşir.`); } else { fx({ happy: 2 }); say(`Zəng edəcək kimsə qalmayıb. Xatirəni özün üçün saxladın, pəncərənin önündə.`); } break; }
     case "xat:sus": fx({ happy: 3 }); say(`Heç kimə demədin. Çayın soyuyana qədər pəncərədən baxdın. Bəzi xatirələr tək yaşanmaq üçündür.`); break;
-    case "pesman:baris": { const D = agD("pesman"); if (P.missed[D.i]) P.missed[D.i].shown = P.age; fx({ happy: 3 }); say(`Bu yolu seçsəydin, başqa bir insan olardın. Amma bu yolda da sevdiyin üzlər, keçdiyin körpülər var idi. Özünü bağışladın.`); break; }
-    case "pesman:danis": { const D = agD("pesman"); if (P.missed[D.i]) P.missed[D.i].shown = P.age; for (const k of P.people.filter(x => x.alive && (x.role === "uşaq" || x.role === "nəvə"))) rel(k, 5); fx({ happy: 2 }); say(`Övladlarına danışdın: “Mənim etmədiyimi siz edin.” Biri qeyd etdi, biri güldü. Amma hər ikisi yadda saxladı.`); break; }
-    case "pesman:yaz": { const D = agD("pesman"); if (P.missed[D.i]) P.missed[D.i].shown = P.age; (P.mem = P.mem || []).push({ tag: "ag_pesman", age: P.age, day: P.day, feel: -1, t: "qaçırılmış bir yol haqqında yazdı" }); say(`Dəftərə yazdın: “Bu yolu seçsəydim...” Cümləni bitirmədin. Bəlkə də bitirmək lazım deyil.`); break; }
+    case "pesman:baris": { const D = agD("pesman"); agMissShown(D); fx({ happy: 3 }); say(`Bu yolu seçsəydin, başqa bir insan olardın. Amma bu yolda da sevdiyin üzlər, keçdiyin körpülər var idi. Özünü bağışladın.`); break; }
+    case "pesman:danis": { const D = agD("pesman"); agMissShown(D); for (const k of P.people.filter(x => x.alive && (x.role === "uşaq" || x.role === "nəvə"))) rel(k, 5); fx({ happy: 2 }); say(`Övladlarına danışdın: “Mənim etmədiyimi siz edin.” Biri qeyd etdi, biri güldü. Amma hər ikisi yadda saxladı.`); break; }
+    case "pesman:yaz": { const D = agD("pesman"); agMissShown(D); (P.mem = P.mem || []).push({ tag: "ag_pesman", age: P.age, day: P.day, feel: -1, t: "qaçırılmış bir yol haqqında yazdı" }); say(`Dəftərə yazdın: “Bu yolu seçsəydim...” Cümləni bitirmədin. Bəlkə də bitirmək lazım deyil.`); break; }
   }
 }
 // ambition choices: {"ag": "amb=karyera"}
@@ -758,9 +758,13 @@ const AG_BEAT = {
 if (typeof BEAT !== "undefined") Object.assign(BEAT, AG_BEAT);
 if (typeof GOOD !== "undefined") Object.assign(GOOD, { ag_yaxsi: 1.5, ag_baris: 1.5, ag_up: 1.5, ag_borc: 0.5 });
 if (typeof BAD !== "undefined") Object.assign(BAD, { ag_crisis: 0.5 });
+// P.missed is shared with js/gig.js (which trims it, so the index can move): mark by text
+// small misses from js/gig.js (an expired offer, an unpaid invoice) are not the roads of a life
+const AG_MISS_SMALL = new Set(["fürsət", "pul"]), agMissBig = m => m && !m.shown && !AG_MISS_SMALL.has(m.kind);
+function agMissShown(D) { for (const m of P.missed) if (m.t === D.x) m.shown = P.age; } // the same road, missed twice, is one regret
 // "Bu yolu seçsəydin…": one regret in the epilogue
 function agEpilogue() {
-  const M = (P.missed || []).filter(m => m && m.t);
+  const M = (P.missed || []).filter(m => m && m.t && !AG_MISS_SMALL.has(m.kind));
   if (!M.length) return [];
   const m = M[agH("ep") % M.length];
   return [`Son illərində tez-tez bir yolu xatırlayırdı. «${String(m.t).replace(/[.!]+$/, "")}.» Bu yolu seçsəydi, başqa bir hekayə yazılardı. Amma bu kitab da onun idi, hər səhifəsi ilə.`];
