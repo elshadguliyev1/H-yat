@@ -162,7 +162,7 @@ const basketSum = b => b.rent + b.food + b.util + b.transport + b.misc;
 // salaries abroad: the job's home pay → the city's wage (wrap; state jobs never run abroad)
 if (typeof salaryMonthly === "function") { const _sal = salaryMonthly; salaryMonthly = function () {
   const r = _sal(); if (!r || !emigOn() || !ABROAD || !P.job || P.job.id === "biznes" || (P.team && P.team.contract)) return r;
-  const w = abroadWage(r / (place().wage || 1), P.job.id, P.abroad.country, P.abroad.city); return w == null ? r : Math.round(w * (P.age < 18 ? 0.5 : 1));
+  const w = abroadWage((typeof real2025 === "function" ? real2025(r, "wage") : r) / (place().wage || 1), P.job.id, P.abroad.country, P.abroad.city); return w == null ? r : Math.round(w * (P.age < 18 ? 0.5 : 1));
 }; }
 // living costs abroad replace the home lines (rent, food, utilities, transport, family share) with the city's
 if (typeof localCosts === "function") { const _lc = localCosts; localCosts = function (exp) {

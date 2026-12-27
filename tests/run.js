@@ -92,7 +92,7 @@ test("dünya: mühacirət, viza, dil, maaş, vətəndaşlıq, geri dönüş, xar
   for (const c of S.CITIES) ok(S.PLACES[c], "şəhər məkanda yoxdur: " + c);
   ok(S.CITIES.length >= 20, "Azərbaycan şəhərləri azdır: " + S.CITIES.length);
   const seen = new Set(); let cit = 0, back = 0, jobs = 0;
-  for (let s = 0; s < 30; s++) {
+  for (let s = 0; s < 40; s++) {
     S.newLife("Mühacir", s % 2 ? "k" : "q", "Bakı", "proqramci", 7700 + s); while (S.P.age < 24 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
     S.P.legal = { record: [], case: null, prison: null, history: [] }; if (S.P.army) S.P.army.done = true; S.P.money = 30000;
     const cos = Object.keys(S.WORLD), co = cos[s % cos.length], ci = Object.keys(S.WORLD[co].cities)[0];
