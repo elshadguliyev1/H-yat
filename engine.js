@@ -237,6 +237,7 @@ function advanceQuarter() {
   P.q = (P.q || 0) + 1; P.acts = QUARTER_ACTS;
   P.day = Math.max(P.day, quarterStart(P.q));
   const msgs = []; armyTick(msgs); familyTick();
+  if (typeof kesfQuarter === "function") kesfQuarter(msgs); // expeditions on the road (js/expedition.js)
   if (P.alive) { P.yearEvents.push(...Interp.takeScheduled(quarterEnd())); P.yearEvents.sort((a, b) => a.day - b.day); }
   save(); return { birthday: false, msgs };
 }
@@ -248,6 +249,7 @@ function openThreads() {
   if (inPrison()) out.push({ icon: "🔒", text: "Azadlıq", months: m(P.legal.prison.end) });
   if (P.dekret && !P.dekret.back) out.push({ icon: "👶", text: "İşə qayıdış", months: m(P.dekret.until) });
   if (P.pres && !P.pres.ended) out.push({ icon: "🏛️", text: "Prezidentlik müddətinin sonu", months: m(P.pres.until) });
+  if (typeof kesfThreads === "function") out.push(...kesfThreads());
   for (const s of P.sched) { const e = Interp.byId(s.event); if (e && e.teaser && s.day - P.day < 1100) out.push({ icon: e.icon || "⏳", text: Interp.text(e.teaser), months: m(s.day) }); }
   return out.sort((a, b) => a.months - b.months).slice(0, 6);
 }
@@ -290,6 +292,8 @@ function ageUp() {
   polTick(msgs);
   itemsTick(msgs);
   fallTick(msgs); // habits and the slide (js/fall.js)
+  if (typeof kesfYear === "function") kesfYear(msgs); // expeditions, curses (js/expedition.js)
+  if (typeof engYear === "function") engYear(msgs); // designs that age, patents, startup (js/engineer.js)
   (P.snap = P.snap || []).push({ a: P.age, h: P.st.happy, he: P.st.health, m: Math.round(P.money), f: Math.round(P.fall || 0) }); // for the life book
   // family members aging / death
   peopleTick(msgs);
