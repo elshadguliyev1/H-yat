@@ -1,0 +1,3252 @@
+[
+ {
+  "id": "sx_sirr_1",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   5,
+   40
+  ],
+  "icon": "💌",
+  "t": "Səhər çantanı açanda içində imzasız bir açıqca tapdın. Üstündə cəmi bir cümlə: «Sən düşündüyündən güclüsən.» {sx_sirr_iz}",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Açıqcanı gizlicə saxla",
+    "fx": {
+     "happy": 4
+    },
+    "trait": {
+     "patience": 1
+    },
+    "do": [
+     {
+      "sx": "sirr_saxla"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_2",
+       "after_years": [
+        4,
+        7
+       ]
+      }
+     }
+    ],
+    "r": "Açıqcanı ən sevdiyin kitabın arasına qoydun. Hərdən çıxarıb yenə oxuyursan."
+   },
+   {
+    "t": "Hamıdan soruş: kim yazıb?",
+    "fx": {
+     "happy": 2
+    },
+    "trait": {
+     "social": 2
+    },
+    "do": [
+     {
+      "sx": "sirr_axtar"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_2",
+       "after_years": [
+        4,
+        7
+       ]
+      }
+     }
+    ],
+    "r": "Hamı çiyin çəkdi. Heç kim bilmirdi. Ya da bilən susdu."
+   },
+   {
+    "t": "Kiminsə zarafatıdır, at",
+    "trait": {
+     "confidence": 1
+    },
+    "do": [
+     {
+      "sx": "sirr_at"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_2",
+       "after_years": [
+        4,
+        7
+       ]
+      }
+     }
+    ],
+    "r": "Açıqcanı zibil qutusuna atdın. Axşam nədənsə qayıdıb baxdın: artıq orada yox idi."
+   }
+  ]
+ },
+ {
+  "id": "sx_sirr_2",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   10,
+   60
+  ],
+  "icon": "💐",
+  "t": "Vacib bir günün səhəri qapının ağzında bir dəstə gül qoyulmuşdu. Kartda yazılıb: «Uğurlar. Mən sənə inanıram.» {sx_sirr_iz}",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Gülləri suya qoy",
+    "fx": {
+     "happy": 5
+    },
+    "do": [
+     {
+      "sx": "sirr_saxla"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_3",
+       "after_years": [
+        4,
+        7
+       ]
+      }
+     }
+    ],
+    "r": "Güllər bir həftə masanın üstündə durdu. O gün hər şey bir az yüngül keçdi."
+   },
+   {
+    "t": "Qonşulardan soruş, kim gətirib",
+    "fx": {
+     "happy": 2
+    },
+    "trait": {
+     "courage": 1
+    },
+    "do": [
+     {
+      "sx": "sirr_axtar"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_3",
+       "after_years": [
+        4,
+        7
+       ]
+      }
+     }
+    ],
+    "r": "Qonşu qadın yalnız bunu dedi: «Səhər tezdən biri gəldi. Üzünü görmədim, papağı vardı.»"
+   },
+   {
+    "t": "Gülləri olduğu yerdə qoy",
+    "trait": {
+     "independence": 1
+    },
+    "do": [
+     {
+      "sx": "sirr_at"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_3",
+       "after_years": [
+        4,
+        7
+       ]
+      }
+     }
+    ],
+    "r": "Gülləri götürmədin. Axşam qayıdanda onlar hələ də qapıda, səni gözləyirdi."
+   }
+  ]
+ },
+ {
+  "id": "sx_sirr_3",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   14,
+   80
+  ],
+  "icon": "🧾",
+  "t": "Aptekdə dərmanın pulunu vermək istəyəndə kassir başını buladı: «Ödənilib. Bir nəfər dedi ki, sizin adınıza nə alınsa, o ödəyəcək.» Əlinə bir qəbz verdi. {sx_sirr_iz}",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Qəbul et, ürəyində təşəkkür et",
+    "fx": {
+     "happy": 4,
+     "money": 120
+    },
+    "trait": {
+     "forgiveness": 1
+    },
+    "do": [
+     {
+      "sx": "sirr_saxla"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_4",
+       "after_years": [
+        5,
+        9
+       ]
+      }
+     }
+    ],
+    "r": "Qəbzi qatlayıb pul kisənə qoydun. Kimsə sənin qayğını çəkir. Bu fikir bütün günü səni isitdi."
+   },
+   {
+    "t": "Kassirdən o adamı təsvir etməsini istə",
+    "fx": {
+     "money": 120
+    },
+    "trait": {
+     "confront": 1
+    },
+    "do": [
+     {
+      "sx": "sirr_axtar"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_4",
+       "after_years": [
+        5,
+        9
+       ]
+      }
+     }
+    ],
+    "r": "«Orta boylu idi… gözlükləri vardı… yox, bəlkə də yox idi.» Hər cümlə əvvəlkini pozurdu."
+   },
+   {
+    "t": "Pulu geri qaytarmaq üçün aptekdə qoy",
+    "fx": {
+     "money": 120
+    },
+    "trait": {
+     "honesty": 2
+    },
+    "do": [
+     {
+      "sx": "sirr_at"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_4",
+       "after_years": [
+        5,
+        9
+       ]
+      }
+     }
+    ],
+    "r": "Pulu kassaya qoyub «sahibinə qaytarın» dedin. Ertəsi gün kassir pulu yenə sənə uzatdı: «Götürmədi.»"
+   }
+  ]
+ },
+ {
+  "id": "sx_sirr_4",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   18,
+   100
+  ],
+  "icon": "✉️",
+  "t": "Poçt qutusunda adına bir məktub var: «Mən səni çoxdan tanıyıram. Ən çətin günlərində də uzaqda deyildim. Hələ demək vaxtı deyil.» {sx_sirr_iz}",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Cavab yazıb poçt qutusuna qoy",
+    "fx": {
+     "happy": 4
+    },
+    "trait": {
+     "empathy": 2
+    },
+    "do": [
+     {
+      "sx": "sirr_saxla"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_5",
+       "after_years": [
+        5,
+        10
+       ]
+      }
+     }
+    ],
+    "r": "Səhər sənin məktubun yerində yox idi. Deməli, oxudu."
+   },
+   {
+    "t": "Bütün tanışları axtar, kim olduğunu öyrən",
+    "fx": {
+     "happy": -2
+    },
+    "trait": {
+     "confront": 2
+    },
+    "do": [
+     {
+      "sx": "sirr_axtar"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_5",
+       "after_years": [
+        5,
+        10
+       ]
+      }
+     }
+    ],
+    "r": "Bir neçə ay axtardın. Hər iz yarıda qırıldı. Sanki kimsə tapılmamağı çox yaxşı bacarırdı."
+   },
+   {
+    "t": "Məktubu yandır",
+    "fx": {
+     "happy": -1
+    },
+    "trait": {
+     "independence": 2
+    },
+    "do": [
+     {
+      "sx": "sirr_at"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_5",
+       "after_years": [
+        5,
+        10
+       ]
+      }
+     }
+    ],
+    "r": "Alov kağızı tez yedi. Amma sözlər yaddaşında qaldı."
+   }
+  ]
+ },
+ {
+  "id": "sx_sirr_5",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   110
+  ],
+  "icon": "👤",
+  "t": "Bayram süfrəsində, gülüş-səs arasında gözün darvazanın yanında dayanan bir adama sataşdı. O sənə baxırdı. Yaxınlaşanda artıq getmişdi. {sx_sirr_iz}",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Arxasınca qaç",
+    "fx": {
+     "fitness": 1
+    },
+    "trait": {
+     "courage": 2
+    },
+    "do": [
+     {
+      "sx": "sirr_axtar"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_6",
+       "after_years": [
+        5,
+        10
+       ]
+      }
+     }
+    ],
+    "r": "Küçənin tinində iz itdi. Yalnız ürəyin bərk döyünürdü."
+   },
+   {
+    "t": "Uzaqdan əl yellə",
+    "fx": {
+     "happy": 4
+    },
+    "trait": {
+     "patience": 2
+    },
+    "do": [
+     {
+      "sx": "sirr_saxla"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_6",
+       "after_years": [
+        5,
+        10
+       ]
+      }
+     }
+    ],
+    "r": "Cavab gəlmədi. Amma sən bilirdin: gördü."
+   },
+   {
+    "t": "Fikir vermə, süfrəyə qayıt",
+    "do": [
+     {
+      "sx": "sirr_at"
+     },
+     {
+      "schedule": {
+       "event": "sx_sirr_6",
+       "after_years": [
+        5,
+        10
+       ]
+      }
+     }
+    ],
+    "r": "Süfrəyə qayıtdın. Bir az sonra unutdun. Ya da unutduğunu düşündün."
+   }
+  ]
+ },
+ {
+  "id": "sx_sirr_6",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   24,
+   115
+  ],
+  "icon": "📷",
+  "t": "Qapının altından bir zərf itələnib. İçində sənin uşaqlıq fotoşəklin var: heç vaxt görmədiyin, kənardan çəkilmiş bir şəkil. Arxasında yazılıb: «Bir gün hər şeyi biləcəksən. Söz verirəm.» {sx_sirr_iz}",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Şəkli çərçivəyə qoy",
+    "fx": {
+     "happy": 5
+    },
+    "do": [
+     {
+      "sx": "sirr_saxla"
+     }
+    ],
+    "r": "Şəkil indi divardadır. Hər dəfə baxanda kiminsə səni həmişə gördüyünü düşünürsən."
+   },
+   {
+    "t": "Bütün izləri yan-yana düz, tapmacanı həll et",
+    "trait": {
+     "patience": 2
+    },
+    "do": [
+     {
+      "sx": "sirr_axtar"
+     }
+    ],
+    "odds": [
+     {
+      "p": {
+       "of": "st.smarts",
+       "div": 130
+      },
+      "do": [
+       {
+        "sx": "sirr_tapdi"
+       }
+      ],
+      "r": "Açıqcaları, qəbzləri, məktubları masaya düzdün. Birdən hamısında eyni iz gördün və ürəyin bir ad pıçıldadı. Heç kimə demədin."
+     },
+     {
+      "p": 0.5,
+      "r": "Gecə yarısına qədər izlərə baxdın. Hər şey bir-birinə bağlı idi, amma açar tapılmadı."
+     }
+    ]
+   },
+   {
+    "t": "Zərfi bağla, qoy sirr olaraq qalsın",
+    "trait": {
+     "forgiveness": 1
+    },
+    "do": [
+     {
+      "sx": "sirr_at"
+     }
+    ],
+    "r": "Bəzi sirlər açılmamaq üçündür, dedin. Amma zərfi atmadın."
+   }
+  ]
+ },
+ {
+  "id": "sx_mektub_18",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   17,
+   22
+  ],
+  "icon": "✉️",
+  "t": "Köhnə məktəbdən zəng gəldi: «Hər il məzunlarımıza deyirik: 50 yaşınıza məktub yazın. Biz saxlayırıq, vaxtı gələndə poçtla göndəririk.» Qarşında ağ vərəq var. Nə arzulayırsan?",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Böyük, səs-küylü bir ailə",
+    "fx": {
+     "happy": 3
+    },
+    "do": [
+     {
+      "sx": "mektub:aile"
+     },
+     {
+      "schedule": {
+       "event": "sx_mektub_50",
+       "after_years": 32
+      }
+     }
+    ],
+    "r": "Yazdın: «Ümid edirəm, evin uşaq səsi ilə doludur.» Zərfi yapışdırdın."
+   },
+   {
+    "t": "Heç vaxt pul fikri çəkməmək",
+    "fx": {
+     "happy": 3
+    },
+    "do": [
+     {
+      "sx": "mektub:pul"
+     },
+     {
+      "schedule": {
+       "event": "sx_mektub_50",
+       "after_years": 32
+      }
+     }
+    ],
+    "r": "Yazdın: «Ümid edirəm, heç kimə borclu deyilsən.» Zərfi yapışdırdın."
+   },
+   {
+    "t": "Adımı hamı tanısın",
+    "fx": {
+     "happy": 3
+    },
+    "do": [
+     {
+      "sx": "mektub:sohret"
+     },
+     {
+      "schedule": {
+       "event": "sx_mektub_50",
+       "after_years": 32
+      }
+     }
+    ],
+    "r": "Yazdın: «Ümid edirəm, adın hər yerdə çəkilir.» Zərfi yapışdırdın."
+   },
+   {
+    "t": "{xəyal} olmaq, işimdə ən yaxşısı olmaq",
+    "fx": {
+     "happy": 3
+    },
+    "do": [
+     {
+      "sx": "mektub:is"
+     },
+     {
+      "schedule": {
+       "event": "sx_mektub_50",
+       "after_years": 32
+      }
+     }
+    ],
+    "r": "Yazdın: «Ümid edirəm, xəyalın gerçəkləşib.» Zərfi yapışdırdın."
+   },
+   {
+    "t": "Sadəcə xoşbəxt olmaq",
+    "fx": {
+     "happy": 3
+    },
+    "do": [
+     {
+      "sx": "mektub:xosbext"
+     },
+     {
+      "schedule": {
+       "event": "sx_mektub_50",
+       "after_years": 32
+      }
+     }
+    ],
+    "r": "Bir cümlə yazdın: «Ümid edirəm, xoşbəxtsən.» Bəlkə də ən çətin arzu budur."
+   }
+  ]
+ },
+ {
+  "id": "sx_mektub_50",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   45,
+   60
+  ],
+  "icon": "📬",
+  "t": "Poçtalyon saralmış bir zərf gətirdi. Üstündə öz gənclik xəttin: «50 yaşlı mənə.» İçində yazılıb: «{sx_mektub_soz}» {sx_mektub_cavab}",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Zərfi saxla",
+    "trait": {
+     "patience": 1
+    },
+    "do": [
+     {
+      "sx": "mektub50"
+     }
+    ],
+    "r": "{sx_mektub_hiss} Məktubu yenidən zərfə qoydun."
+   },
+   {
+    "t": "Yeni məktub yaz: 70 yaşlı özünə",
+    "trait": {
+     "responsibility": 1
+    },
+    "do": [
+     {
+      "sx": "mektub50"
+     },
+     {
+      "schedule": {
+       "event": "sx_mektub_70",
+       "after_years": 20
+      }
+     }
+    ],
+    "r": "{sx_mektub_hiss} Sonra yeni vərəq götürdün: «70 yaşlı mənə…»"
+   }
+  ]
+ },
+ {
+  "id": "sx_mektub_70",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   65,
+   82
+  ],
+  "icon": "📮",
+  "t": "Yenə poçt. Bu dəfə zərfdəki xətt 50 yaşlı sənin xəttindir: «Əgər bunu oxuyursansa, demək hələ buradasan. Bu, özü bir hədiyyədir.» Altında 18 yaşlı arzunu bir də yazmısan: «{sx_mektub_soz}» {sx_mektub_cavab}",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Məktubu ucadan oxu",
+    "fx": {
+     "happy": 4
+    },
+    "do": [
+     {
+      "sx": "mektub70"
+     }
+    ],
+    "r": "{sx_mektub_hiss} Səsin bir yerdə titrədi, sonra güldün."
+   },
+   {
+    "t": "Pəncərənin qarşısında tək oxu",
+    "fx": {
+     "happy": 3
+    },
+    "do": [
+     {
+      "sx": "mektub70"
+     }
+    ],
+    "r": "{sx_mektub_hiss} Üç insan bir kağızda görüşdü: on səkkiz, əlli və yetmiş yaşlı sən."
+   }
+  ]
+ },
+ {
+  "id": "sx_iz_kuce",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   7,
+   90
+  ],
+  "icon": "🪧",
+  "t": "Avtobus yeni bir dayanacaqda dayandı. Sürücü elan etdi: «{sx_kecmis} küçəsi.» Lövhədə bir ad və illər var: {sx_kecmis_iller}. Bu ad sənə nədənsə qəribə dərəcədə doğma gəldi.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Burada düş, küçəni gəz",
+    "fx": {
+     "happy": 4
+    },
+    "trait": {
+     "social": 1
+    },
+    "r": "Küçənin sonunda kiçik bir lövhə var: «{sx_kecmis} — {sx_kecmis_oldu}.» Uzun müddət baxdın, sanki nəyisə xatırlamağa çalışırdın."
+   },
+   {
+    "t": "Onun haqqında oxu",
+    "fx": {
+     "smarts": 2
+    },
+    "r": "{sx_kecmis} {sx_kecmis_yas} il yaşayıbmış. Oxuduqca bir hiss güclənirdi: bu həyatı haradansa tanıyırsan."
+   }
+  ]
+ },
+ {
+  "id": "sx_iz_neve",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   7,
+   90
+  ],
+  "icon": "🏘️",
+  "t": "Qonşuluğa yeni ailə köçdü. Onların uşaqlarından biri özünü təqdim etdi: «Biz {sx_kecmis_soyad} nəslindənik. {sx_kecmis} mənim {sx_kecmis_neve} olub.» Bu adı eşidəndə içində nəsə tərpəndi.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Onu çaya dəvət et",
+    "fx": {
+     "happy": 5
+    },
+    "trait": {
+     "social": 2
+    },
+    "do": [
+     {
+      "add_person": {
+       "role": "dost",
+       "g": "any",
+       "age": "self"
+      }
+     }
+    ],
+    "r": "{new} ilə tez dil tapdınız. O, {sx_kecmis_ad} haqqında danışanda hərdən sənə elə gəlir ki, bu hekayələri artıq bilirsən."
+   },
+   {
+    "t": "Nəzakətlə salamlaş, keç",
+    "fx": {
+     "happy": 1
+    },
+    "r": "Salamlaşıb keçdin. Amma axşam o soyad yenə yadına düşdü."
+   }
+  ]
+ },
+ {
+  "id": "sx_iz_ev",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   7,
+   90
+  ],
+  "icon": "🏚️",
+  "t": "Köhnə məhəllədən keçəndə bir evin qarşısında ayaq saxladın. Qapının üstündə köhnə bir lövhə: «{sx_kecmis_soyad} ailəsi». Ev boşdur, pəncərələrdə toz.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Həyətə bax",
+    "fx": {
+     "happy": 3
+    },
+    "trait": {
+     "patience": 1
+    },
+    "r": "Həyətdə bir zamanlar kiminsə əkdiyi ağac hələ də bar verir. {sx_kecmis} bu ağacın kölgəsində yaşlanıbmış."
+   },
+   {
+    "t": "Evi al",
+    "cond": {
+     "money_gte": 60000
+    },
+    "fx": {
+     "money": -45000,
+     "happy": 8
+    },
+    "do": [
+     {
+      "add_asset": {
+       "type": "ev",
+       "t": "Köhnə ailə evi",
+       "value": 45000
+      }
+     }
+    ],
+    "r": "Sənədləri imzalayanda qəribə bir rahatlıq hiss etdin, sanki evə qayıdırdın."
+   },
+   {
+    "t": "Yoluna davam et",
+    "r": "Bir də dönüb baxdın. Pəncərədə, bəlkə də, kölgə tərpəndi."
+   }
+  ]
+ },
+ {
+  "id": "sx_iz_foto",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   7,
+   95
+  ],
+  "icon": "🖼️",
+  "t": "Köhnə əşyalar satılan dükanda bir qutu foto var. Birinin arxasında yazılıb: «{sx_kecmis}, {sx_kecmis_il}». Şəkildəki adam sanki birbaşa sənə baxır.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Satıcıdan fotonu istə",
+    "fx": {
+     "happy": 3
+    },
+    "do": [
+     {
+      "remember": {
+       "tag": "sx_kecmis",
+       "feel": 2,
+       "t": "Köhnə dükanda tapılan tanış simalı foto"
+      }
+     }
+    ],
+    "r": "Satıcı gülümsədi: «Götür, onsuz da heç kim almır.» Foto indi sənin masanın üstündədir."
+   },
+   {
+    "t": "Yerinə qoy",
+    "r": "Fotonu qutuya qaytardın. Amma o baxış səni bir neçə gün buraxmadı."
+   }
+  ]
+ },
+ {
+  "id": "sx_irs_1",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   18,
+   120
+  ],
+  "icon": "📓",
+  "t": "{sx_valideyn_gen} əşyalarını yığışdıranda köhnə bir dəftər çıxdı. Bir səhifədə onun xətti ilə yazılıb: «{sx_valideyn_qeyd}»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Dəftəri saxla",
+    "fx": {
+     "happy": 4
+    },
+    "trait": {
+     "family": 2
+    },
+    "do": [
+     {
+      "remember": {
+       "tag": "sx_irs",
+       "feel": 3,
+       "t": "Valideynin köhnə dəftərini tapdı"
+      }
+     }
+    ],
+    "r": "Dəftəri yastığının yanında saxlayırsan. Hərdən bir səhifə oxuyursan, onun səsini eşidirsən."
+   },
+   {
+    "t": "Qohumlara da oxu",
+    "fx": {
+     "happy": 5
+    },
+    "trait": {
+     "social": 1
+    },
+    "r": "Hamı susdu, sonra kimsə güldü: «Bu, tam onun sözüdür.» O axşam ev yenə doldu."
+   }
+  ]
+ },
+ {
+  "id": "sx_irs_2",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   18,
+   120
+  ],
+  "icon": "🏷️",
+  "t": "{sx_reput_t}",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Gülümsə, söhbəti davam etdir",
+    "trait": {
+     "confidence": 1
+    },
+    "do": [
+     {
+      "sx": "reput"
+     }
+    ],
+    "r": "Soyad sadəcə söz deyil. O, səndən əvvəl gəlir."
+   },
+   {
+    "t": "Valideynin haqqında daha çox soruş",
+    "fx": {
+     "smarts": 1
+    },
+    "trait": {
+     "family": 2
+    },
+    "do": [
+     {
+      "sx": "reput"
+     }
+    ],
+    "r": "Bilmədiyin bir neçə hekayə eşitdin. Evə qayıdanda {sx_valideyn_rol_l} sənə bir az daha yaxın idi."
+   }
+  ]
+ },
+ {
+  "id": "sx_irs_dost",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   18,
+   120
+  ],
+  "icon": "🫖",
+  "t": "{npc_sx_dost} — {sx_valideyn_gen} köhnə dostu — səni çayxanaya çağırdı: «{sx_valideyn_dat} söz vermişdim: ehtiyacın olsa, yanında olacam. İndi deyəsən, vaxtıdır.»",
+  "scheduled_only": true,
+  "cond": {
+   "npc_flag_alive": "sx_dost"
+  },
+  "ch": [
+   {
+    "t": "Köməyini qəbul et",
+    "fx": {
+     "money": 2500,
+     "happy": 4
+    },
+    "trait": {
+     "loyalty": 1
+    },
+    "do": [
+     {
+      "npc_rel": {
+       "sx_dost": 10
+      }
+     }
+    ],
+    "r": "Zərfi uzadanda əli titrəyirdi: «Bu, sənin üçün deyil, {sx_valideyn} üçündür.»"
+   },
+   {
+    "t": "Pulu yox, xatirələri istə",
+    "fx": {
+     "happy": 8
+    },
+    "trait": {
+     "family": 2
+    },
+    "do": [
+     {
+      "npc_rel": {
+       "sx_dost": 15
+      }
+     }
+    ],
+    "r": "Saatlarla danışdı. Valideynini heç tanımadığın tərəfdən gördün."
+   }
+  ]
+ },
+ {
+  "id": "sx_irs_dusmen",
+  "cat": "life",
+  "tone": "dramatic",
+  "age": [
+   18,
+   120
+  ],
+  "icon": "⚔️",
+  "t": "{npc_sx_dusmen} — {sx_valideyn_gen} illərlə yola getmədiyi adam — qapını döydü: «{sx_valideyn} ilə hesabımız bağlanmadı. İndi səninlə danışacağam.»",
+  "scheduled_only": true,
+  "cond": {
+   "npc_flag_alive": "sx_dusmen"
+  },
+  "ch": [
+   {
+    "t": "Barışıq təklif et",
+    "trait": {
+     "forgiveness": 3
+    },
+    "odds": [
+     {
+      "p": {
+       "of": "tr.forgiveness",
+       "div": 90
+      },
+      "fx": {
+       "happy": 6
+      },
+      "do": [
+       {
+        "npc_rel": {
+         "sx_dusmen": 35
+        }
+       }
+      ],
+      "r": "Uzun söhbətdən sonra əl sıxdınız. Köhnə kin sizin nəsildə bitdi."
+     },
+     {
+      "p": 0.5,
+      "fx": {
+       "happy": -4
+      },
+      "do": [
+       {
+        "npc_rel": {
+         "sx_dusmen": -5
+        }
+       }
+      ],
+      "r": "«Sən də ona oxşayırsan,» dedi və getdi. Qapını bağlayanda əllərin titrəyirdi."
+     }
+    ]
+   },
+   {
+    "t": "Valideyninin tərəfini saxla",
+    "fx": {
+     "happy": -5
+    },
+    "trait": {
+     "confront": 3,
+     "loyalty": 2
+    },
+    "do": [
+     {
+      "npc_rel": {
+       "sx_dusmen": -15
+      }
+     }
+    ],
+    "r": "Səsiniz bütün pilləkəni bürüdü. O, gedəndə dedi: «Bu, hələ bitməyib.»"
+   },
+   {
+    "t": "Qapını üzünə ört",
+    "fx": {
+     "happy": -2
+    },
+    "trait": {
+     "confront": -2
+    },
+    "do": [
+     {
+      "npc_rel": {
+       "sx_dusmen": -5
+      }
+     }
+    ],
+    "r": "Qapını örtdün. Köhnə hesab olduğu yerdə qaldı: nə bağlandı, nə böyüdü."
+   }
+  ]
+ },
+ {
+  "id": "sx_irs_3",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   18,
+   120
+  ],
+  "icon": "🌙",
+  "t": "Yuxuda {sx_valideyn_rol_l} gördün. Heç nə demədi, sadəcə gülümsədi, sanki deyirdi: «Düz gedirsən.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Səhər məzarı ziyarət et",
+    "fx": {
+     "happy": 6
+    },
+    "trait": {
+     "family": 2
+    },
+    "r": "Məzarın üstünə təzə gül qoydun. Külək eyni anda əsdi. Təsadüf idi, yəqin."
+   },
+   {
+    "t": "Gün boyu onun sevdiyi mahnını dinlə",
+    "fx": {
+     "happy": 4
+    },
+    "r": "Mahnı eyni idi, sən isə artıq başqa idin. Amma yenə bir yerdə ağladın."
+   }
+  ]
+ },
+ {
+  "id": "sx_irs_4",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   18,
+   120
+  ],
+  "icon": "🪞",
+  "t": "Güzgüyə baxanda bir anlıq {sx_valideyn_gen} baxışını gördün. {sx_valideyn} {sx_valideyn_yas} yaşında getmişdi. İndi sən də onun yarımçıq qoyduğu illəri yaşayırsan.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Onun yarımçıq işini bitir",
+    "fx": {
+     "happy": 6
+    },
+    "trait": {
+     "responsibility": 3
+    },
+    "r": "Onun planlarından birini tamamladın. Bitirəndə ilk dəfə ona yox, özünə təşəkkür etdin."
+   },
+   {
+    "t": "Öz yolunla get",
+    "fx": {
+     "happy": 4
+    },
+    "trait": {
+     "independence": 3
+    },
+    "r": "Onun yolu onun idi. Sənin yolun isə hələ yazılır."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_cetir",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   5,
+   7
+  ],
+  "icon": "☂️",
+  "t": "Bağçadan çıxanda yağış başladı. Yanındakı balaca uşağın çətiri yox idi, səninsə qırmızı çətirin vardı.",
+  "ch": [
+   {
+    "t": "Çətiri ikiniz üçün tut",
+    "fx": {
+     "happy": 3
+    },
+    "trait": {
+     "empathy": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_cetir",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "İkiniz də yarıya qədər isladınız, amma yol boyu güldünüz."
+   },
+   {
+    "t": "Çətiri ona ver, özün qaç",
+    "fx": {
+     "health": -1
+    },
+    "trait": {
+     "sacrifice": 3
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_cetir",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Evə su içində çatdın. Anan danlayanda gülümsəyirdin."
+   },
+   {
+    "t": "Öz yoluna get",
+    "trait": {
+     "empathy": -1
+    },
+    "r": "Evə quru çatdın. Arxaya baxmadın."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_cetir",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🏦",
+  "t": "Bankda sənədlərinə baxan menecer birdən başını qaldırdı: «Məni tanımadınız? Bağçadan çıxanda qırmızı çətirin altında məni evə aparmışdınız. O yağışı unutmamışam.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Gülüb əl sıx",
+    "fx": {
+     "happy": 6,
+     "money": 1500
+    },
+    "r": "«Faizi sizin üçün endirə bildim,» dedi. Kiçik bir yaxşılıq illər sonra geri qayıtdı."
+   },
+   {
+    "t": "Xatırlamadığını etiraf et",
+    "fx": {
+     "happy": 3,
+     "money": 1500
+    },
+    "trait": {
+     "honesty": 1
+    },
+    "r": "«Fərqi yoxdur, mən xatırlayıram,» dedi və sənədləri bir saata hazırladı."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_kitab",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   7,
+   10
+  ],
+  "icon": "📚",
+  "t": "Həyətdəki zibil qutusunun yanına kimsə köhnə kitablar qoyub. Birinin cildi dəridir, səhifələri saralıb.",
+  "ch": [
+   {
+    "t": "Ən köhnəsini evə apar",
+    "fx": {
+     "smarts": 1
+    },
+    "trait": {
+     "material": 1
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_kitab",
+       "after_years": [
+        25,
+        32
+       ]
+      }
+     }
+    ],
+    "r": "Kitabı rəfinə qoydun. Oxuya bilmədin, amma qoxusu xoşuna gəldi."
+   },
+   {
+    "t": "Hamısını məktəb kitabxanasına apar",
+    "fx": {
+     "happy": 2
+    },
+    "trait": {
+     "responsibility": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_kitab2",
+       "after_years": [
+        20,
+        30
+       ]
+      }
+     }
+    ],
+    "r": "Kitabxanaçı əllərini çırpdı: «Afərin! Gör nə xəzinə gətirmisən.»"
+   },
+   {
+    "t": "Toxunma",
+    "r": "Kitablar səhərə qədər yağışda qaldı."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_kitab",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "📜",
+  "t": "Köhnə qutuları sökəndə uşaqlıqda həyətdən götürdüyün o dəri cildli kitab çıxdı. Antikvar baxıb əlləri titrədi: «Bu, XIX əsrin nadir nəşridir. Belə nüsxədən bir neçə dənə qalıb.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Sat",
+    "fx": {
+     "money": 4000,
+     "happy": 5
+    },
+    "r": "Antikvar pulu sayanda hələ də inanmırdın: uşaq marağı illər sonra bu qədər dəyər qazanmışdı."
+   },
+   {
+    "t": "Saxla, nəsildən-nəslə qalsın",
+    "fx": {
+     "happy": 6
+    },
+    "do": [
+     {
+      "add_asset": {
+       "type": "kolleksiya",
+       "t": "Nadir kitab (XIX əsr)",
+       "value": 4000
+      }
+     }
+    ],
+    "r": "Kitab indi şüşəli rəfdə durur. Qonaqlar gələndə hekayəsini danışırsan."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_kitab2",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🏛️",
+  "t": "Köhnə məktəbindən dəvət gəldi. Kitabxananın divarında bir lövhə asılıb: «Bu kitabxananın ilk hədiyyələrini {ad} gətirmişdi.» Kitabxanaçı deyir ki, o qutudan sonra bütün məhəllə kitab gətirməyə başlayıb.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Lövhənin yanında şəkil çəkdir",
+    "fx": {
+     "happy": 8,
+     "fame": 2
+    },
+    "r": "Uşaqlar səni əhatəyə aldı. Biri soruşdu: «Siz həmin adamsınız?»"
+   },
+   {
+    "t": "Yeni kitablar bağışla",
+    "fx": {
+     "happy": 6,
+     "money": -200
+    },
+    "trait": {
+     "sacrifice": 1
+    },
+    "r": "Bu dəfə maşının baqajı dolu gəldin. Dövrə tamamlandı."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_tut",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   6,
+   9
+  ],
+  "icon": "🌱",
+  "t": "Nənən bağda bir tut tingi əkir: «Gəl, sən də torpaq tök. Bu ağac səndən də çox yaşayacaq.»",
+  "cond": {
+   "has": [
+    "nənə"
+   ]
+  },
+  "ch": [
+   {
+    "t": "Torpaq tök, su ver",
+    "fx": {
+     "happy": 3
+    },
+    "trait": {
+     "family": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_tut",
+       "after_years": [
+        28,
+        38
+       ]
+      }
+     }
+    ],
+    "r": "Əllərin palçıq içində idi. Nənən dedi: «İndi bu ağac həm də sənindir.»"
+   },
+   {
+    "t": "Qaçıb top oynamağa get",
+    "fx": {
+     "fitness": 1
+    },
+    "r": "Nənən gülümsəyib işini tək bitirdi."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_tut",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🌳",
+  "t": "Yolun köhnə bağa düşdü. Nənənin əkdiyi o tut ağacı indi damdan hündürdür, budaqları yerə qədər əyilib. Qonşu uşaqları altında tut yığır, ağızları bənövşəyi.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Bir ovuc tut dərib ye",
+    "fx": {
+     "happy": 8
+    },
+    "do": [
+     {
+      "remember": {
+       "tag": "sx_tut",
+       "feel": 4,
+       "t": "Nənəsinin əkdiyi tut ağacının altında dayandı"
+      }
+     }
+    ],
+    "r": "Dadı uşaqlığın dadı idi. Bir anlıq yanında nənənin səsini eşitdin."
+   },
+   {
+    "t": "Uşaqlara ağacın hekayəsini danış",
+    "fx": {
+     "happy": 6
+    },
+    "trait": {
+     "social": 1
+    },
+    "r": "Uşaqlar ağzıaçıq qulaq asdı. Biri dedi: «Mən də ağac əkəcəm.»"
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_yeni",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   8,
+   11
+  ],
+  "icon": "🪑",
+  "t": "Sinfə yeni bir şagird gəldi. Heç kim yanında oturmaq istəmir. O da gözlərini partaya dikib.",
+  "ch": [
+   {
+    "t": "Yanına keç, otur",
+    "fx": {
+     "happy": 2
+    },
+    "trait": {
+     "empathy": 3
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_yeni",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Tənəffüsdə ona çörəyinin yarısını verdin. O, ilk dəfə gülümsədi."
+   },
+   {
+    "t": "Uzaqdan gülümsə",
+    "trait": {
+     "empathy": 1
+    },
+    "r": "O da sənə gülümsədi. Bu, az idi, amma heç olmamaqdan yaxşı."
+   },
+   {
+    "t": "Başqaları kimi uzaq dur",
+    "trait": {
+     "empathy": -2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_yeni_x",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Hamı kimi etdin. Çətin deyildi."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_yeni",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🤝",
+  "t": "Bir iş görüşməsində qarşı tərəfin rəhbəri adını eşidib başını qaldırdı: «Sinfə yeni gələndə yanımda oturan yeganə adam sən idin.» Görüş söhbətə çevrildi.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Xatirələrdən danış",
+    "fx": {
+     "happy": 6,
+     "money": 2000
+    },
+    "r": "«Bizə sizin kimi insanlar lazımdır,» dedi. Bir həftə sonra sənə qonorarlı məsləhətçi işi təklif etdi."
+   },
+   {
+    "t": "Sadəcə gülümsə",
+    "fx": {
+     "happy": 5
+    },
+    "trait": {
+     "patience": 1
+    },
+    "r": "Bəzi yaxşılıqlar söz istəmir. O da bunu anladı."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_yeni_x",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🧊",
+  "t": "Bir tədbirdə tanımadığın biri yaxınlaşdı: «Məni tanımadın? Sinfə yeni gələndə hamı məndən uzaq durdu. Sən də.» Sonra gülümsədi: «Narahat olma, indi yaxşıyam. Sadəcə unutmamışam.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Üzr istə",
+    "fx": {
+     "happy": 3
+    },
+    "trait": {
+     "honesty": 2
+    },
+    "r": "İllərlə gecikmiş bir üzr. O, başını tərpətdi: «Qəbul olundu.» Ürəyindən bir daş götürüldü."
+   },
+   {
+    "t": "Xatırlamadığını de",
+    "fx": {
+     "happy": -4
+    },
+    "r": "«Bəli, adətən xatırlamırlar,» dedi və getdi."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_pisik",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   6,
+   10
+  ],
+  "icon": "🐈",
+  "t": "Zirzəmidən zəif bir miyovultu gəlir. Pişik balası borunun arxasında ilişib qalıb.",
+  "ch": [
+   {
+    "t": "Böyükləri çağır, birlikdə çıxarın",
+    "fx": {
+     "happy": 4
+    },
+    "trait": {
+     "empathy": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_pisik",
+       "after_years": [
+        22,
+        30
+       ]
+      }
+     }
+    ],
+    "r": "Qonşu kişi fənərlə gəldi. Pişik balası sənin qucağında sakitləşdi."
+   },
+   {
+    "t": "Özün sürünüb çıxar",
+    "fx": {
+     "health": -1,
+     "happy": 4
+    },
+    "trait": {
+     "courage": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_pisik",
+       "after_years": [
+        22,
+        30
+       ]
+      }
+     }
+    ],
+    "r": "Dizlərin cızıldı, amma bala xilas oldu. Pəncərədən kimsə alqışladı."
+   },
+   {
+    "t": "Qorxub uzaqlaş",
+    "fx": {
+     "happy": -2
+    },
+    "r": "Gecə yatanda miyovultu hələ də qulağında idi."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_pisik",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🩺",
+  "t": "Küçədə tapdığın yaralı iti baytar klinikasına gətirdin. Divarda köhnə, saralmış bir şəkil asılıb: zirzəmidən çıxarılmış pişik balası və onu qucaqlayan bir uşaq. Sən. Həkim deyir: «Bu peşəni o gün seçdim. Qonşu uşaq idim, hər şeyi pəncərədən görmüşdüm.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Şəklə yaxından bax",
+    "fx": {
+     "happy": 7
+    },
+    "r": "Uşaq üzünə baxdın və birdən o günün soyuğunu, palçıq qoxusunu xatırladın."
+   },
+   {
+    "t": "Həkimə təşəkkür et",
+    "fx": {
+     "happy": 5,
+     "money": 150
+    },
+    "trait": {
+     "empathy": 1
+    },
+    "r": "«Yox, mən sizə təşəkkür edirəm,» dedi. İt üçün pul da götürmədi."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_firildaq",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   10,
+   13
+  ],
+  "icon": "✏️",
+  "t": "Riyaziyyat yoxlamasında yanındakı sinif yoldaşın cavabları ovcuna yazıb. Müəllim sənə baxır, sanki soruşur: «Sən nəsə görmüsən?»",
+  "ch": [
+   {
+    "t": "Sus, yoldaşını satma",
+    "trait": {
+     "loyalty": 2,
+     "honesty": -1
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_susdu",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Müəllim gözlərini çəkdi. Yoldaşın tənəffüsdə sənə sakitcə «sağ ol» dedi."
+   },
+   {
+    "t": "Düzünü de",
+    "fx": {
+     "happy": -2
+    },
+    "trait": {
+     "honesty": 3
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_dedi",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Yoldaşın ikili aldı və bir ay səninlə danışmadı."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_susdu",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🗂️",
+  "t": "Sənədlərin bir idarədə ilişib qalmışdı. Masa arxasındakı rəis kağızlara baxdı, sonra sənə: «Riyaziyyat yoxlamasını xatırlayırsan? Ovcumdakı cavabları görmüşdün, susdun.» Gülümsədi. «İndi növbə məndədir.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Gülüb təşəkkür et",
+    "fx": {
+     "happy": 6
+    },
+    "r": "Sənədlər bir saata hazır oldu. Uşaqlıq sədaqəti gözlənilmədən borc kimi qaytarıldı."
+   },
+   {
+    "t": "O günü indi peşmanlıqla xatırla",
+    "fx": {
+     "happy": 3
+    },
+    "trait": {
+     "honesty": 1
+    },
+    "r": "«O gün susmaq düz idimi?» deyə soruşdun. O, çiyin çəkdi: «Mənim üçün düz idi.»"
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_dedi",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "⚖️",
+  "t": "Bir konfransda o riyaziyyat yoxlamasında müəllimə dediyin sinif yoldaşına rast gəldin. İndi tanınmış hüquqşünasdır: «O gün mənə ikili yazdılar, evdə də dava oldu. Amma ondan sonra bir dəfə də köçürmədim. Bəlkə bu peşəni sənə borcluyam.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Gülüb əl sıx",
+    "fx": {
+     "happy": 6
+    },
+    "r": "Kofe içib uşaqlığı xatırladınız. O, vizit kartını verdi: «Nə vaxt lazım olsa.»"
+   },
+   {
+    "t": "O günü yenə düz sayırsan",
+    "fx": {
+     "happy": 4
+    },
+    "trait": {
+     "honesty": 2
+    },
+    "r": "«Mən də,» dedi. İkiniz də güldünüz."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_kitabxanaci",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   11,
+   14
+  ],
+  "icon": "📖",
+  "t": "Məktəb kitabxanasının yaşlı xanımı rəfləri tək düzür, əlləri titrəyir.",
+  "ch": [
+   {
+    "t": "Tənəffüslərdə ona kömək et",
+    "fx": {
+     "smarts": 2
+    },
+    "trait": {
+     "responsibility": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_kitabxanaci",
+       "after_years": [
+        20,
+        30
+       ]
+      }
+     }
+    ],
+    "r": "Bütün ay tənəffüslərini kitabxanada keçirdin. Hər dəfə sənə bir kitab tövsiyə edirdi."
+   },
+   {
+    "t": "Kitabını götür, get",
+    "r": "O, arxandan baxıb yenə rəflərə qayıtdı."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_kitabxanaci",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🗝️",
+  "t": "Bir notarius zəng etdi: «Məktəbinizin kitabxanaçısı bir neçə il əvvəl rəhmətə gedib. Vəsiyyətində sizin adınız var: “Tənəffüslərdə mənə kömək edən o uşağa.”» Köhnə kitablarından ibarət bütöv bir kolleksiya və bir zərf.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Kitabları evə daşı",
+    "fx": {
+     "smarts": 5,
+     "happy": 5,
+     "money": 1000
+    },
+    "r": "Zərfdə 1 000 ₼ və bir qeyd vardı: «Oxumağı heç vaxt dayandırma.»"
+   },
+   {
+    "t": "Kitabları məktəbə qaytar",
+    "fx": {
+     "happy": 8
+    },
+    "trait": {
+     "sacrifice": 2
+    },
+    "r": "Kitabxanada indi onun adına bir rəf var. Pulu da məktəbə verdin."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_divar",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   12,
+   15
+  ],
+  "icon": "🧱",
+  "t": "Məktəbin arxa divarında hamı adını cızır. Əlində bir mismar var.",
+  "ch": [
+   {
+    "t": "Adını və ili cız",
+    "fx": {
+     "happy": 2
+    },
+    "trait": {
+     "risk": 1
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_divar",
+       "after_years": [
+        28,
+        38
+       ]
+      }
+     }
+    ],
+    "r": "Hərflər əyri-üyrü alındı, amma silinməyəcək qədər dərin."
+   },
+   {
+    "t": "Bir ürək və birinin baş hərfini cız",
+    "fx": {
+     "happy": 3
+    },
+    "trait": {
+     "courage": 1
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_divar2",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Kimsə görməmiş tez qaçdın. Yanaqların yanırdı."
+   },
+   {
+    "t": "Heç nə cızma",
+    "trait": {
+     "discipline": 1
+    },
+    "r": "Divara baxıb keçdin."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_divar",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "📺",
+  "t": "Xəbərlərdə köhnə məktəbin sökülməsindən danışırlar. Müxbir arxa divarı göstərir: «Bu divarda nəsillərin izləri var.» Kamera yaxınlaşır və sən öz adını görürsən: uşaq xəttin, uşaqlıq ilin.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Telefonu götür, köhnə sinif yoldaşlarına yaz",
+    "fx": {
+     "happy": 7
+    },
+    "trait": {
+     "social": 2
+    },
+    "r": "Bir saatda qrup yarandı. Gecə yarısına qədər köhnə şəkillər paylaşdınız."
+   },
+   {
+    "t": "Tək otur, ekrana bax",
+    "fx": {
+     "happy": 4
+    },
+    "r": "Divar söküləndə içində nəsə sındı. Sonra güldün: o uşaq hələ də səndədir."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_divar2",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "💘",
+  "t": "Köhnə məktəb sökülməzdən əvvəl məzunlar son dəfə yığışdı. Arxa divarda cızdığın ürək və o baş hərf hələ də yerindədir. Arxadan tanış bir səs: «Bu mənim hərfimdir, deyilmi?»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Gülüb etiraf et",
+    "fx": {
+     "happy": 8
+    },
+    "trait": {
+     "honesty": 2
+    },
+    "r": "İllər sonra gələn etiraf. İkiniz də güldünüz, sonra bir az susdunuz."
+   },
+   {
+    "t": "İnkar et",
+    "fx": {
+     "happy": 2
+    },
+    "r": "«Yox, başqasınındır,» dedin. O, gülümsədi: «Əlbəttə.»"
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_saat",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   10,
+   14
+  ],
+  "icon": "⌚",
+  "t": "Babanın köhnə qol saatı dayanıb. Qutuda kiçik bir vintaçan da var.",
+  "ch": [
+   {
+    "t": "Sök, içinə bax",
+    "fx": {
+     "smarts": 2
+    },
+    "trait": {
+     "patience": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_saat",
+       "after_years": [
+        20,
+        30
+       ]
+      }
+     }
+    ],
+    "r": "Bütün axşamı dişli çarxlarla keçirdin. Saat işləmədi, amma necə işlədiyini başa düşdün."
+   },
+   {
+    "t": "Ustaya apar",
+    "r": "Usta beş dəqiqəyə düzəltdi. Sən isə heç nə görmədin."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_saat",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "⚙️",
+  "t": "İşdə böyük bir avadanlıq dayandı. Ustalar çiyin çəkdi, sən isə qapağı açıb on dəqiqəyə düzəltdin. Hamı heyrətlə baxırdı. Hər şey o köhnə saatdan başlamışdı.",
+  "scheduled_only": true,
+  "cond": {
+   "job": true
+  },
+  "ch": [
+   {
+    "t": "Təvazökar ol",
+    "fx": {
+     "happy": 5,
+     "perf": 6
+    },
+    "r": "«Sadəcə maraqlandım,» dedin. Ertəsi gün hamı sənə «mühəndis» deyirdi."
+   },
+   {
+    "t": "Bu bacarığın üçün əlavə haqq istə",
+    "fx": {
+     "money": 800,
+     "perf": 3
+    },
+    "trait": {
+     "confidence": 2
+    },
+    "r": "Rəhbər bir az fikirləşdi, sonra imzaladı: birdəfəlik 800 ₼ mükafat."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_bazar",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   12,
+   16
+  ],
+  "icon": "🧺",
+  "t": "Bazarda yaşlı bir satıcı pulu sayanda səhv edib sənə 10 ₼ artıq qaytardı.",
+  "ch": [
+   {
+    "t": "Pulu geri qaytar",
+    "trait": {
+     "honesty": 3
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_bazar",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Kişi gözlərini qıyıb sənə baxdı, sonra cibindən bir alma çıxarıb verdi."
+   },
+   {
+    "t": "Cibinə qoy",
+    "fx": {
+     "money": 10
+    },
+    "trait": {
+     "honesty": -3
+    },
+    "r": "On manat. Yol boyu cibində ağır gəldi."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_bazar",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🏢",
+  "t": "Şəhərin tanınmış iş adamlarından biri səni ofisinə dəvət etdi. Divarda köhnə bir bazar şəkli var. «Atam o bazarda satıcı idi. Bir gün evə gəlib dedi: “Bu gün bir uşaq on manatımı qaytardı, hələ dünya batmayıb.” O uşaq sən imişsən. Atam bunu ömrü boyu danışdı.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Təklifini qəbul et",
+    "fx": {
+     "money": 3000,
+     "happy": 6
+    },
+    "r": "Kiçik bir layihə üçün sənə 3 000 ₼ köçürdü: «Bu, atamın borcudur.»"
+   },
+   {
+    "t": "Pul lazım deyil, söhbət bəsdir",
+    "fx": {
+     "happy": 8
+    },
+    "trait": {
+     "honesty": 1
+    },
+    "r": "Bir saat atası haqqında danışdı. Çıxanda ikiniz də bir az yüngülləşmişdiniz."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_top",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   9,
+   13
+  ],
+  "icon": "⚽",
+  "t": "Topun qonşunun maşınının arxa şüşəsini çilik-çilik etdi. Heç kim görmədi.",
+  "ch": [
+   {
+    "t": "Qapını döy, etiraf et",
+    "fx": {
+     "happy": -3
+    },
+    "trait": {
+     "honesty": 3,
+     "courage": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_top",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Qonşu əvvəl qışqırdı, sonra susdu: «Heç olmasa, düz adamsan.»"
+   },
+   {
+    "t": "Qaç",
+    "trait": {
+     "honesty": -2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_top2",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Qaçdın. Bir həftə o küçədən keçmədin."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_top",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🔑",
+  "t": "Köhnə qonşun, artıq çox yaşlı, sənə zəng etdi: «Səndən başqa güvəndiyim adam yoxdur. Ehtiyat açarımı kimə etibar edim? O gün şüşəni sındırıb qapımı döyən uşağa.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Açarı götür, ona baxmağa söz ver",
+    "fx": {
+     "happy": 5
+    },
+    "trait": {
+     "responsibility": 2
+    },
+    "r": "Hər həftə ona baqqaldan çörək aparırsan. O da hər dəfə o şüşənin hekayəsini danışır."
+   },
+   {
+    "t": "Nəzakətlə imtina et",
+    "fx": {
+     "happy": -2
+    },
+    "r": "«Başa düşürəm,» dedi. Səsi bir az kövrəldi."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_top2",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🪟",
+  "t": "Bir məclisdə yaşlı bir kişi uzun-uzun sənə baxdı, sonra yaxınlaşdı: «Şüşəni sən sındırmışdın, deyilmi? Çoxdandır bilirəm. Pəncərədən görmüşdüm.» Gülümsədi: «Gözləyirdim ki, gəlib deyəsən.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "İndi etiraf et, üzr istə",
+    "fx": {
+     "happy": 4
+    },
+    "trait": {
+     "honesty": 2
+    },
+    "r": "«Gec olsun, yaxşı olsun,» dedi və əlini çiyninə qoydu."
+   },
+   {
+    "t": "Şüşənin pulunu ödəməyi təklif et",
+    "fx": {
+     "money": -300,
+     "happy": 5
+    },
+    "r": "Güldü: «O pulla indi bir çörək alarsan.» Amma pulu götürüb məscidin qutusuna saldı."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_qezet",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   13,
+   16
+  ],
+  "icon": "📰",
+  "t": "Məktəbin divar qəzetinə yazı lazımdır. Mövzu: «30 ildən sonra şəhərimiz».",
+  "ch": [
+   {
+    "t": "Uçan avtobuslardan yaz",
+    "fx": {
+     "happy": 2
+    },
+    "trait": {
+     "risk": 1
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_qezet",
+       "after_years": [
+        28,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Müəllim güldü, amma yazını ən görünən yerə vurdu."
+   },
+   {
+    "t": "Ciddi yaz: parklar, təmiz dəniz",
+    "fx": {
+     "smarts": 1
+    },
+    "trait": {
+     "responsibility": 1
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_qezet",
+       "after_years": [
+        28,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Müəllim «yetkin yazıdır» dedi."
+   },
+   {
+    "t": "Yazma",
+    "r": "Qəzetdə başqasının yazısı çıxdı."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_qezet",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🎙️",
+  "t": "Bir jurnalist səni tapdı: «Məktəb arxivində uşaqlıqda yazdığınız “30 ildən sonra şəhərimiz” yazısını tapdıq. Bəzi şeylər düz çıxıb! Müsahibə verərsiniz?»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Müsahibə ver",
+    "fx": {
+     "fame": 3,
+     "happy": 5,
+     "followers": 0.1
+    },
+    "r": "Yazın yenidən çap olundu. Tanımadığın insanlar yazırdı: «Siz bunu necə bilmisiniz?»"
+   },
+   {
+    "t": "Gülüb imtina et",
+    "fx": {
+     "happy": 3
+    },
+    "r": "«Uşaq idim, təxmin etmişəm,» dedin. Amma axşam həmin yazını tapıb bir də oxudun."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_leqeb",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   11,
+   15
+  ],
+  "icon": "🗣️",
+  "t": "Sinifdə hamı bir şagirdə ləqəb qoyub gülür. O da sənə baxır.",
+  "ch": [
+   {
+    "t": "Onu müdafiə et",
+    "fx": {
+     "happy": -1
+    },
+    "trait": {
+     "courage": 3,
+     "empathy": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_leqeb",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "«Bəsdir!» dedin. Sinif susdu. Bir neçə nəfər sənə də ləqəb qoymağa çalışdı, alınmadı."
+   },
+   {
+    "t": "Sən də gül",
+    "trait": {
+     "empathy": -2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_leqeb2",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Hamı ilə birlikdə güldün. Onun baxışını isə uzun müddət unutmadın."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_leqeb",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🩻",
+  "t": "Xəstəxanada həkim kartına baxıb gülümsədi: «Məni tanıdınız? Hamı mənə ləqəb qoyanda yalnız siz “bəsdir” dediniz.» Müayinə həmişəkindən diqqətli keçdi və o, bir problemi vaxtında tapdı.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Ona təşəkkür et",
+    "fx": {
+     "health": 8,
+     "happy": 4
+    },
+    "r": "«Mən sizə borcluyam,» dedi. Müalicə vaxtında başladı."
+   },
+   {
+    "t": "Uşaqlığı xatırlayıb gül",
+    "fx": {
+     "health": 6,
+     "happy": 5
+    },
+    "r": "Kabinetdə ikiniz də güldünüz. Sonra o, ciddiləşdi: «Bu dərmanları mütləq için.»"
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_leqeb2",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🥶",
+  "t": "Yeni bir işdə qarşına çıxan rəhbər sənə soyuq gülümsədi: «Biz eyni sinifdə oxumuşuq. Mənə gülənlərin arasında sən də vardın.» Sonra işə keçdi. O gündən səninlə yalnız lazım olanı danışır.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Üzr istə",
+    "fx": {
+     "happy": -2
+    },
+    "trait": {
+     "honesty": 2
+    },
+    "r": "«Uşaq idik,» dedi. Səsi bir az yumşaldı."
+   },
+   {
+    "t": "Susub işinə bax",
+    "fx": {
+     "happy": -5,
+     "perf": -3
+    },
+    "r": "Aylar keçdi. Soyuqluq qaldı."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_quyu",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   13,
+   17
+  ],
+  "icon": "🪣",
+  "t": "Kənddə köhnə ailə həyətində quyu qazılır. Usta deyir: «Bir cüt güclü qol lazımdır.»",
+  "ch": [
+   {
+    "t": "Bütün yay qaz",
+    "fx": {
+     "fitness": 3
+    },
+    "trait": {
+     "discipline": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_quyu",
+       "after_years": [
+        28,
+        38
+       ]
+      }
+     }
+    ],
+    "r": "Ovuclarında qabar, kürəyində günəş yanığı. Avqustda quyudan ilk su çıxdı."
+   },
+   {
+    "t": "Bir gün kömək et, qaç",
+    "r": "Bir gün kifayət etdi. Qalanını usta özü qazdı."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_quyu",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "💧",
+  "t": "Bölgədə quraqlıqdır, kranlarda su kəsilib. Kənddən zəng gəldi: «O yay qazdığın quyu indi bütün məhəlləni suvarır. Qonşular ona sənin adınla deyirlər.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Kəndə get, quyunun suyundan iç",
+    "fx": {
+     "happy": 8,
+     "health": 1
+    },
+    "r": "Su soyuq və şirin idi. On beş yaşlı özünə ürəyində təşəkkür etdin."
+   },
+   {
+    "t": "Quyu üçün nasos al",
+    "fx": {
+     "happy": 7,
+     "money": -400
+    },
+    "trait": {
+     "sacrifice": 1
+    },
+    "r": "Yeni nasos quraşdırıldı. Bayramda sənə bir səbət meyvə göndərdilər."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_yayliq",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   15,
+   17
+  ],
+  "icon": "🧣",
+  "t": "Yay işindən ilk qazancını aldın. Bazarda gözəl bir yaylıq var: anan həmişə belə yaylıq istəyirdi.",
+  "cond": {
+   "has": [
+    "ana"
+   ]
+  },
+  "ch": [
+   {
+    "t": "Anana yaylığı al",
+    "fx": {
+     "happy": 3,
+     "rel": {
+      "ana": 6
+     }
+    },
+    "trait": {
+     "family": 3
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_yayliq",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     },
+     {
+      "schedule": {
+       "event": "sx_bar_yayliq_x",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Anan yaylığı bağlayıb güzgüyə baxdı. Heç nə demədi, amma gözləri doldu."
+   },
+   {
+    "t": "Özünə qulaqlıq al",
+    "fx": {
+     "happy": 3
+    },
+    "r": "Qulaqlıq yaxşı idi. Bir il sonra xarab oldu."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_yayliq",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🎁",
+  "t": "Ananın ad günündə qonaqlar gəldi. O, şkafdan köhnə, səliqəylə qatlanmış bir yaylıq çıxardı: «Bunu balam ilk qazandığı pulla almışdı. Bu qədər ildir yalnız bayramlarda bağlayıram.»",
+  "scheduled_only": true,
+  "cond": {
+   "has": [
+    "ana"
+   ]
+  },
+  "ch": [
+   {
+    "t": "Ananı qucaqla",
+    "fx": {
+     "happy": 8,
+     "rel": {
+      "ana": 8
+     }
+    },
+    "r": "Qonaqların yanında utanmadan qucaqladın. O, yaylığın ucu ilə gözlərini sildi."
+   },
+   {
+    "t": "Ona yeni bir yaylıq bağışla",
+    "fx": {
+     "happy": 6,
+     "money": -100,
+     "rel": {
+      "ana": 5
+     }
+    },
+    "r": "«Köhnəsi daha qiymətlidir,» dedi, amma yenisini də bağladı."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_yayliq_x",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🕯️",
+  "t": "Ananın əşyalarını yığışdırırsan. Ən alt rəfdə, kağıza bükülmüş: ilk qazancınla aldığın o yaylıq. Yanında onun xətti ilə bir qeyd: «Ən qiymətli hədiyyəm.»",
+  "scheduled_only": true,
+  "cond": {
+   "has_not": [
+    "ana"
+   ]
+  },
+  "ch": [
+   {
+    "t": "Yaylığı özünlə saxla",
+    "fx": {
+     "happy": 2
+    },
+    "trait": {
+     "family": 2
+    },
+    "do": [
+     {
+      "remember": {
+       "tag": "sx_yayliq",
+       "feel": 5,
+       "t": "Ananın saxladığı yaylığı tapdı"
+      }
+     }
+    ],
+    "r": "Yaylıq indi sənin çantandadır. Hərdən onun ətrini hiss edirsən."
+   },
+   {
+    "t": "Ağla",
+    "fx": {
+     "happy": -2
+    },
+    "r": "Uzun müddət rəfin qarşısında oturdun. Sonra yaylığı ehmalca yerinə qoydun."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_qumbara",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   8,
+   11
+  ],
+  "icon": "🪙",
+  "t": "Dəmir qutuya qəpiklər yığmısan. Atan zarafatla deyir: «Torpağa bas, böyüyəndə çıxarıb milyonçu olarsan.»",
+  "ch": [
+   {
+    "t": "Həyətdə basdır",
+    "fx": {
+     "happy": 2
+    },
+    "trait": {
+     "patience": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_qumbara",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Gecə fənərlə ağacın dibində quyu qazdın. Yeri yalnız sən bilirsən."
+   },
+   {
+    "t": "Qəpikləri dondurmaya xərclə",
+    "fx": {
+     "happy": 3
+    },
+    "r": "Dondurma əla idi. Milyonçu olmaq gözləyə bilər."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_qumbara",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "📦",
+  "t": "Köhnə həyətdə tikinti başlayıb. Ekskavatorçu nəsə tapıb səni çağırtdı: paslanmış bir dəmir qutu. İçində uşaqlıq qəpiklərin, oyuncaq maşın və əyri-üyrü xətlə bir qeyd: «Böyük mənə.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Sikkələri kolleksiyaçıya göstər",
+    "fx": {
+     "money": 250,
+     "happy": 5
+    },
+    "r": "Köhnə sikkələr üçün 250 ₼ verdilər. Milyonçu olmadın, amma atan bir az haqlı çıxdı."
+   },
+   {
+    "t": "Qutunu olduğu kimi saxla",
+    "fx": {
+     "happy": 8
+    },
+    "do": [
+     {
+      "remember": {
+       "tag": "sx_qumbara",
+       "feel": 3,
+       "t": "Uşaqlıqda basdırdığı qutunu tapdı"
+      }
+     }
+    ],
+    "r": "Qutu indi rəfdədir. Qeydi hər oxuyanda gülümsəyirsən."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_kometa",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   11,
+   15
+  ],
+  "icon": "🔭",
+  "t": "Məktəbdə astronomiya dərnəyi açılır. Müəllim deyir: «Otuz ilə yaxın sonra göydə nadir bir kometa görünəcək. Siz onu artıq böyük adam kimi görəcəksiniz.»",
+  "ch": [
+   {
+    "t": "Dərnəyə yazıl",
+    "fx": {
+     "smarts": 2,
+     "tal": {
+      "science": 3
+     }
+    },
+    "trait": {
+     "discipline": 1
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_kometa",
+       "after_years": [
+        27,
+        31
+       ]
+      }
+     }
+    ],
+    "r": "Hər cümə axşamı damda teleskop başında. Ulduzların adlarını əzbərlədin."
+   },
+   {
+    "t": "Futbola get",
+    "fx": {
+     "fitness": 1
+    },
+    "r": "Ulduzlar gözləyə bilər, matç isə yox."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_kometa",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "☄️",
+  "t": "Xəbərlərdə deyirlər: bu gecə kometa görünəcək, növbəti dəfə yüz illərdən sonra. Damın üstünə çıxdın. Göydə solğun, uzun quyruqlu bir işıq… Dərnək müəllimi düz demişdi.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Tək bax",
+    "fx": {
+     "happy": 6
+    },
+    "do": [
+     {
+      "remember": {
+       "tag": "sx_kometa",
+       "feel": 4,
+       "t": "Uşaqlıqda gözlədiyi kometanı gördü"
+      }
+     }
+    ],
+    "r": "Bir neçə dəqiqə nəfəs almadın. Sonra uşaq kimi gülümsədin."
+   },
+   {
+    "t": "Bütün evdəkiləri dama çağır",
+    "fx": {
+     "happy": 8
+    },
+    "trait": {
+     "family": 1
+    },
+    "r": "Hamı yorğanlara bürünüb göyə baxdı. Kometanın hekayəsini sən danışdın."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_skamya",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   9,
+   12
+  ],
+  "icon": "🪑",
+  "t": "Ən yaxın dostunla parkdakı skamyada oturmusunuz. O deyir: «Gəl söz verək: qırx yaşımızda, eyni gün bu skamyada görüşək.»",
+  "ch": [
+   {
+    "t": "Söz ver, çeçələ barmaqlarını birləşdir",
+    "fx": {
+     "happy": 3
+    },
+    "trait": {
+     "loyalty": 3
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_skamya",
+       "after_years": [
+        28,
+        31
+       ]
+      }
+     }
+    ],
+    "r": "Skamyanın altına tarixi cızdınız. Söz sözdür."
+   },
+   {
+    "t": "Gülüb keç",
+    "fx": {
+     "happy": 2
+    },
+    "r": "«Qırx yaş? O qədər yaşayacağıq?» dedin, ikiniz də güldünüz."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_skamya",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   30,
+   50
+  ],
+  "icon": "🌆",
+  "t": "Bu gün o gündür. Uşaqlıqda verilmiş söz yadına düşdü: parkdakı skamya, qırx yaş.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Get və gözlə",
+    "trait": {
+     "loyalty": 2
+    },
+    "odds": [
+     {
+      "p": 0.55,
+      "fx": {
+       "happy": 12
+      },
+      "do": [
+       {
+        "add_person": {
+         "role": "dost",
+         "g": "any",
+         "age": "self"
+        }
+       }
+      ],
+      "r": "Yarım saat sonra uzaqdan tanış bir yeriş gördün. Saçları ağarıb, amma gülüşü eynidir: «Bilirdim ki, gələcəksən.» Hava qaralana qədər danışdınız. {new} yenidən həyatındadır."
+     },
+     {
+      "p": 0.45,
+      "fx": {
+       "happy": -2
+      },
+      "r": "Hava qaralana qədər gözlədin. Gəlmədi. Evə qayıdanda bir az kədərli, bir az da qürurlu idin: sən sözünü tutdun."
+     }
+    ]
+   },
+   {
+    "t": "Getmə, keçmişdə qalsın",
+    "fx": {
+     "happy": -2
+    },
+    "r": "Axşam bir anlıq o skamyanı düşündün. Bəlkə o da səni düşünürdü."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_muellime",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   16,
+   17
+  ],
+  "icon": "🔔",
+  "t": "Son zəng. Hamı müəllimlərlə şəkil çəkdirir. Bir müəllim isə küncdə tək dayanıb: illərlə səni ən çox danlayan, amma ən çox öyrədən müəllim.",
+  "ch": [
+   {
+    "t": "Ona təşəkkür məktubu yaz",
+    "fx": {
+     "happy": 3
+    },
+    "trait": {
+     "empathy": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_muellime",
+       "after_years": [
+        22,
+        30
+       ]
+      }
+     }
+    ],
+    "r": "Məktubu oxuyub heç nə demədi. Sadəcə eynəyini çıxarıb sildi."
+   },
+   {
+    "t": "Şəkil çəkdir və get",
+    "r": "Şəkil yaxşı çıxdı. O isə yenə küncdə qaldı."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_muellime",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "📨",
+  "t": "Qapı döyüldü. Gənc bir adam dedi: «Mən sizin köhnə müəlliminizin nəvəsiyəm. Keçən ay rəhmətə getdi. Əşyalarının arasında sizin məktubunuz vardı. Zərfin üstünə yazmışdı: “Ən dəyərli mükafatım”.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Məktubu geri al",
+    "fx": {
+     "happy": 4
+    },
+    "do": [
+     {
+      "remember": {
+       "tag": "sx_muellim",
+       "feel": 4,
+       "t": "Müəlliminin saxladığı təşəkkür məktubunu geri aldı"
+      }
+     }
+    ],
+    "r": "Öz uşaq xəttini oxuyanda boğazın düyünləndi."
+   },
+   {
+    "t": "Nəvəyə qal desin, saxlasın",
+    "fx": {
+     "happy": 4
+    },
+    "trait": {
+     "empathy": 2
+    },
+    "r": "«Bu, onun mükafatı idi. Qoy ailədə qalsın,» dedin. Gənc adam başını tərpətdi."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_sahmat",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   6,
+   9
+  ],
+  "icon": "♟️",
+  "t": "Qonşu qoca hər axşam həyətdə tək şahmat oynayır. Səni görüb fiqurları düzür: «Öyrədim?»",
+  "ch": [
+   {
+    "t": "Otur, öyrən",
+    "fx": {
+     "smarts": 3
+    },
+    "trait": {
+     "patience": 2
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_sahmat",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Bütün payızı onunla oynadın. Bir dəfə də udmadın, amma hər dəfə daha gec uduzdun."
+   },
+   {
+    "t": "Qaçıb oynamağa get",
+    "r": "Qoca fiqurları yenidən özü üçün düzdü."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_sahmat",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🏆",
+  "t": "Şəhər parkında həvəskar şahmat turniri keçirilir, bir oyunçu çatmır. Səni dəvət edirlər. Qonşu qocanın öyrətdiyi açılışı oynayırsan və… birinci yerə çıxırsan.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Kuboku qaldır",
+    "fx": {
+     "happy": 8,
+     "smarts": 2
+    },
+    "r": "Kuboku evə gətirəndə ilk fikrin o qoca oldu: hər axşam tək oynayan, sənə vaxt ayıran qoca."
+   },
+   {
+    "t": "Kuboku həyətdəki uşaqlara göstər",
+    "fx": {
+     "happy": 9
+    },
+    "trait": {
+     "empathy": 2
+    },
+    "r": "Ertəsi gün həyətdə üç uşaq şahmat taxtası başında idi. Sən isə fiqurları düzürdün: «Öyrədim?»"
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_cuzdan",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   8,
+   12
+  ],
+  "icon": "👛",
+  "t": "Yolda içi pul dolu bir pul kisəsi tapdın. İçində şəxsiyyət vəsiqəsi də var.",
+  "ch": [
+   {
+    "t": "Ünvana apar",
+    "fx": {
+     "happy": 3
+    },
+    "trait": {
+     "honesty": 3
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_cuzdan",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Qapını yaşlı bir qadın açdı. Əllərin titrəyənə qədər sənə dua etdi."
+   },
+   {
+    "t": "Polisə təhvil ver",
+    "fx": {
+     "happy": 2
+    },
+    "trait": {
+     "honesty": 2,
+     "responsibility": 1
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_cuzdan",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "Polis rəisi sənin adını dəftərə yazdı: «Belə uşaqlar az olur.»"
+   },
+   {
+    "t": "Pulu götür, kisəni at",
+    "fx": {
+     "money": 20
+    },
+    "trait": {
+     "honesty": -4
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_cuzdan2",
+       "after_years": [
+        25,
+        35
+       ]
+      }
+     }
+    ],
+    "r": "İyirmi manat. Kisəni kanala atdın. Vəsiqədəki üz isə gecələr yadına düşdü."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_cuzdan",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "🙏",
+  "t": "Bir kişi səni küçədə saxladı: «Siz o pul kisəsini qaytaran uşaqsınız, deyilmi? O pul anamın əməliyyatı üçün idi. Anam sağ qaldı, ömrü boyu sizin üçün dua etdi.»",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Onu qucaqla",
+    "fx": {
+     "happy": 10
+    },
+    "r": "Küçənin ortasında iki yad adam qucaqlaşdı. Bir uşaq qərarı bir ananın ömrünü uzatmışdı."
+   },
+   {
+    "t": "Utanıb «hər kəs belə edərdi» de",
+    "fx": {
+     "happy": 7
+    },
+    "trait": {
+     "empathy": 1
+    },
+    "r": "«Yox, hər kəs etməzdi,» dedi. Vizit kartını verdi: «Nə lazım olsa, deyin.»"
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_cuzdan2",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "📺",
+  "t": "Televizorda yaşlı bir kişi danışırdı: «Çox illər əvvəl pul kisəmi itirmişdim. Pulu oğlumun dərmanı üçün yığmışdım…» Kisənin şəkli göstəriləndə ürəyin dayandı: onu sən tapmışdın.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Ona anonim pul göndər",
+    "fx": {
+     "money": -500,
+     "happy": 2
+    },
+    "trait": {
+     "honesty": 2
+    },
+    "r": "500 ₼ köçürdün, adını yazmadan. Ağırlıq azaldı, amma tam getmədi."
+   },
+   {
+    "t": "Kanalı dəyiş",
+    "fx": {
+     "happy": -6
+    },
+    "r": "Kanalı dəyişdin. Gecə yuxun qaçdı."
+   }
+  ]
+ },
+ {
+  "id": "sx_tx_ulduz",
+  "cat": "life",
+  "tone": "everyday",
+  "age": [
+   14,
+   17
+  ],
+  "icon": "🌠",
+  "t": "Gecə dəniz kənarında oturmusan. Birdən göydən bir ulduz axdı.",
+  "ch": [
+   {
+    "t": "Arzu tut: «Bir gün dənizin o tayını görüm»",
+    "fx": {
+     "happy": 2
+    },
+    "trait": {
+     "risk": 1
+    },
+    "do": [
+     {
+      "schedule": {
+       "event": "sx_bar_ulduz",
+       "after_years": [
+        20,
+        30
+       ]
+      }
+     }
+    ],
+    "r": "Arzunu kağıza yazıb dəftərinin arasına qoydun ki, unutmayasan."
+   },
+   {
+    "t": "Telefonu çıxarıb şəkil çəkməyə tələs",
+    "r": "Şəkil qaranlıq çıxdı. Ulduz isə çoxdan sönmüşdü."
+   }
+  ]
+ },
+ {
+  "id": "sx_bar_ulduz",
+  "cat": "life",
+  "tone": "rare",
+  "age": [
+   20,
+   80
+  ],
+  "icon": "✈️",
+  "t": "Köhnə dəftərdən on beş yaşında yazdığın bir kağız düşdü: «Bir gün dənizin o tayını görəcəm.» Gülümsədin. Hələ də görməmisən.",
+  "scheduled_only": true,
+  "ch": [
+   {
+    "t": "Bilet al, dənizin o tayına uç",
+    "cond": {
+     "money_gte": 1500
+    },
+    "fx": {
+     "money": -1200,
+     "happy": 10
+    },
+    "trait": {
+     "risk": 1
+    },
+    "r": "Bir həftəlik səfər. Sahildə dayanıb bu tərəfə baxdın: haradasa bir yeniyetmə ulduz gözləyirdi."
+   },
+   {
+    "t": "Kağızı yenə dəftərə qoy",
+    "fx": {
+     "happy": -2
+    },
+    "r": "«Bir gün,» dedin yenə. Kağız gözləməyə öyrəşib."
+   }
+  ]
+ }
+]

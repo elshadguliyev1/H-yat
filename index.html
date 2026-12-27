@@ -44,6 +44,7 @@
 <script src="js/motion.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/meta.js"></script>
+<script src="js/surprise.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -51,6 +52,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const app = $("#app");
 let tab = "life";
+// read-only window into page state for js/motion.js (no eval)
+globalThis.heyatGet = n => ({ P: () => P, tab: () => tab, Cal: () => Cal, STAT_KEYS: () => STAT_KEYS, fmtMoney: () => fmtMoney, MAJOR_RX: () => MAJOR_RX, GOOD_RX: () => GOOD_RX, BAD_RX: () => BAD_RX })[n]?.();
 function toast(t, ms = 2400) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, ms); }
 
 // ---------- avatar ----------
@@ -186,6 +189,7 @@ function renderGame() {
   Motion.game();
   if (dueEvents().length && !$(".modal")) showNextEvent();
   Meta.afterRender();
+  else if (!$(".modal") && typeof surpriseCalendarUI === "function") surpriseCalendarUI(); // real-date holidays (js/surprise.js)
 }
 const MAJOR_RX = /evlən|toy|doğuldu|dünyaya gəl|vəfat|rəhmət|dünyasını dəyiş|öldü|diplom|qəbul olun|məzun|həbs|azadlığa|çempion|medal|boşan|nişan|işə qəbul|vəzifə|təqaüdə|prezident|seçildi|💍|👶|🎓|🏆|⚰️|🕯️/i;
 const BAD_RX = /xəstə|itir|ağla|mübahisə|kədər|qəza|zədə|borc|cərimə|həbs|ayrıl|boşan|vəfat|öldü|rəhmət|xəyanət|😢|💔/i;
@@ -915,6 +919,7 @@ function renderEnd() {
     ${P.flags.prezident != null && P.ctry ? `<div class="card small" style="text-align:left;margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">🏛️ Prezidentlik</h3><div>${P.pres.ended ? `${P.pres.years} il ölkəni idarə etdi, ${P.pres.term} müddət. Sonu: ${esc(P.pres.reason || "")}.` : "Vəzifədə dünyasını dəyişdi. Ölkə matəm elan etdi."}</div><div class="muted">Son göstəricilər: dəstək ${P.ctry.approval}%, iqtisadiyyat ${P.ctry.econ}, ordu ${P.ctry.army}, korrupsiya ${P.ctry.corruption}, ehtiyat fondu ${P.ctry.fund} mlrd ₼.</div></div>` : ""}
     ${(P.careerHist || []).length ? `<div class="card small" style="text-align:left;margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:6px">Karyera yolu</h3>${P.careerHist.filter(h => h.kind !== "end").slice(-8).map(h => `<div>${h.age} yaş · ${esc(h.text)}</div>`).join("")}</div>` : ""}
     ${Meta.endHtml()}
+    ${typeof surpriseEndHtml === "function" ? surpriseEndHtml() : ""}
     <button class="btn" id="book" style="width:100%;margin-bottom:8px">📖 Həyat kitabını oxu</button>
     ${(() => { const S = soulReport(); return `<div class="card" style="text-align:left;margin-bottom:12px"><h3 style="font-size:18px;margin-bottom:6px">Sən necə insan idin?</h3><p style="margin:4px 0"><b>${esc(S.archetype.n)}.</b> ${esc(S.archetype.t)}</p><p class="small muted" style="margin:8px 0 0">Tam portret “Həyat kitabı”nın sonundadır.</p><p style="margin:12px 0 0;font-style:italic;text-align:center">“${esc(S.question)}”</p></div>`; })()}
     <button class="btn ghost" id="again" style="width:100%">Yeni həyat başlat 🌱</button>
@@ -922,6 +927,7 @@ function renderEnd() {
   Motion.end();
   $("#again").onclick = () => { P.endSeen = true; save(true); renderCreate(); };
   $("#book").onclick = bookReader;
+  if (typeof surpriseEndBind === "function") surpriseEndBind(() => { tab = "life"; renderGame(); window.scrollTo({ top: 0 }); });
   $("#story").onclick = () => { const x = sheet(`<h3 style="margin-bottom:10px">Həyat hekayəsi</h3>${P.log.map(y => `<div class="yr"><h3>${y.age} yaş</h3>${y.items.map(t => `<p>${esc(t)}</p>`).join("")}</div>`).join("")}<button class="btn close">Bağla</button>`); x.el.querySelector(".close").onclick = x.close; };
 }
 
@@ -952,6 +958,7 @@ function bookReader() {
       <h4>Profil (şərti)</h4><div class="bk-bal">${S.scores.map(([t, v]) => `<span>${esc(t)}</span><i><b style="width:${v}%"></b></i><span>${v}</span>`).join("")}</div>
       <p class="bk-lesson">“${esc(S.question)}”</p></section>`; })()}
     ${Meta.bookHtml()}
+    ${typeof surpriseBookHtml === "function" ? surpriseBookHtml() : ""}
     <section class="bk-an"><h3>Başqa cür yaşasaydım?</h3><p class="small">Bunlar baş verməyib. Sadəcə seçimlərin başqa olsaydı, açıla biləcək yollardır.</p><div class="bk-what">${whatIf().map(w => `<div><b>${esc(w.t)}</b>${esc(w.d)}</div>`).join("")}</div></section>
     <button class="btn close" style="width:100%">Kitabı bağla</button></div>`);
   s.el.querySelector(".close").onclick = s.close;
@@ -960,7 +967,7 @@ function bookReader() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {
@@ -969,6 +976,7 @@ const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.jso
     const errs = Interp.validate(lists); if (errs.length) console.warn("Hadisə kitabxanasında xəta:", errs);
     await DB.open();
     await Meta.load(); // achievements, goals, daily event, tutorial (js/meta.js)
+    if (typeof surpriseArchive === "function") surpriseArchive(await DB.listArchive().catch(() => [])); // past lives leave traces (js/surprise.js)
     const imported = await DB.importLegacy(migrateLife);
     const active = imported || await DB.getMeta("active");
     if (active) { await loadLife(active); if (P && P.alive) { renderGame(); return; } if (P && !P.endSeen) { renderEnd(); return; } P = null; }

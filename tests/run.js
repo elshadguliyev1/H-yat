@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json"];
+const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 for (const f of ["data/rules.json", "data/careers.json", "data/achievements.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
@@ -17,7 +17,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     globalThis.LISTS = [${EVENT_FILES.map(read).join(",")}];
@@ -950,6 +950,147 @@ test("meta: köhnə yaddaşda meta yoxdursa çökmür; bələdçi bir dəfə; m�
   M.claimDaily(0, new Date(2026, 0, 20)); eq(M.store.daily.streak, 1, "buraxılan gün zənciri qırmadı");
 });
 
+// ---------- surprise systems (js/surprise.js, data/events/surprise.json) ----------
+const BAD_TXT = /\{[^}]+\}|undefined|NaN|null|(^|\s)\?(\s|$)/;
+const cleanTxt = (list, where) => { for (const t of list) ok(t && !BAD_TXT.test(t), `${where}: pis mətn: ${t}`); };
+const sxSeen = (fn) => (e) => fn(e.id);
+
+test("sürpriz 1 — başqa yol: eyni seed, bir qərar tərsinə; real həyat toxunulmaz qalır", () => {
+  let applied = 0, n = 0;
+  const ref = strip(S.playLife("Rəna", "q", "hekim", 4242));
+  for (let s = 0; s < 14; s++) {
+    const L = S.playLife(s % 2 ? "Tural" : "Leyla", s % 2 ? "k" : "q", "polis", 8800 + s);
+    const before = JSON.stringify(L);
+    const a = S.sxAltLife();
+    ok(S.P === L, "real P geri qaytarılmadı");
+    ok(!S.save.off, "save.off açıq qaldı");
+    const after = JSON.parse(JSON.stringify(L)); delete after.sx.alt;
+    const b0 = JSON.parse(before); delete b0.sx.alt;
+    eq(JSON.stringify(after), JSON.stringify(b0), "real həyat dəyişdi");
+    if (!a) continue;
+    n++; if (a.pivot) applied++;
+    ok(a.alt.age >= 5 && a.alt.name === L.name, "alternativ həyat düzgün deyil");
+    const story = S.sxAltStory(a); ok(story.length >= 4, "hekayə qısadır"); cleanTxt(story, "başqa yol");
+    delete L.sx.alt; const a2 = S.sxAltLife(); eq(JSON.stringify(a2), JSON.stringify(a), "eyni seed — eyni alternativ");
+  }
+  ok(n >= 12 && applied >= n * 0.6, `qərar çevrilmədi: ${applied}/${n}`);
+  eq(strip(S.playLife("Rəna", "q", "hekim", 4242)), ref, "simulyasiya qlobal vəziyyəti pozdu");
+  console.log(`      (${n} həyatdan ${applied}-də qərar tərsinə çevrildi)`);
+});
+
+test("sürpriz 2 — gecikmiş toxumlar: 20+ adi seçim 5–17 yaşda, nəticə 20–40 il sonra xəbərdarlıqsız", () => {
+  const lib = S.Interp.lib, seeds = lib.filter(e => /^sx_tx_/.test(e.id));
+  ok(seeds.length >= 20, "toxum azdır: " + seeds.length);
+  for (const e of seeds) {
+    ok(e.age[0] >= 5 && e.age[1] <= 17 && e.tone === "everyday" && !e.teaser, e.id + ": yaş/ton");
+    const sc = e.ch.flatMap(c => (c.do || []).filter(d => d.schedule).map(d => d.schedule));
+    ok(sc.length, e.id + ": planlanan nəticə yoxdur");
+    for (const x of sc) { const f = S.Interp.byId(x.event); ok(f && f.scheduled_only && !f.teaser, x.event); ok(x.after_years[0] >= 20 && x.after_years[1] <= 40, e.id + ": 20–40 il"); }
+  }
+  let planted = 0, fruits = 0;
+  for (let s = 0; s < 60; s++) {
+    const at = {};
+    S.playLife("X", s % 2 ? "k" : "q", "muellim", 9100 + s, 90, (e) => { if (/^sx_tx_/.test(e.id)) { planted++; at.seed = at.seed ?? S.P.age; } if (/^sx_bar_/.test(e.id)) { fruits++; ok(at.seed == null || S.P.age - at.seed >= 18, "nəticə tez gəldi: " + e.id); } });
+  }
+  ok(planted > 60 && fruits > planted * 0.3, `toxum ${planted}, bəhrə ${fruits}`);
+  console.log(`      (60 həyat: ${planted} toxum əkildi, ${fruits} bəhrə verdi)`);
+});
+
+test("sürpriz 3 — övladla davam: ad, yaş, soyad, miras, reputasiya, köhnə dost/düşmən, xatirələr", () => {
+  let done = 0, mem = 0;
+  for (let s = 0; s < 120 && done < 8; s++) {
+    const par = S.playLife("Vüqar", s % 2 ? "k" : "q", "biznes", 12000 + s);
+    const kid = S.sxHeirs()[0]; if (!kid) continue;
+    const fam = par.fam, E = S.estate(), pid = par.id;
+    S.sxContinueAs(kid.id);
+    const P = S.P; done++;
+    ok(P.id !== pid && P.name === kid.name && P.g === kid.g && P.age === kid.age, "övladın kimliyi");
+    eq(S.Cal.yearsBetween(P.birth, P.day), P.age, "təqvim yaşı");
+    eq(P.fam, fam, "soyad keçmədi");
+    ok(P.money >= 0 && (E.total <= 0 || P.money + P.assets.reduce((a, x) => a + x.value, 0) > 0 || !E.heirs.length), "miras");
+    ok(P.people.some(p => (p.role === "ana" || p.role === "ata") && !p.alive && p.name === par.name), "valideyn ailə ağacında yoxdur");
+    ok(P.sx.parent && ["good", "mid", "bad"].includes(P.sx.parent.rep) && P.sx.heir, "reputasiya");
+    ok(P.sched.some(x => x.event === "sx_irs_1") && P.sched.some(x => x.event === "sx_sirr_1"), "xatirə/sirr planı yoxdur");
+    while (P.alive && P.age < 130 && S.P === P) S.playYear((e, text) => { if (/^sx_irs_/.test(e.id)) { mem++; cleanTxt([text], e.id); } });
+    ok(!S.P.alive, "varis həyatı bitmədi");
+  }
+  ok(done >= 5, "yetkin övladlı həyat tapılmadı: " + done);
+  ok(mem >= done * 2, "valideyn haqqında xatirə gəlmədi: " + mem);
+  console.log(`      (${done} varis həyatı, ${mem} valideyn xatirəsi)`);
+});
+
+test("sürpriz 4 — keçmiş həyatların izləri: arxivdən küçə, nəvə, köhnə ev, foto; arxivsiz təhlükəsiz", () => {
+  S.surpriseArchive([]);
+  S.newLife("Arxivsiz", "k", "Bakı", "polis", 31337); ok(!S.P.sx.past, "boş arxivdə iz olmamalıdır");
+  const arch = [{ id: "A1", name: "Səməd Rzayev", g: "k", age: 81, became: "Xalq artisti", city: "Gəncə", kids: 0, followers: 50000, money: 90000, birth: S.Cal.fromYMD(1931, 4, 2), deathDay: S.Cal.fromYMD(2012, 9, 1) },
+    { id: "A2", name: "Gülnar Əliyeva", g: "q", age: 70, became: "Müəllim", city: "Bakı", kids: 2, followers: 0, money: 20000, birth: S.Cal.fromYMD(1940, 1, 5), deathDay: S.Cal.fromYMD(2010, 1, 9) },
+    { id: "A3", name: "Fuad Quliyev", g: "k", age: 64, became: "Satıcı", city: "Bakı", kids: 0, followers: 0, money: 5000 }];
+  S.surpriseArchive(arch);
+  const kinds = {}; let shown = 0;
+  for (let s = 0; s < 30; s++) {
+    S.playLife("İz", s % 2 ? "k" : "q", "muellim", 15000 + s, 60, (e, text) => { if (/^sx_iz_/.test(e.id)) { shown++; kinds[e.id] = (kinds[e.id] || 0) + 1; cleanTxt([text], e.id); ok(text.includes(S.P.sx.past.first) || text.includes(S.P.sx.past.last), "ad yoxdur"); } });
+    ok(S.P.sx.past && arch.some(a => a.id === S.P.sx.past.id), "keçmiş həyat seçilmədi");
+  }
+  S.surpriseArchive([]);
+  ok(shown >= 25 && Object.keys(kinds).length >= 3, "izlər görünmür: " + JSON.stringify(kinds));
+  console.log(`      (30 həyat: ${JSON.stringify(kinds)})`);
+});
+
+test("sürpriz 5 — ömür boyu sirr: 6 iz, kimlik yalnız ölümdə açılır", () => {
+  let full = 0, n = 0; const types = {};
+  for (let s = 0; s < 40; s++) {
+    let seen = 0;
+    const L = S.playLife("Sirr", s % 2 ? "k" : "q", "aktyor", 17000 + s, 130, (e, text) => { if (/^sx_sirr_/.test(e.id)) { seen++; cleanTxt([text], e.id); ok(!new RegExp("(^|[^\\p{L}])" + L0name() + "([^\\p{L}]|$)", "u").test(text), "kimlik vaxtından əvvəl açıldı"); } });
+    function L0name() { return S.P.sx.secret.name; }
+    eq(L.sx.clues, seen, "iz sayı");
+    if (L.age >= 60) { n++; if (seen >= 5) full++; }
+    const r = S.sxReveal();
+    if (seen) { ok(r && r.lines.length >= 2 && r.lines[0].includes(L.sx.secret.name), "açılış yoxdur"); cleanTxt(r.lines, "sirr"); types[r.title] = (types[r.title] || 0) + 1; } else ok(!r, "iz olmadan açılış");
+  }
+  ok(n && full >= n * 0.7, `uzun həyatlarda iz azdır: ${full}/${n}`);
+  ok(Object.keys(types).length >= 4, "sirr variantları: " + JSON.stringify(types));
+  console.log(`      (${JSON.stringify(types)}; 60+ yaşayan ${n} həyatdan ${full}-də 5–6 iz)`);
+});
+
+test("sürpriz 6 — gələcəyə məktub: 18 yaşda yazılır, 50 yaşda gəlir və həyatla müqayisə olunur", () => {
+  let wrote = 0, came = 0, at50 = 0;
+  for (let s = 0; s < 40; s++) {
+    const L = S.playLife("Məktub", s % 2 ? "k" : "q", "hekim", 19000 + s, 70, (e, text, c) => {
+      if (e.id === "sx_mektub_18") ok(S.P.age >= 17 && S.P.age <= 23, "18 yaş: " + S.P.age);
+      if (e.id === "sx_mektub_50") { came++; ok(S.P.age >= 49 && S.P.age <= 53, "50 yaş: " + S.P.age); ok(/gerçəkləşib|başqa bir həyat/.test(text), "müqayisə yoxdur: " + text); cleanTxt([text], e.id); }
+    });
+    if (L.sx.letter) wrote++;
+    if (L.age >= 54 && L.sx.letter) { at50++; ok(["yes", "part", "no"].includes(L.sx.letter.at50), "50 yaşda nəticə yazılmadı"); cleanTxt(S.sxLetterLines(), "məktub"); }
+  }
+  ok(wrote >= 30 && came >= at50 && at50 >= 15, `yazılan ${wrote}, gələn ${came}`);
+});
+
+test("sürpriz 7 — kitabı başqaları yazır: övladın sevgisi və ən pis münasibətin kini", () => {
+  let both = 0;
+  for (let s = 0; s < 30; s++) {
+    S.playLife("Kitab", s % 2 ? "k" : "q", "biznes", 21000 + s);
+    const o = S.sxOthers(); ok(o.length >= 1, "versiya yoxdur");
+    for (const x of o) { ok(x.text.length >= 3, "qısa"); cleanTxt([x.title, ...x.text], "kitab " + x.tone); }
+    if (o.some(x => x.tone === "love") && o.some(x => x.tone === "grudge")) both++;
+    if (S.P.people.some(p => p.role === "uşaq" && p.age >= 6)) ok(/gözü ilə: «(Atam|Anam)»/.test(o[0].title), "övladın versiyası birinci deyil");
+  }
+  ok(both >= 25, "iki versiya: " + both);
+});
+
+test("sürpriz 8 — real təqvim: Novruz, Yeni il, ad günü (deterministik, ildə bir dəfə)", () => {
+  S.newLife("Bahar", "q", "Bakı", "muellim", 555, { y: 1996, m: 3, d: 21 });
+  eq(S.sxCalendar(new Date(2027, 5, 10)).length, 0, "adi gün");
+  const k = S.sxCalendar(new Date(2027, 2, 21)).map(x => x.k).sort().join(",");
+  eq(k, "adgunu,novruz", "Novruz + ad günü");
+  eq(S.sxCalendar(new Date(2027, 2, 21))[0].text, S.sxCalendar(new Date(2027, 2, 21))[0].text, "mətn deterministik");
+  const h0 = S.P.st.happy, r0 = S.P.rng, got = S.sxCalendarApply(new Date(2027, 2, 21));
+  eq(got.length, 2); ok(S.P.st.happy > h0, "təsiri yoxdur"); eq(S.P.rng, r0, "təqvim R() işlətməməlidir");
+  eq(S.sxCalendarApply(new Date(2027, 2, 21)).length, 0, "ikinci dəfə tətbiq olundu");
+  eq(S.sxCalendarApply(new Date(2026, 11, 31)).length, 1, "Yeni il gecəsi");
+  eq(S.sxCalendarApply(new Date(2027, 0, 1)).length, 0, "Yeni il iki dəfə sayıldı");
+  eq(S.sxCalendarApply(new Date(2028, 2, 20)).length, 1, "gələn ilin Novruzu");
+  cleanTxt(got.map(x => x.text), "təqvim");
+});
 test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   const tone = { everyday: 0, dramatic: 0, rare: 0 }, seen = new Set(); let ages = 0, money = [], dream = 0, kidSerious = 0, kidAll = 0, kidArcs = 0, jailedLives = 0, early = 0; const careers = {};
   const dreams = ["polis", "hekim", "futbolcu", "mugenni", "muellim", "proqramci", "biznes", "aktyor"];

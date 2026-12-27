@@ -12,7 +12,7 @@ const Motion = (() => {
   const wait = (ms, fn) => (DOM ? setTimeout(fn, ms) : fn());
   const $ = s => (DOM ? document.querySelector(s) : null);
   const $$ = (s, root) => (DOM ? [...(root || document).querySelectorAll(s)] : []);
-  const g = name => { try { return eval(name); } catch (e) { return undefined; } }; // reads the page's top-level lets/consts (P, tab, …)
+  const g = name => { try { return typeof globalThis.heyatGet === "function" ? globalThis.heyatGet(name) : undefined; } catch (e) { return undefined; } }; // read-only access to page state (P, tab, …) without eval
   const anim = (el, frames, opts) => (el && el.animate ? el.animate(frames, Object.assign({ fill: "both", easing: "cubic-bezier(.2,.8,.2,1)" }, opts)) : null);
   const easeOut = t => 1 - Math.pow(1 - t, 3);
 

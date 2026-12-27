@@ -90,6 +90,7 @@ function newLife(name, gender, city, dream, seed, bdate) {
   log(`${name} ${city} şəhərində doğuldu. Anası ${who("ana")} (${person("ana").job.toLowerCase()}), atası ${who("ata")} (${person("ata").job.toLowerCase()}).`, 0);
   log(`İndi ${name} 5 yaşındadır və bağçaya gedir. Böyüyəndə ${dreamName()} olmaq istəyir.`);
   if (typeof Meta !== "undefined") Meta.onNewLife(); // goals, achievements (js/meta.js)
+  if (typeof surpriseInit === "function") surpriseInit(); // hidden threads of a life (js/surprise.js)
   save();
 }
 const dreamName = () => (DREAMS.find(d => d.id === P.dream) || {}).t?.toLowerCase() || "?";
@@ -492,7 +493,7 @@ function die(cause) {
   afterYears(); // the family's next years are fixed at the moment of death (js/kin.js)
   if (typeof Meta !== "undefined") Meta.onDeath();
   log(`🕊️ ${P.name} ${P.age} yaşında dünyasını dəyişdi (${cause}).`);
-  if (typeof DB !== "undefined") DB.archive(Object.assign({ id: P.id, birth: P.birth, deathDay: P.day, city: P.city, log: P.log }, lifeSummary())).catch(() => {});
+  if (typeof DB !== "undefined" && !save.off) DB.archive(Object.assign({ id: P.id, birth: P.birth, deathDay: P.day, city: P.city, log: P.log }, lifeSummary())).catch(() => {});
   save(true);
 }
 // "Geridə qalanlar": facts from the save only — no invented relatives or events
@@ -734,7 +735,7 @@ function buyItem(it, credit) {
 }
 
 // ---------- save / load (js/db.js) ----------
-function save(now) { if (P && typeof DB !== "undefined") DB.saveLife(P, now); }
+function save(now) { if (P && !save.off && typeof DB !== "undefined") DB.saveLife(P, now); } // save.off: a "what if" simulation (js/surprise.js)
 async function loadLife(id) { const L = await DB.loadLife(id); P = L ? migrateLife(L) : null; return P; }
 // bring an older save up to the current life format (never loses data)
 function migrateLife(L) {
