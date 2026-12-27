@@ -856,5 +856,28 @@ test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   console.log(`      heç görünməyən hadisələr (${never.length}): ${never.join(", ") || "yoxdur"}`);
 });
 
+test("səs modulu: brauzer/AudioContext olmayan mühitdə çökmür, ayarları saxlayır", () => {
+  const store = {}, c = { Math, Date, JSON, Object, Array, String, Number, setTimeout, clearTimeout,
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } } };
+  vm.createContext(c); vm.runInContext(read("js/sound.js") + "\nglobalThis.Sound = Sound;", c);
+  const Snd = c.Sound;
+  for (const id of [...Snd.FX, "yoxdur"]) Snd.play(id);
+  Snd.result([["happy", 5], ["money", -10]]); Snd.stage(70); Snd.mood("end"); Snd.settings(); Snd.book(null);
+  eq(Snd.ready, false, "AudioContext yaranmamalı idi");
+  Snd.set("music", false); Snd.set("vol", 3);
+  eq(JSON.parse(store["heyat-sound"]).music, false); eq(Snd.get("vol"), 1, "səviyyə 0–1 aralığında");
+  ok(Snd.button().includes("data-sound-settings"));
+  // the global sandbox (with the real game files) also loads it without errors
+  vm.runInContext(read("js/sound.js"), S);
+});
+test("səs modulu: mərhələ musiqisi və muğam ladları", () => {
+  const c = { Math, JSON, Object }; vm.createContext(c); vm.runInContext(read("js/sound.js") + "\nglobalThis.Sound = Sound;", c);
+  const Snd = c.Sound;
+  eq(Snd.stageMood(6), "child"); eq(Snd.stageMood(20), "youth"); eq(Snd.stageMood(45), "adult"); eq(Snd.stageMood(75), "old");
+  for (const [k, m] of Object.entries(Snd.MOODS)) ok(Snd.MODES[m.mode], k + ": lad yoxdur");
+  for (const [k, sc] of Object.entries(Snd.MODES)) { eq(sc[0], 0, k); eq(sc[sc.length - 1], 1200, k); ok(sc.every((x, i) => !i || x > sc[i - 1]), k + " artan deyil"); }
+  ok(Snd.MODES.shur.includes(150) && Snd.MODES.segah.includes(150), "muğam intervalı (3/4 ton) yoxdur");
+});
+
 console.log(`\n${passed} keçdi, ${failed} uğursuz`);
 process.exit(failed ? 1 : 0);

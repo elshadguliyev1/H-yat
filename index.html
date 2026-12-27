@@ -38,6 +38,7 @@
 <script src="js/fall.js"></script>
 <script src="js/book.js"></script>
 <script src="js/soul.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -66,7 +67,8 @@ async function renderStart() {
   const all = await DB.listLives();
   const active = all.filter(l => l.alive);
   const arch = await DB.listArchive();
-  app.innerHTML = `<section id="start" class="wrap"><div style="width:100%">
+  typeof Sound !== "undefined" && Sound.mood("start");
+  app.innerHTML = `<section id="start" class="wrap">${typeof Sound !== "undefined" ? Sound.button() : ""}<div style="width:100%">
     <div class="logo"><span class="sun" aria-hidden="true">🌻</span><h1>Həyat, sən<br><em>nə qəribəsən</em></h1>
     <p class="muted">5 yaşından başla. Xəyal qur. Seçim et. Həyat isə öz bildiyini edəcək.</p></div>
     <div class="start-btns">
@@ -150,6 +152,7 @@ function renderGame() {
   const tiles = [...STAT_KEYS, "fame"].map(k => statTile(k, Math.round(k === "fame" ? P.fame : P.st[k]), dlt(k))).join("");
   const dm = same ? Math.round(P.money - lastSnap.money) : 0;
   lastSnap = { id: P.id, money: P.money, fame: P.fame, ...P.st };
+  if (typeof Sound !== "undefined") { Sound.stage(P.age); if (dm) Sound.play(dm > 0 ? "coin" : "spend"); }
   const ring = `<div class="ring" style="--p:${Math.min(100, P.age / 0.9)}" title="Ömür yolu"><div class="ava" aria-hidden="true">${avatarArt()}</div></div>`;
   const partner = P.people.find(p => p.alive && p.role === "həyat yoldaşı") ? "💍 Evli" : P.people.find(p => p.alive && p.role === "sevgili") ? "💕 Sevgilisi var" : "";
   const money = P.age >= 10 || P.money ? fmtMoney(P.money) : "—", due = dueEvents().length, bday = (P.q || 0) >= 3;
@@ -197,6 +200,7 @@ function nextYear() {
   if (!P.alive) { renderEnd(); return; }
   tab = "life"; renderGame(); window.scrollTo({ top: 0 });
   if (r.birthday) sparkle();
+  typeof Sound !== "undefined" && Sound.play(r.birthday ? "bday" : "quarter");
   if (!dueEvents().length) toast(r.birthday ? `🎂 ${P.age} yaş! Ad günün mübarək.` : `${Cal.fmtMonth(P.day)}: sakit üç ay.`);
   else if (r.birthday) toast(`🎂 ${P.age} yaş!`);
 }
@@ -220,11 +224,13 @@ function showNextEvent() {
   const choices = Interp.choicesOf(e);
   const tone = /kom_|yumor/.test(e.id) || e.cat === "yumor" ? "joy" : e.tone === "rare" ? "rare" : e.tone === "dramatic" ? "dramatic" : "everyday";
   const s = sheet(`<div class="ribbon"><span>${{ joy: "Gülməli an", rare: "Nadir an", dramatic: "Taleyüklü an", everyday: "Həyatdan bir an" }[tone]}</span></div>${eventArt(e)}<div class="big" aria-hidden="true">${e.icon || "✨"}</div><div class="age-tag">${Cal.fmtMonth(P.day)} · ${P.age} yaş</div><p class="q">${esc(text)}</p><div class="choices">${choices.map((c, i) => `<button data-i="${i}">${esc(Interp.text(c.t))}</button>`).join("")}</div>`, "t-" + tone);
+  typeof Sound !== "undefined" && Sound.play("ev_" + tone);
   s.el.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, c = choices[i];
     P.seen[e.id] = P.age; P.yearEvents.splice(P.yearEvents.indexOf(ev), 1);
     const res = Interp.choose(e, c);
     recordChoice(e.id, i, res.outcome, res.text);
+    if (P.alive) typeof Sound !== "undefined" && Sound.result(res.changes);
     if (res.text) log(`${e.icon || "•"} ${res.text}`);
     save();
     const showResult = () => { s.el.innerHTML = `${P.g === "k" && P.age < 60 ? sprite(emotionKey(res.changes), "emo") : `<div class="big" aria-hidden="true">${e.icon || "✨"}</div>`}<p class="q">${esc(res.text || "Həyat davam edir.")}</p><div class="fx">${fxChips(res.changes)}</div>${(res.next || []).map(n => `<p class="next">⏳ <b>Davamı var:</b> ${esc(n.text)} · ${n.months <= 0 ? "tezliklə" : "~" + n.months + " ay sonra"}</p>`).join("")}<button class="btn close" id="ok">${dueEvents().length ? "Növbəti →" : "Davam"}</button>`;
@@ -557,6 +563,7 @@ function doAction(a) {
   if (a.special === "shop_small") return itemPicker(false);
   if (a.special === "love") return findLove();
   if (!useAct()) return;
+  typeof Sound !== "undefined" && Sound.play("action");
   const changes = apply(a.fx ? softenFx(a.fx()) : {});
   if (a.cost && P.age >= 18) { P.money -= a.cost; changes.push(["money", -a.cost]); } // children: parents pay
   const text = typeof a.r === "function" ? a.r() : a.r;
@@ -865,7 +872,7 @@ function panelMe() {
     ${(P.loans || []).length ? `<p class="sec-h">Kreditlər · reytinq ${P.credit ?? 60}/100</p><div class="card small">${P.loans.map(l => `<div>🏦 ${esc(l.t)} — qalıq ${fmtMoney(l.left)}, ildə ${fmtMoney(l.yearly)}</div>`).join("")}</div>` : ""}
     ${(P.careerHist || []).length ? `<p class="sec-h">Karyera tarixçəsi</p><div class="card small">${P.careerHist.slice(-10).reverse().map(h => `<div style="padding:3px 0">${h.age} yaş · ${esc(h.text)}${h.sal ? ` <span class="muted">(${fmtMoney(h.sal)})</span>` : ""}</div>`).join("")}</div>` : ""}
     ${P.jobs.length ? `<p class="sec-h">Keçmiş işlər</p><div class="card">${P.jobs.map(j => `<div>${CAREERS[j.id].icon} ${esc(j.title)} <span class="muted small">(${j.from}–${j.to} yaş, ${esc(j.reason)})</span></div>`).join("")}</div>` : ""}
-    <div style="display:grid;gap:8px;margin-top:18px"><button class="btn ghost" id="home">🏠 Əsas menyu</button><button class="btn ghost" id="quit" style="color:var(--bad)">Bu həyatı bitir</button></div>`;
+    <div style="display:grid;gap:8px;margin-top:18px">${typeof Sound !== "undefined" ? Sound.button("Səs və vibrasiya") : ""}<button class="btn ghost" id="home">🏠 Əsas menyu</button><button class="btn ghost" id="quit" style="color:var(--bad)">Bu həyatı bitir</button></div>`;
   $("#home").onclick = async () => { await DB.saveLife(P, true); P = null; renderStart(); };
   $("#quit").onclick = () => { if (confirm("Bu həyat bitsin? Geri qaytarmaq olmayacaq.")) { die("oyunçu bitirdi"); renderEnd(); } };
 }
@@ -874,6 +881,7 @@ function panelMe() {
 function renderEnd() {
   const s = lifeSummary();
   const same = s.becameId === P.dream;
+  if (typeof Sound !== "undefined") { Sound.mood("end"); if (!P.endSeen) Sound.play("death"); }
   const lines = [];
   lines.push(`${P.age} yaş yaşadı`);
   app.innerHTML = `<section class="wrap end" style="padding-block:calc(30px + env(safe-area-inset-top)) 40px">
@@ -931,6 +939,7 @@ function bookReader() {
     <section class="bk-an"><h3>Başqa cür yaşasaydım?</h3><p class="small">Bunlar baş verməyib. Sadəcə seçimlərin başqa olsaydı, açıla biləcək yollardır.</p><div class="bk-what">${whatIf().map(w => `<div><b>${esc(w.t)}</b>${esc(w.d)}</div>`).join("")}</div></section>
     <button class="btn close" style="width:100%">Kitabı bağla</button></div>`);
   s.el.querySelector(".close").onclick = s.close;
+  typeof Sound !== "undefined" && Sound.book(s.el);
 }
 
 // ---------- boot ----------
