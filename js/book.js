@@ -72,6 +72,9 @@ function storyFacts() {
   const fired = (P.jobs || []).find(j => /laqeyd|çıxarıl|intizam|ixtisar/.test(j.reason || "")); if (fired) add(fired.to, "fired", { t: fired.title, cut: /ixtisar/.test(fired.reason) });
   if ((P.jobs || []).some(j => j.id === "biznes") || (P.job && P.job.id === "biznes")) add(((P.jobs || []).find(j => j.id === "biznes") || { from: P.job && P.job.from || 30 }).from, "business");
   for (const m of (P.moves || []).filter(m => m.why !== "klub")) add(m.age, "move", { from: m.from, to: m.to, kind: place(m.to).kind });
+  if (P.emig) { const H = (P.emig.hist || []).concat(P.emig.cur && P.abroad ? [{ country: P.abroad.country, city: P.abroad.city, from: P.abroad.since, to: null }] : []);
+    H.forEach((h, i) => add(h.from, "emig", { age: h.from, country: h.country, city: h.city, yrs: (h.to ?? P.age) - h.from, first: i === 0, cit: P.emig.cit === h.country, stayed: h.to == null }));
+    if (P.emig.back != null) add(P.emig.back, "emigBack", { from: H.length ? H[H.length - 1].country : "" }); }
   if (P.team && P.team.hist && P.team.hist.length) {
     const T = P.team, h0 = T.hist[0], c0 = teamClub(h0.club, T.sport), fx = T.hist.find(h => h.foreign);
     if (c0) add(h0.age, "club", { c: c0.t, city: c0.city, s: SPORTS[T.sport].t });
@@ -143,6 +146,8 @@ const BEAT = {
   grandchild: d => [`Saçları ağaranda qucağına ilk nəvə verildi: ${d.n}. Uşaqlarına vaxt tapa bilmədiyi nağılları indi nəvəsinə danışırdı.`, `${d.n} adlı nəvə dünyaya gəldi${d.total > 1 ? `, ardınca daha ${numWord(d.total - 1)}` : ""}. Bayram süfrəsi artıq böyük masaya sığmırdı.`],
   parentLoss: d => [`${cap(d.r === "ana" ? "anası" : "atası")} ${d.n} dünyasını dəyişəndə ${d.r === "ana" ? "evdəki ən isti otaq birdən soyudu" : "həyətdəki qapının cırıltısı da sanki susdu"}. O gün ilk dəfə hiss etdi ki, artıq onun arxasında heç kim dayanmır; indi o, kiminsə arxası olmalıdır.`, `${d.r === "ana" ? "Anası" : "Atası"} ${d.n} getdi. Telefon kitabçasında “${d.r === "ana" ? "Anam" : "Atam"}” yazılmış nömrəni uzun illər silə bilmədi.`],
   club: d => [`${Yasda(d.age)} ${d.c} klubunun formasını ilk dəfə geyindi. Soyunub-geyinmə otağında öz adı yazılmış şkafı görəndə uzun müddət ona baxdı: uşaqlıqdan bəri gözlədiyi an bu idi.`, `Peşəkar karyerası ${d.c} klubunda başladı. ${cap(d.city)} stadionunun işıqları altında ilk dəfə meydana çıxanda ayaqları titrəyirdi, ürəyi isə yox.`],
+  emig: d => [(d.first ? `${Yasda(d.age)} çamadanını yığıb ${dat(d.city)} getdi (${d.country}). Yad dildə ilk “salam”, ilk kirayə otaq, gecələr evə zənglər. ` : `Sonra yol onu ${dat(d.country)} apardı: ${d.city}. `) + `${d.country} onun həyatının ${numWord(Math.max(1, d.yrs))} ilini aldı${d.cit ? ", ona ikinci pasport verdi" : ""}${d.stayed ? "; ömrünün sonuna qədər orada qaldı, amma ürəyinin bir parçası həmişə evdə idi." : "."}`],
+  emigBack: d => [`İllər sonra vətənə qayıtdı. Hava limanında tanış hava, tanış səs-küy. ${d.from ? d.from + " onunla birlikdə gəldi: vərdişlərində, sözlərində, xatirələrində." : ""}`],
   abroad: d => [`Sonra ${d.country} çağırdı: ${d.c}. ${cap(d.city)} hava limanında onu yad dildə yazılmış bir lövhə qarşıladı. Gecələr evə zəng edir, anasının səsini eşidəndə susurdu.`, `${d.c} ilə imzaladığı müqavilə onu ${dat(d.city)} apardı. Yad şəhər, yad dil, yad mətbəx — amma top hər yerdə eyni dildə danışırdı.`],
   ownClub: d => [`${Yasda(d.age)} ${d.c} klubunun sahibi oldu. Tribunada deyil, direktorlar lojasında oturmaq başqa cür idi: hər qol sevinc, hər məğlubiyyət isə hesab-kitab idi.${d.titles ? ` Klub onunla ${numWord(d.titles)} dəfə çempion oldu.` : ""}${d.lost ? " Sonda borclar klubu əlindən aldı." : d.sold ? " Bir gün onu satdı və stadiondan son dəfə arxaya baxmadan çıxdı." : ""}`],
   teamTotals: d => [`Karyerası boyunca ${numWord(d.clubs)} klubda ${d.apps} oyuna çıxdı${d.gk ? `, ${d.cs} dəfə qapısını toxunulmaz saxladı` : d.k ? `, ${d.k} ${d.n} yazdı` : ""}.${d.cap ? " Kapitan sarğısını da daşıdı." : ""} Rəqəmlər soyuqdur, amma hər birinin arxasında bir axşam, bir tribuna, bir sevinc qışqırığı vardı.`],
@@ -183,7 +188,7 @@ const LAST_CLOSE = {
   dark: ["Son səhifələr ağır çevrilirdi.", "Gecə yaxınlaşırdı və o, bunu hiss edirdi."]
 };
 // the mood of a chapter: how happy the years were, and what happened in them
-const GOOD = { ownClub: 1, club: 1.5, abroad: 1, wedding: 2, firstChild: 2, promo: 1, medal: 1.5, diploma: 1, uni: 0.5, grandchild: 1.5, kidWedding: 1, fall_up: 2, firstLove: 1, business: 0.5, president: 1, release: 1 };
+const GOOD = { emig: 1, emigBack: 1, ownClub: 1, club: 1.5, abroad: 1, wedding: 2, firstChild: 2, promo: 1, medal: 1.5, diploma: 1, uni: 0.5, grandchild: 1.5, kidWedding: 1, fall_up: 2, firstLove: 1, business: 0.5, president: 1, release: 1 };
 const BAD = { parentLoss: 1.5, grandLoss: 0.5, divorce: 2, prison: 3, crime: 1, fired: 1.5, fall_surusme: 1, fall_enis: 2, fall_dib: 3, widow: 2.5, parentsSplit: 2, drink: 1.5, gamble: 1.5, idle: 1.5, heartbreak: 0.5 };
 function stageMood(from, to, facts) {
   const s = (P.snap || []).filter(x => x.a >= from && x.a <= to);
@@ -195,7 +200,7 @@ function stageMood(from, to, facts) {
 }
 function tellFact(f, i) { const v = BEAT[f.k] && BEAT[f.k](f.d); return v && v.length ? bp(v, f.k + f.age + ":" + i) : ""; }
 // short labels for the turning points in the reading
-const TURN = { ownClub: "Öz klubu", club: "İlk peşəkar klub", abroad: "Xaricdə karyera", parentsSplit: "Valideynlərin ayrılığı", firstLove: "İlk sevgi", army: "Hərbi xidmət", crime: "Qanunla ilk toqquşma", prison: "Həbs", release: "Azadlıq", firstJob: "İlk iş", promo: "Karyerada zirvə", fired: "İşini itirdiyi gün", business: "Öz işini qurdu", move: "Başqa şəhərə köç", wedding: "Ailə qurdu", divorce: "Ayrılıq", firstChild: "İlk övlad", parentLoss: "Valideyn itkisi", widow: "Həyat yoldaşını itirdi", fall_surusme: "İlk yanlış dönüş", fall_enis: "Eniş sürətləndi", fall_dib: "Dibə vurduğu il", fall_up: "Yolun yenidən düzəldiyi il", president: "Prezident oldu", pension: "Təqaüd", uni: "Universitet", medal: "Ən böyük medal" };
+const TURN = { emig: "Mühacirət", emigBack: "Vətənə dönüş", ownClub: "Öz klubu", club: "İlk peşəkar klub", abroad: "Xaricdə karyera", parentsSplit: "Valideynlərin ayrılığı", firstLove: "İlk sevgi", army: "Hərbi xidmət", crime: "Qanunla ilk toqquşma", prison: "Həbs", release: "Azadlıq", firstJob: "İlk iş", promo: "Karyerada zirvə", fired: "İşini itirdiyi gün", business: "Öz işini qurdu", move: "Başqa şəhərə köç", wedding: "Ailə qurdu", divorce: "Ayrılıq", firstChild: "İlk övlad", parentLoss: "Valideyn itkisi", widow: "Həyat yoldaşını itirdi", fall_surusme: "İlk yanlış dönüş", fall_enis: "Eniş sürətləndi", fall_dib: "Dibə vurduğu il", fall_up: "Yolun yenidən düzəldiyi il", president: "Prezident oldu", pension: "Təqaüd", uni: "Universitet", medal: "Ən böyük medal" };
 
 // ---------- archetype: what kind of story this was ----------
 function lifeArchetype() {

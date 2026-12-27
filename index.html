@@ -53,6 +53,7 @@
 <script src="js/crime.js"></script>
 <script src="js/case.js"></script>
 <script src="js/case_ui.js"></script>
+<script src="js/world.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -300,10 +301,11 @@ function showLegend() {
 // ---------- activities ----------
 function useAct(d = 4, id) { if (!timeOk(d)) { toast(P.acts <= 0 ? "Bu üç ay üçün vaxtın bitdi. +3 ay bas." : `Bunun üçün ${d} gün lazımdır, bu rübdə ${P.days} gün qalıb.`); return false; } spendTime(d, id); return true; }
 let actTab = "all";
-const ACT_CATS = [["fam", "Ailə və sevgi", "💞"], ["fun", "Dostlar və əyləncə", "🎉"], ["health", "Sağlamlıq", "🌿"], ["mind", "İnkişaf", "📚"], ["soul", "Xeyir və yaddaş", "🕊️"], ["money", "Pul və iş", "💼"], ["explore", "Kəşf və elm", "🧭"], ["crime", "Qaranlıq dünya", "🕶️"], ["other", "Digər", "✦"]];
+const ACT_CATS = [["fam", "Ailə və sevgi", "💞"], ["fun", "Dostlar və əyləncə", "🎉"], ["health", "Sağlamlıq", "🌿"], ["mind", "İnkişaf", "📚"], ["soul", "Xeyir və yaddaş", "🕊️"], ["money", "Pul və iş", "💼"], ["explore", "Kəşf və elm", "🧭"], ["world", "Xaricdə", "🌍"], ["crime", "Qaranlıq dünya", "🕶️"], ["other", "Digər", "✦"]];
 function actCat(a) {
   const id = a.id;
   if (a.special === "crime") return "crime";
+  if (/^w_/.test(id)) return "world";
   if (/^kx_|^mh_|^case_|^cs_/.test(id)) return "explore";
   if (/valideyn|nene|surpriz|qohum|s_park|aile|sevgi|yoldas|usaq|neve|s_gece|tanis|istek|s_toy|adgunu|piknik/.test(id)) return "fam";
   if (/idman|sport|futbol|zal|hekim|muayine|kurort|s_dag|reqs|yaris|gezinti|meditasiya|gorunus/.test(id)) return "health";
@@ -340,6 +342,8 @@ function panelAct() {
   if (P.age >= 18 && P.money >= 500 && !(P.army && !P.army.done)) extra.push(["invest", "📊", "İnvestisiya et"]);
   if (P.age >= 18 && !P.job && !(P.lic && P.lic.cpl) && P.flags.flight_school == null && P.money >= 45000 && medicalOk() && !(P.army && !P.army.done)) extra.push(["flight", "🛫", "Uçuş məktəbinə yazıl (45 000 ₼)"]);
   if (canMove()) extra.push(["move", "🚚", "Başqa şəhərə köç"]);
+  if (typeof canEmigrate === "function" && canEmigrate()) extra.push(["emig", "✈️", emigOn() ? "Başqa ölkəyə köç" : "Xaricə köç"]);
+  if (typeof emigOn === "function" && emigOn()) extra.push(["home", "🏠", "Vətənə qayıt"]);
   if (canBuyClub()) extra.push(["club", "🏟️", P.team && !P.team.active ? "Öz klubunu al və ya qur" : "İdman klubu al və ya qur"]);
   if (canTrade()) extra.push(["trade", "🔄", P.age < 12 ? "Oyuncaqlarını dəyiş və ya sat" : P.age < 18 ? "Al-sat və dəyiş" : "Al-sat, dəyiş, alverçilik"]);
   if (P.age >= 16 && !P.job && P.flags.pese_kursu == null && P.flags.pese_kurs_basladi == null && !(P.army && !P.army.done)) extra.push(["course", "🧰", "Peşə kursuna yazıl (pulsuz, 1 il)"]);
@@ -491,6 +495,8 @@ function clubAction(id) {
 function workAction(id) {
   if (id === "invest") return investPicker();
   if (id === "move") return movePicker();
+  if (id === "emig") return emigPicker();
+  if (id === "home") return homeSheet();
   if (id === "club") return clubBuySheet();
   if (id === "trade") return tradeSheet();
   if (!useAct({ raise: 3, promo: 5, boss: 4, switch: 10, own: 20, flight: 30, course: 20 }[id] || 5)) return;
@@ -554,7 +560,7 @@ function viceAction(a) {
   s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); };
 }
 function movePicker() {
-  const here = place(), rows = Object.entries(PLACES).filter(([c]) => c !== P.city);
+  const here = place(), rows = Object.entries(PLACES).filter(([c]) => c !== P.city && (typeof placeOpen !== "function" || placeOpen(c)));
   const pct = v => (v >= 1 ? "+" : "") + Math.round((v - 1) * 100) + "%";
   const s = sheet(`<div class="big">🚚</div><p class="q">Hara köçürsən?</p><p class="small muted" style="text-align:center;margin-top:-6px">İndi: <b>${esc(P.city)}</b> · ${esc(here.d)}${P.job && !P.job.susp && P.job.id !== "biznes" && !["military", "politics"].includes(CAREERS[P.job.id].track) ? "<br>Köçsən, indiki işindən çıxmalı olacaqsan." : ""}</p>
     <div class="cities">${rows.map(([c, x]) => `<button data-c="${esc(c)}">${cityArt(c) || `<span style="font-size:28px;text-align:center">${x.kind === "paytaxt" ? "🏙️" : x.kind === "şəhər" ? "🏘️" : "🌳"}</span>`}<b>${esc(c)}</b><small>${esc(x.d)}<br>xərclər ${pct(x.cost / here.cost)}, maaşlar ${pct(x.wage / here.wage)}</small></button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
@@ -987,7 +993,7 @@ function bookReader() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json"];
+const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {

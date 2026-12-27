@@ -215,7 +215,7 @@ nav.bnav .dot { position: absolute; top: 9px; right: calc(50% - 18px); width: 7p
 .act.has-cost { padding-top: 26px } .act.has-cost span.i { margin-top: -14px }
 .act:disabled { opacity: .42; cursor: default; filter: saturate(.4) }
 .act .why { color: var(--bad); font-size: 10.5px; font-weight: 800; display: block; margin-top: 4px }
-.c-explore { --c: #5fb3a8 } .c-crime { --c: #8a7f9e } .c-fam { --c: var(--pink) } .c-health { --c: var(--good) } .c-mind { --c: var(--blue) } .c-fun { --c: var(--gold) } .c-money { --c: var(--accent-2) } .c-soul { --c: var(--violet) } .c-work { --c: var(--bronze) }
+.c-explore { --c: #5fb3a8 } .c-world { --c: #6f9bd1 } .c-crime { --c: #8a7f9e } .c-fam { --c: var(--pink) } .c-health { --c: var(--good) } .c-mind { --c: var(--blue) } .c-fun { --c: var(--gold) } .c-money { --c: var(--accent-2) } .c-soul { --c: var(--violet) } .c-work { --c: var(--bronze) }
 
 /* ---- people ---- */
 .ppl { display: grid; gap: 10px }

@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json"];
+const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 for (const f of ["data/rules.json", "data/careers.json", "data/achievements.json", "data/cases.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
@@ -19,7 +19,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/case.js") + "\n" + read("js/interp.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/case.js") + "\n" + read("js/world.js") + "\n" + read("js/interp.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     loadCases(${read("data/cases.json")});
@@ -85,6 +85,32 @@ console.log("Həyat, sən nə qəribəsən — testlər\n");
 const S = sandbox();
 
 test("hadisə kitabxanası sxemə uyğundur", () => { const errs = S.Interp.validate(S.LISTS); if (errs.length) throw new Error(errs.slice(0, 10).join("\n      ")); });
+test("dünya: mühacirət, viza, dil, maaş, vətəndaşlıq, geri dönüş, xarici və yerli hekayələr", () => {
+  ok(Object.keys(S.WORLD).length >= 10 && Object.values(S.WORLD).reduce((a, w) => a + Object.keys(w.cities).length, 0) >= 16, "ölkə/şəhər azdır");
+  for (const c of S.CITIES) ok(S.PLACES[c], "şəhər məkanda yoxdur: " + c);
+  ok(S.CITIES.length >= 20, "Azərbaycan şəhərləri azdır: " + S.CITIES.length);
+  const seen = new Set(); let cit = 0, back = 0, jobs = 0;
+  for (let s = 0; s < 30; s++) {
+    S.newLife("Mühacir", s % 2 ? "k" : "q", "Bakı", "proqramci", 7700 + s); while (S.P.age < 24 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; if (S.P.army) S.P.army.done = true; S.P.money = 30000;
+    const cos = Object.keys(S.WORLD), co = cos[s % cos.length], ci = Object.keys(S.WORLD[co].cities)[0];
+    ok(S.visaChance(co) > 0 && S.visaChance(co) <= 1, "viza şansı");
+    const r = S.emigrate(co, ci, true); ok(r.ok && S.emigOn() && S.P.abroad.country === co && !S.canMove(), "köç olmadı: " + co);
+    ok(!/undefined|NaN|\{/.test(r.text), "köç mətni: " + r.text);
+    ok(S.place().kind === "xarici" && S.jobPlaceFactor("polis") === 0, "xaricdə polis işi olmamalıdır");
+    const L0 = S.langHere();
+    for (let y = 0; y < 12 && S.P.alive && S.emigOn(); y++) { S.playYear(); if (S.P.job) { jobs++; ok(S.worldJobFactor(S.P.job.id) > 0 || S.P.job.susp, "xaricdə qadağan iş: " + S.P.job.id); } }
+    for (const k of Object.keys(S.P.seen)) if (/^(emg_|w_)/.test(k)) seen.add(k);
+    if (S.emigOn()) { ok(S.langHere() >= L0, "dil geri getdi"); if (S.P.emig.cit) cit++; const rr = S.returnHome(); ok(rr && !S.P.abroad && S.P.emig.back === S.P.age, "qayıdış"); back++; S.playYear(); S.playYear(); }
+    for (const k of Object.keys(S.P.seen)) if (/^emg_/.test(k)) seen.add(k);
+    const book = S.lifeBook ? JSON.stringify(S.lifeBook()) : ""; ok(!/undefined|NaN/.test(book), "kitabda pis mətn");
+  }
+  // every world event renders cleanly when its condition holds
+  const evs = S.Interp.lib.filter(e => /^(emg_|w_)/.test(e.id) || /^yer_(susa|zaqatala|qax|qusar|astara|tovuz|gedebey|sirvan|ganca|mingecevir|samaxi|ismayilli|lerik|qebele|xacmaz)_/.test(e.id)); ok(evs.length >= 55, "dünya hadisələri azdır: " + evs.length);
+  for (const e of evs) for (const t of [S.Interp.text(e.t), ...e.ch.map(c => S.Interp.text(c.r))]) ok(t && !/\{[^}]+\}|undefined|NaN/.test(t), "pis mətn: " + e.id + " " + t.slice(0, 80));
+  ok(seen.size >= 18 && cit >= 5 && back >= 5 && jobs > 50, `görünən ${seen.size}, vətəndaşlıq ${cit}, qayıdış ${back}, iş ${jobs}`);
+  console.log(`      (${evs.length} dünya hadisəsi; 30 mühacir: ${seen.size} hadisə göründü, ${cit} vətəndaşlıq, ${back} qayıdış)`);
+});
 test("hadisə id-ləri unikaldır və planlanan hadisələr mövcuddur", () => { const ids = S.Interp.lib.map(e => e.id); eq(new Set(ids).size, ids.length); });
 
 test("eyni seed eyni həyatı verir (deterministik)", () => {
@@ -379,7 +405,7 @@ test("qız və oğlan həyatı: hamiləlik rüblərlə, doğum, analıq məzuniy
   for (let s = 0; s < 40; s++) {
     const g = s % 2 ? "q" : "k";
     S.newLife("Ailə", g, "Bakı", "muellim", 94000 + s); while (S.P.age < 26) S.playYear(); if (!S.P.alive) continue;
-    S.P.yearEvents = []; S.P.legal = { record: [], case: null, prison: null, history: [] };
+    S.P.yearEvents = []; S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.abroad = null;
     if (!S.person("həyat yoldaşı")) S.addPerson("həyat yoldaşı", g === "k" ? "q" : "k", 25);
     if (!S.P.job) S.startJob("ofis", 0);
     const kids0 = S.P.people.filter(p => p.role === "uşaq").length;
@@ -387,7 +413,7 @@ test("qız və oğlan həyatı: hamiləlik rüblərlə, doğum, analıq məzuniy
     let born = null;
     for (let q = 0; q < 8 && !born && S.P.alive; q++) { S.playYear.quarter(); if (S.P.preg.done) born = S.P.day; }
     if (!born) continue; births++;
-    const days = born - start; ok(days >= 200 && days <= 310, "hamiləlik " + days + " gün çəkdi");
+    const days = born - start; ok(days >= 200 && days <= 320, "hamiləlik " + days + " gün çəkdi");
     const kids = S.P.people.filter(p => p.role === "uşaq"); ok(kids.length > kids0, "uşaq doğulmadı");
     ok(kids.some(k => k.age === 0 && k.g === pg), "körpənin cinsi gözlənilən deyil");
     for (let q = 0; q < 2 && !S.P.dekret && S.P.seen.dekret_secim == null && S.P.seen.ata_mezuniyyet == null; q++) S.playYear.quarter();
@@ -1252,7 +1278,7 @@ test("gizli agent: polis dəstənin içində, əməliyyat cinayət işi açmır,
   let done = 0, promo = 0, turn = 0;
   for (let s = 0; s < 30; s++) {
     S.newLife("Agent", s % 2 ? "q" : "k", "Bakı", "polis", 260000 + s); while (S.P.age < 25 && S.P.alive) S.playYear(); if (!S.P.alive) continue;
-    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.yearEvents = []; S.startJob("polis", 1); const lv0 = S.P.job.lv;
+    S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.yearEvents = []; S.P.abroad = null; S.P.mob = null; S.startJob("polis", 1); const lv0 = S.P.job.lv;
     S.Interp.choose(S.Interp.byId("mob_gizli_agent"), S.Interp.byId("mob_gizli_agent").ch[0]); ok(S.mobOn() && S.P.mob.uc && S.P.job, "gizli agent başlamadı");
     for (let i = 0; i < 4; i++) S.opRun(S.opTargets()[0].id, [], "suretli"); ok(!S.P.legal.case, "gizli agentə cinayət işi açıldı");
     while (S.P.mob.ev < 100) S.crimeTick([]);

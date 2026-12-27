@@ -19,21 +19,21 @@ const PLACES = {
   "Xaçmaz":     { kind: "rayon",   cost: 0.60, wage: 0.67, d: "Dəniz sahili, meşə, meyvə bağları" },
   "Lerik":      { kind: "rayon",   cost: 0.55, wage: 0.62, d: "Dağ kəndləri, uzunömürlülər diyarı" }
 };
-function place(c = P.city) { return PLACES[c] || { kind: "rayon", cost: 0.62, wage: 0.70, d: "" }; }
+function place(c) { if (c === undefined && typeof worldPlace === "function") { const w = worldPlace(); if (w) return w; } c = c ?? P.city; return PLACES[c] || { kind: "rayon", cost: 0.62, wage: 0.70, d: "" }; }
 // how easy it is to find a given job here (1 = as in the capital; 0 = not here at all)
 const JOB_PLACE = {
   proqramci: { "şəhər": 0.7, rayon: 0.4 }, aktyor: { "şəhər": 0.5, rayon: 0.25 }, mugenni: { "şəhər": 0.7, rayon: 0.5 },
   alim: { "şəhər": 0.6, rayon: 0.3 }, ofis: { "şəhər": 0.8, rayon: 0.6 }, kuryer: { "şəhər": 0.8, rayon: 0.4 },
   pilot: { "şəhər": 0.6, rayon: 0 }, herbi_pilot: { rayon: 0 }, futbolcu: { rayon: 0.6 }
 };
-function jobPlaceFactor(id) { const k = place().kind; return k === "paytaxt" ? 1 : (JOB_PLACE[id] || {})[k] ?? 1; };
+function jobPlaceFactor(id) { const k = place().kind; if (k === "xarici") return worldJobFactor(id); return k === "paytaxt" ? 1 : (JOB_PLACE[id] || {})[k] ?? 1; };
 // state salaries (army, police, rescue, politics) are the same everywhere; everyone else earns the local rate
 function wageFactor(id) { return ["military", "law", "rescue", "politics"].includes((CAREERS[id] || {}).track) || id === "biznes" ? 1 : place().wage; }
 // living costs that depend on the town (rent, food, utilities, transport, paying in at home)
 const LOCAL_COSTS = ["Kirayə", "Kirayə (ucuz otaq)", "Ərzaq və məişət", "Kommunal", "Nəqliyyat", "Ailə büdcəsinə pay"];
 function localCosts(exp) { const f = place().cost; for (const k of LOCAL_COSTS) if (exp[k]) exp[k] = Math.round(exp[k] * f); }
 
-function canMove() { return P.age >= 18 && !inPrison() && !(P.army && !P.army.done) && !isPres(); }
+function canMove() { return P.age >= 18 && !P.abroad && !inPrison() && !(P.army && !P.army.done) && !isPres(); }
 // the move: the family moves too; the job stays behind unless it is the player's own business or a state post
 function moveTo(city) {
   if (!PLACES[city] || city === P.city) return null;

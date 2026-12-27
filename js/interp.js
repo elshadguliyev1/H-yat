@@ -77,7 +77,7 @@ const Interp = (() => {
     ex_pres: v => (P.flags.exPrezident != null) === v,
     ctry_gt: o => isPres() && Object.entries(o).every(([k, v]) => P.ctry[k] > v),
     ctry_lt: o => isPres() && Object.entries(o).every(([k, v]) => P.ctry[k] < v),
-    place: v => [].concat(v).some(x => x === P.city || x === place().kind),
+    place: v => !P.abroad && [].concat(v).some(x => x === P.city || x === place().kind),
     owns: v => owns(v),
     fall_gte: v => (P.fall || 0) >= v,
     fall_lt: v => (P.fall || 0) < v,

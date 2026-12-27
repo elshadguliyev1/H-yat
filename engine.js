@@ -336,6 +336,7 @@ function ageUp() {
   polTick(msgs);
   itemsTick(msgs);
   fallTick(msgs); // habits and the slide (js/fall.js)
+  if (typeof worldTick === "function") worldTick(msgs); // life abroad (js/world.js)
   if (typeof kesfYear === "function") kesfYear(msgs); // expeditions, curses (js/expedition.js)
   if (typeof engYear === "function") engYear(msgs); // designs that age, patents, startup (js/engineer.js)
   if (typeof crimeTick === "function") crimeTick(msgs); // the criminal world, bribes (js/crime.js)

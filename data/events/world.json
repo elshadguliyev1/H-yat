@@ -1,0 +1,2545 @@
+[
+{
+"id": "emg_ilk_hefte",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+18,
+80
+],
+"icon": "🧳",
+"scheduled_only": true,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false
+},
+"t": "{wflag} {wcity}da ilk həftə. Avtobus biletini necə almaq olar? Su kranı niyə belə işləyir? Hamı tələsir, heç kim sənə baxmır. Kirayə otaqda çamadan hələ açılmayıb.",
+"ch": [
+{
+"t": "Çamadanı aç, otağı ev et",
+"fx": {
+"happy": 4
+},
+"do": [
+{
+"emig_home": -5
+}
+],
+"r": "Divara ananın verdiyi kiçik xalçanı vurdun. Otaq birdən sənin oldu."
+},
+{
+"t": "Hər gün şəhəri gəz, xəritəsiz",
+"fx": {
+"fitness": 1,
+"smarts": 1
+},
+"do": [
+{
+"lang": 2
+}
+],
+"r": "Üç dəfə azdın, iki dəfə yol soruşdun. Həftənin sonunda metronun sxemi yaddaşında idi."
+},
+{
+"t": "Evə zəng et, ağla",
+"fx": {
+"happy": 1,
+"rel": {
+"ana": 3
+}
+},
+"r": "Anan heç nə soruşmadı, sadəcə “yeyirsən də?” dedi. Bir az yüngülləşdin."
+}
+]
+},
+{
+"id": "emg_dil",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "💊",
+"scheduled_only": true,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"lang_lt": 60
+},
+"t": "Aptekdə dərman istəyirsən, amma {wlang} ilə “boğazım ağrıyır” deməyi bilmirsən. Arxada növbə uzanır. Satıcı səbirlə gözləyir.",
+"ch": [
+{
+"t": "Əl-qolla göstər",
+"fx": {
+"happy": 2
+},
+"r": "Boğazını tutub öskürdün, satıcı güldü və düz dərmanı verdi. Növbədəkilər də gülümsədi."
+},
+{
+"t": "Telefonda tərcüməçi aç",
+"fx": {
+"smarts": 1
+},
+"do": [
+{
+"lang": 1
+}
+],
+"r": "Proqram səhv tərcümə etdi: satıcı sənə qarın ağrısı üçün dərman uzatdı. Sonra hər şey düzəldi."
+},
+{
+"t": "Utanıb çıx, evdə bal-limon iç",
+"fx": {
+"health": -2
+},
+"do": [
+{
+"lang": 4
+}
+],
+"r": "Bal-limon kömək etdi, amma o axşam lüğət açıb əlli söz əzbərlədin."
+}
+]
+},
+{
+"id": "emg_hesret",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+18,
+80
+],
+"icon": "🌱",
+"scheduled_only": true,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false
+},
+"t": "{wcity}da ilk Novruz. Burada heç kim tonqal üstündən tullanmır, heç kim qapıya papaq atmır. Telefonda evdəki süfrənin şəkli: səməni, şəkərbura, paxlava.",
+"ch": [
+{
+"t": "Özün səməni göyərt, süfrə aç",
+"fx": {
+"happy": 5
+},
+"do": [
+{
+"emig_home": -8
+}
+],
+"r": "Pəncərənin qabağında balaca səməni boy atdı. Qonşu {wlocal} nə olduğunu soruşdu, ona bayramı danışdın."
+},
+{
+"t": "Diaspora şənliyinə get",
+"fx": {
+"happy": 6
+},
+"do": [
+{
+"emig_home": -10
+}
+],
+"r": "Yüz nəfər azərbaycanlı bir zalda: yallı, xonça, tanış ləhcələr. Kimsə sənin rayondan çıxdı."
+},
+{
+"t": "İşə get, adi gün say",
+"fx": {
+"happy": -4,
+"money": 40
+},
+"do": [
+{
+"emig_home": 8
+}
+],
+"r": "Gün adi keçdi. Axşam evdə şəkərbura iyini xatırladın və pəncərəni açdın."
+}
+]
+},
+{
+"id": "emg_yerli_dost",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🤝",
+"p": 0.25,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"lang_gte": 25
+},
+"t": "İş yerində {wlocal} hər gün səninlə nahar edir, sənin dilindən sözlər öyrənməyə çalışır. Bu gün səni ailəsinə qonaq çağırdı.",
+"ch": [
+{
+"t": "Get, hədiyyə apar",
+"fx": {
+"happy": 5
+},
+"do": [
+{
+"local_friend": true
+},
+{
+"emig_home": -6
+},
+{
+"lang": 3
+}
+],
+"r": "Onlara Azərbaycan çayı və armudu stəkan apardın. Gecə yarısına qədər oturdunuz. Yad şəhərdə ilk dostun var."
+},
+{
+"t": "Nəzakətlə imtina et",
+"fx": {
+"happy": -1
+},
+"r": "“Başqa vaxt” dedin. O başqa vaxt heç gəlmədi."
+}
+]
+},
+{
+"id": "emg_ayri_secki",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+18,
+80
+],
+"icon": "🏚️",
+"p": 0.1,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false
+},
+"t": "Kirayə ev axtarırsan. Telefonda hər şey yaxşı gedirdi, amma adını eşidəndə ev sahibi birdən “ev artıq verildi” dedi. Yarım saat sonra elan yenə saytda idi.",
+"ch": [
+{
+"t": "Yenidən zəng et, birbaşa soruş",
+"fx": {
+"happy": -4
+},
+"trait": {
+"confront": 3
+},
+"r": "“Mənim adıma görə?” Xətt sükut etdi, sonra qapandı. Səni incidən cavab yox, sükut oldu."
+},
+{
+"t": "Mühacirlər üçün hüquq mərkəzinə yaz",
+"fx": {
+"happy": 2,
+"smarts": 1
+},
+"trait": {
+"courage": 2
+},
+"r": "Mərkəz şikayəti qeydə aldı. Ev sahibi xəbərdarlıq aldı. Sən isə başqa, daha yaxşı ev tapdın."
+},
+{
+"t": "Udqun, başqa ev axtar",
+"fx": {
+"happy": -1
+},
+"r": "Növbəti ev sahibi əlini sıxdı və çay təklif etdi. Dünya bir adamdan ibarət deyil."
+}
+]
+},
+{
+"id": "emg_toy_uzaqda",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+18,
+80
+],
+"icon": "💍",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"emig_years_gte": 1
+},
+"t": "Qardaşının, ya da ən yaxın qohumunun toyu var. Bilet bahadır, işdən icazə vermirlər. Video zəngdə hamı sənin yerini boş saxlayıb.",
+"ch": [
+{
+"t": "Bütün qənaətini bilet ver, get",
+"fx": {
+"happy": 8,
+"money": -900
+},
+"do": [
+{
+"emig_home": -15
+}
+],
+"r": "Toya son anda çatdın. Ananın gözləri hər şeyə dəydi. İki həftə sonra borcla geri döndün."
+},
+{
+"t": "Ekrandan izlə, hədiyyə göndər",
+"fx": {
+"happy": -6,
+"money": -200
+},
+"do": [
+{
+"emig_home": 10
+}
+],
+"r": "Telefonu stolun üstünə qoydular. Sən uzaqdan yallıya baxdın, səs gəlirdi, amma sən orada deyildin."
+}
+]
+},
+{
+"id": "emg_valideyn_xeste",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+25,
+70
+],
+"icon": "🏥",
+"p": 0.1,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"has": [
+"ana"
+],
+"emig_years_gte": 2
+},
+"t": "Gecə saat üçdə zəng: {ana} xəstəxanadadır. Həkimlər “narahat olmayın” deyir, amma bacının səsi titrəyir. {wcity} ilə ev arasında min kilometrlər.",
+"ch": [
+{
+"t": "İlk reysə bilet al",
+"fx": {
+"money": -800,
+"happy": 3,
+"rel": {
+"ana": 12
+}
+},
+"do": [
+{
+"emig_home": -10
+}
+],
+"r": "Səhər təyyarədə idin. Palatada anan səni görəndə gözləri doldu: “Gəlməyəydin, işin var.” Amma əlini buraxmadı."
+},
+{
+"t": "Pul göndər, hər gün zəng et",
+"fx": {
+"money": -1200,
+"happy": -5,
+"rel": {
+"ana": 4
+}
+},
+"do": [
+{
+"emig_home": 12
+}
+],
+"r": "Ən yaxşı həkimə pul göndərdin. Anan sağaldı. Amma o gecəni heç vaxt unutmadın."
+},
+{
+"t": "Qərar ver: həmişəlik qayıt",
+"fx": {
+"happy": 4,
+"rel": {
+"ana": 15
+}
+},
+"do": [
+{
+"return_home": true
+}
+],
+"r": "Çamadanı yığdın. Bəzi şeylər karyeradan vacibdir."
+}
+]
+},
+{
+"id": "emg_usaq_dil",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+18,
+80
+],
+"icon": "🧒",
+"p": 0.2,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"has": [
+"uşaq"
+],
+"emig_years_gte": 3
+},
+"t": "Övladın səninlə artıq {wlang} danışır. Bu gün “nənə” sözünü unudub, onu yerli dildə dedi.",
+"ch": [
+{
+"t": "Evdə yalnız Azərbaycan dili qaydası qoy",
+"fx": {
+"happy": 3,
+"rel": {
+"uşaq": 4
+}
+},
+"r": "Əvvəl etiraz etdi, sonra nağıllar, mahnılar, nənəylə zənglər. İki dil onun var-dövləti oldu."
+},
+{
+"t": "Azərbaycan dili məktəbinə yaz",
+"fx": {
+"money": -300,
+"happy": 4,
+"rel": {
+"uşaq": 5
+}
+},
+"r": "Şənbə dərsləri, Füzulidən bir beyt, dərnəkdə Novruz tamaşası. Övlad kökünü tanıdı."
+},
+{
+"t": "Qoy rahat olsun, burada yaşayacaq",
+"fx": {
+"happy": -3,
+"rel": {
+"uşaq": 2
+}
+},
+"r": "Övlad yerli kimi böyüdü. Bəzən nənəsi ilə danışanda tərcüməçi sən olursan."
+}
+]
+},
+{
+"id": "emg_vetendashliq",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "📜",
+"p": 0.2,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"emig_years_gte": 3
+},
+"t": "{wcountry_loc} vətəndaşlıq imtahanı: tarix, qanunlar, himn. Sənə pasport verəcək bir test. Bəzi suallara yerlilərin özləri də cavab verə bilməz.",
+"ch": [
+{
+"t": "Üç ay hazırlaş",
+"fx": {
+"smarts": 3,
+"happy": 3
+},
+"do": [
+{
+"lang": 3
+}
+],
+"r": "Kitabları əzbərlədin, imtahandan yüksək bal aldın. Məmur gülümsədi: “Siz bizdən yaxşı bilirsiniz.”"
+},
+{
+"t": "Hazırlıqsız get, şansını yoxla",
+"fx": {
+"happy": 2
+},
+"r": "İki sualda yanıldın, amma keçdin. Çıxanda əllərin titrəyirdi."
+}
+]
+},
+{
+"id": "emg_ilk_sefer",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🎁",
+"p": 0.3,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"emig_years_gte": 3,
+"has": [
+"ana"
+]
+},
+"t": "Üç ildən sonra ilk dəfə evə gedirsən. Çamadan hədiyyələrlə doludur: hər qohuma bir şey, qonşu uşaqlarına şokolad. Çəki limitindən 6 kq artıqdır.",
+"ch": [
+{
+"t": "Artıq çəkiyə pul ver",
+"fx": {
+"money": -150,
+"happy": 6,
+"rel": {
+"ana": 6
+}
+},
+"do": [
+{
+"emig_home": -20
+}
+],
+"r": "Hava limanında hamı qarşıladı. Hədiyyələr paylandı, amma qohumların sualları bitmədi: “Nə vaxt evlənirsən? Nə qədər qazanırsan?”"
+},
+{
+"t": "Yarısını burax, pul ver",
+"fx": {
+"money": -400,
+"happy": 3
+},
+"do": [
+{
+"emig_home": -15
+}
+],
+"r": "Hədiyyələr az oldu, amma zarf hər şeyi həll etdi. Bəzi şeyləri pul deyə bilmir."
+}
+]
+},
+{
+"id": "emg_kimlik",
+"cat": "life",
+"tone": "rare",
+"age": [
+18,
+80
+],
+"icon": "🪞",
+"p": 0.2,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"emig_years_gte": 5
+},
+"t": "Burada sənə “əcnəbi” deyirlər. Evə gedəndə “sən artıq oralı olmusan” deyirlər. Bu gün bir şeyi anladın: iki dünyanın arasındasan.",
+"ch": [
+{
+"t": "Bu, mənim gücümdür: iki dünya",
+"fx": {
+"happy": 4
+},
+"trait": {
+"confidence": 3
+},
+"r": "İki dil, iki mətbəx, iki bayram. Bunu itki yox, zənginlik kimi görməyə qərar verdin."
+},
+{
+"t": "Hiss edirəm ki, heç bir yerin deyiləm",
+"fx": {
+"happy": -4
+},
+"do": [
+{
+"emig_home": 6
+}
+],
+"r": "Bu boşluq bir müddət səninlə qaldı. Sonra yazmağa başladın: gündəlik, məktub, xatirələr."
+}
+]
+},
+{
+"id": "emg_geri_teklif",
+"cat": "life",
+"tone": "everyday",
+"age": [
+28,
+60
+],
+"icon": "📞",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"emig_years_gte": 4,
+"job": true
+},
+"t": "Bakıdan zəng: köhnə tanış yaxşı vəzifə təklif edir. “Səni oradakı təcrübənlə burada çox yaxşı qiymətləndirərlər. Gəl, öz ölkənə xeyrin dəysin.”",
+"ch": [
+{
+"t": "Qəbul et, vətənə qayıt",
+"fx": {
+"happy": 6
+},
+"do": [
+{
+"return_home": true
+}
+],
+"r": "İki ay sonra öz şəhərində yeni ofisdə idin. Pəncərədən tanış küçələr görünürdü."
+},
+{
+"t": "Təşəkkür et, burada qal",
+"fx": {
+"happy": -2
+},
+"r": "“Bəlkə bir gün” dedin. Telefonu qoyandan sonra uzun müddət pəncərədən baxdın."
+}
+]
+},
+{
+"id": "emg_qayidis",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+18,
+80
+],
+"icon": "🛬",
+"scheduled_only": true,
+"once": true,
+"cond": {
+"emig_back": true,
+"in_prison": false
+},
+"t": "Vətənə qayıdandan iki ay keçib. Küçədə hamı yüksək səslə danışır, növbə yoxdur, taksi sayğacsızdır. Əvvəllər bunu görmürdün. İndi hər şey həm doğma, həm də yad görünür.",
+"ch": [
+{
+"t": "Səbr et, yenidən öyrən",
+"fx": {
+"happy": 4
+},
+"r": "Bir aydan sonra yenə çay stəkanını iki barmaqla tutmağa başladın. Ev yenə ev oldu."
+},
+{
+"t": "Oradakı vərdişlərini burada yay",
+"fx": {
+"happy": 2
+},
+"trait": {
+"responsibility": 2
+},
+"r": "Məhəllədə zibili çeşidləməyə başladın. Qonşular əvvəl güldü, sonra qoşuldu."
+},
+{
+"t": "Darıx {last_country} üçün",
+"fx": {
+"happy": -3
+},
+"r": "Gecələr köhnə şəhərin şəkillərinə baxırsan. Yəqin ki, ürəyin artıq iki yerdə yaşayır."
+}
+]
+},
+{
+"id": "emg_qocaliq",
+"cat": "life",
+"tone": "rare",
+"age": [
+62,
+85
+],
+"icon": "🌅",
+"p": 0.25,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"emig_years_gte": 10
+},
+"t": "Pensiya yaşına çatdın. Uşaqlar burada böyüyüb, nəvələr yerli dildə danışır. Amma sən hər axşam {home} haqqında düşünürsən.",
+"ch": [
+{
+"t": "Qalan illəri evdə yaşa",
+"fx": {
+"happy": 6
+},
+"do": [
+{
+"return_home": true
+}
+],
+"r": "Kiçik bir ev aldın, həyətdə ənciri sən özün əkdin. Nəvələr yayda gəlir."
+},
+{
+"t": "Uşaqların yanında qal",
+"fx": {
+"happy": 3
+},
+"r": "Hər yay vətənə gedirsən, payızda nəvələrin yanına qayıdırsan. İki yuva, bir ürək."
+}
+]
+},
+{
+"id": "emg_borc",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+18,
+80
+],
+"icon": "💸",
+"p": 0.35,
+"once": false,
+"cool": 3,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"money_lt": -2000
+},
+"t": "{wcity}da hesablar üst-üstə yığılıb: kirayə, işıq, sığorta. Kartda pul yoxdur, borc artır. Ev sahibi ikinci xəbərdarlığı göndərib.",
+"ch": [
+{
+"t": "Hər işə razı ol: gecə növbəsi, anbar, çatdırılma",
+"fx": {
+"money": 1500,
+"health": -4,
+"happy": -3
+},
+"r": "Üç ay yuxusuz işlədin. Borc azaldı, sən də bir az bərkidin."
+},
+{
+"t": "Daha ucuz şəhərə, kiçik otağa köç",
+"fx": {
+"happy": -4,
+"money": 600
+},
+"do": [
+{
+"emig_home": 5
+}
+],
+"r": "Pəncərəsiz otaq, uzaq yol. Amma ay sonu artıq mənfi deyil."
+},
+{
+"t": "Çamadanı yığ, evə qayıt",
+"fx": {
+"happy": 2
+},
+"do": [
+{
+"return_home": true
+}
+],
+"r": "Uğursuzluq kimi gəlirdi, amma hava limanında atan səni qucaqlayanda heç nə uğursuzluq deyildi."
+}
+]
+},
+{
+"id": "emg_dostdan_devet",
+"cat": "life",
+"tone": "rare",
+"age": [
+23,
+40
+],
+"icon": "📨",
+"p": 0.02,
+"once": true,
+"cond": {
+"abroad": false,
+"can_emig": true,
+"job": [
+"muhendis",
+"proqramci"
+],
+"in_prison": false
+},
+"t": "Universitet dostun Berlindədir. Yazır: “Burada mühəndis çatışmır, sənin CV-ni şirkətimizə göndərdim. Müsahibəyə hazır ol.”",
+"ch": [
+{
+"t": "Müsahibəyə hazırlaş, get",
+"fx": {
+"happy": 8
+},
+"do": [
+{
+"emigrate": "Almaniya:Berlin"
+}
+],
+"r": "Üç mərhələ, ingiliscə suallar, onlayn texniki tapşırıq. Bir ay sonra məktub: “Sizi komandamızda görmək istəyirik.”"
+},
+{
+"t": "Ailəni tərk edə bilmərəm",
+"fx": {
+"happy": -2
+},
+"r": "Dostuna təşəkkür etdin. Bəzən Berlin xəritəsinə baxırsan, sadəcə maraq üçün."
+}
+]
+},
+{
+"id": "emg_qrin_kart",
+"cat": "life",
+"tone": "rare",
+"age": [
+20,
+40
+],
+"icon": "🇺🇸",
+"p": 0.004,
+"once": true,
+"cond": {
+"abroad": false,
+"can_emig": true,
+"no_flag": "grin_kart",
+"in_prison": false
+},
+"t": "Dostların zarafatla səni ABŞ-ın Green Card lotereyasına yazmışdı. Bu gün poçtuna məktub gəldi: “Təbrik edirik, seçilmisiniz.”",
+"ch": [
+{
+"t": "Hazırlaş, Nyu-Yorka get",
+"fx": {
+"happy": 10
+},
+"do": [
+{
+"emigrate": "ABŞ:Nyu-York"
+}
+],
+"r": "Sənədlər, tibbi müayinə, konsulluq. Səkkiz ay sonra Nyu-Yorkda idin."
+},
+{
+"t": "Hyustona get, orada tanışlar var",
+"fx": {
+"happy": 8
+},
+"do": [
+{
+"emigrate": "ABŞ:Hyuston"
+}
+],
+"r": "Neft şirkətlərinin şəhəri səni qarşıladı. Ətrafda çox azərbaycanlı mühəndis var."
+},
+{
+"t": "Kartı saxla, hələ getmə",
+"fx": {
+"happy": 3
+},
+"r": "Kart qutuda qaldı. Bilirsən ki, bir qapı səni gözləyir."
+}
+]
+},
+{
+"id": "emg_istanbul_is",
+"cat": "life",
+"tone": "everyday",
+"age": [
+22,
+45
+],
+"icon": "🌉",
+"p": 0.008,
+"once": true,
+"cond": {
+"abroad": false,
+"can_emig": true,
+"job": true,
+"job_not": [
+"polis",
+"herbi",
+"herbi_pilot",
+"deputat",
+"biznes"
+],
+"in_prison": false
+},
+"t": "İstanbuldakı şirkət Bakıdakı ofisinə adam axtarırdı, amma müsahibədən sonra dedilər: “Sizi İstanbula, mərkəzə istəyirik.”",
+"ch": [
+{
+"t": "Razılaş, İstanbula köç",
+"fx": {
+"happy": 6
+},
+"do": [
+{
+"emigrate": "Türkiyə:İstanbul"
+}
+],
+"r": "Boğaza baxan ofis, uzun iş saatları, böyük şəhərin ritmi. Yeni həyat başladı."
+},
+{
+"t": "Bakıda qalmaq istəyirəm",
+"fx": {
+"happy": -1
+},
+"r": "Şirkət anlayışla qarşıladı. Ofisin divarındakı İstanbul şəkli səni hər gün salamlayır."
+}
+]
+},
+{
+"id": "emg_dubay_teklif",
+"cat": "life",
+"tone": "everyday",
+"age": [
+22,
+45
+],
+"icon": "🏗️",
+"p": 0.006,
+"once": true,
+"cond": {
+"abroad": false,
+"can_emig": true,
+"in_prison": false
+},
+"t": "Dubaydakı tikinti şirkəti üç illik müqavilə təklif edir: maaş buradakının üç misli, mənzil şirkətdən. Şərt: pasportun şirkətdə saxlanacaq.",
+"ch": [
+{
+"t": "Pasportu verməyəcəyəm, şərtsiz istəyirəm",
+"fx": {
+"happy": 5
+},
+"do": [
+{
+"emigrate": "BƏƏ:Dubay"
+}
+],
+"trait": {
+"confront": 2
+},
+"r": "Hüquqşünas dostunla danışdın, müqavilədən bu maddə çıxarıldı. Dubaya öz pasportunla getdin."
+},
+{
+"t": "Razılaş, pul hər şeydir",
+"fx": {
+"happy": 2,
+"money": 1500
+},
+"do": [
+{
+"emigrate": "BƏƏ:Dubay"
+}
+],
+"r": "Getdin, pul qazandın. Amma hər dəfə evə getmək istəyəndə icazə almalı oldun."
+},
+{
+"t": "İmtina et",
+"fx": {
+"happy": 1
+},
+"r": "Belə şərtlərlə heç bir pul lazım deyil. Burada qaldın."
+}
+]
+},
+{
+"id": "w_tr_taksi",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🚕",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "İstanbul"
+},
+"t": "İstanbulda taksiçi səni turist bilib Taksimə üç dəfə baha qiymət dedi. Ağzını açanda ləhcəni eşitdi: “Ooo, Azərbaycan! Qardaşsan, qardaş!”",
+"ch": [
+{
+"t": "Qardaş qiymətinə razılaş",
+"fx": {
+"happy": 4,
+"money": -10
+},
+"r": "Yol boyu Qarabağdan, Tarkandan, Neftçi–Qalatasaray oyunundan danışdınız. Qiymət yarıya düşdü."
+},
+{
+"t": "Sayğac qoş deyə israr et",
+"fx": {
+"money": 15
+},
+"r": "Sayğac qoşuldu, söhbət soyudu. Amma pul cibində qaldı."
+}
+]
+},
+{
+"id": "w_tr_zelzele",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+18,
+80
+],
+"icon": "🏚️",
+"p": 0.04,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Türkiyə"
+},
+"t": "Gecə saat 4. Yataq yırğalanır, şkafdan şüşələr düşür. Bina titrəyir. Telefonlarda xəbərdarlıq: zəlzələ, 5,8 bal.",
+"ch": [
+{
+"t": "Pilləkənlə aşağı qaç",
+"fx": {
+"happy": -6,
+"health": -1
+},
+"r": "Küçədə yüzlərlə adam pijamada idi. Səhərə qədər parkda oturdunuz, qonşu çay gətirdi."
+},
+{
+"t": "Masanın altına gir, gözlə",
+"fx": {
+"smarts": 1,
+"happy": -4
+},
+"trait": {
+"responsibility": 2
+},
+"r": "Təlimatdakı kimi etdin. Sarsıntı keçdi. Səhər çantaya su, fənər, sənədlər qoydun: təcili çanta."
+}
+]
+},
+{
+"id": "w_tr_ankara",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🏛️",
+"p": 0.12,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "Ankara"
+},
+"t": "Ankarada dövlət idarəsində iqamə sənədin üçün növbədəsən. Nömrə 247-dir, ekranda 112 yazılıb.",
+"ch": [
+{
+"t": "Gözlə, kitab oxu",
+"fx": {
+"smarts": 2,
+"happy": -1
+},
+"r": "Dörd saat sonra sənədin hazır idi. Kitabı da bitirdin."
+},
+{
+"t": "Yanındakı qadınla söhbət et",
+"fx": {
+"happy": 3
+},
+"do": [
+{
+"local_friend": true
+}
+],
+"r": "Adı Aysel idi, o da Bakıdan gəlmişdi. Növbədə dost oldunuz."
+}
+]
+},
+{
+"id": "w_tr_izmir",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🌅",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "İzmir"
+},
+"t": "İzmirdə yay axşamı. Kordonda hamı çəmənlikdə oturub, kimsə gitara çalır, dənizdən meh əsir.",
+"ch": [
+{
+"t": "Qoşul, mahnı oxu",
+"fx": {
+"happy": 6
+},
+"r": "“Sarı gəlin”i oxudun, türklər də bilirdi. Mahnı bitəndə alqış oldu."
+},
+{
+"t": "Kənardan bax, dincəl",
+"fx": {
+"happy": 4,
+"health": 1
+},
+"r": "Gün dənizə batdı. Özünü uzun müddət ilk dəfə sakit hiss etdin."
+}
+]
+},
+{
+"id": "w_ge_marneuli",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🍅",
+"p": 0.18,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Gürcüstan"
+},
+"t": "Tbilisidə bazarda bir qadın sənə azərbaycanca “bala, al bu pomidordan” dedi. Marneulidəndir, ailəsi yüz ildir buradadır.",
+"ch": [
+{
+"t": "Söhbət et, kəndini soruş",
+"fx": {
+"happy": 5
+},
+"do": [
+{
+"emig_home": -8
+}
+],
+"r": "Bir saat danışdınız. Səni bazar gününə xəngələ dəvət etdi. Yad ölkədə doğma səs."
+},
+{
+"t": "Pomidor al, təşəkkür et",
+"fx": {
+"happy": 2
+},
+"r": "Ən yaxşı pomidor idi. Hər həftə ondan almağa başladın."
+}
+]
+},
+{
+"id": "w_ge_supra",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🍷",
+"p": 0.12,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Gürcüstan"
+},
+"t": "Gürcü qonşun Levan səni ailə supra'sına çağırdı. Tamada sağlıqlar deyir, hər sağlıqdan sonra stəkan boşalmalıdır.",
+"ch": [
+{
+"t": "Sən də bir sağlıq de",
+"fx": {
+"happy": 6,
+"health": -2
+},
+"r": "Analar üçün sağlıq dedin, hamı ayağa qalxdı. Səhər başın ağrıyırdı, amma ürəyin rahat idi."
+},
+{
+"t": "Hər dəfə su iç, gülümsə",
+"fx": {
+"happy": 4
+},
+"r": "Tamada əvvəl inciyən kimi oldu, sonra sənin üçün xüsusi limonad sağlığı dedi."
+}
+]
+},
+{
+"id": "w_ge_batumi",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🎰",
+"p": 0.25,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "Batumi",
+"job": false
+},
+"t": "Batumidə yay mövsümü. Kazino işçisi kimi iş təklif edirlər: maaş yaxşıdır, iş gecələrdir.",
+"ch": [
+{
+"t": "Razılaş, bir mövsüm işlə",
+"fx": {
+"money": 2500,
+"health": -2
+},
+"r": "Gecələr işıqlar, səhərlər dəniz. Mövsümün sonunda cibin dolu idi."
+},
+{
+"t": "Gündüz işi axtar",
+"fx": {
+"money": 900,
+"happy": 2
+},
+"r": "Bir oteldə resepsiyonist oldun. Az pul, amma normal yuxu."
+}
+]
+},
+{
+"id": "w_ru_registrasiya",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "👮",
+"p": 0.12,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Rusiya"
+},
+"t": "Metroda polis səni saxladı: “Dokumentı!” Qeydiyyat sənədin evdə qalıb.",
+"ch": [
+{
+"t": "Sakit izah et, ünvanı de",
+"fx": {
+"happy": -4
+},
+"r": "Yarım saat yoxlandın. Axırda buraxdılar. O gündən sənədləri heç vaxt evdə qoymursan."
+},
+{
+"t": "“Problemi” pulla həll et",
+"fx": {
+"money": -60,
+"happy": -5
+},
+"trait": {
+"honesty": -2
+},
+"r": "Polis pulu götürdü və getdi. Özünü alçalmış hiss etdin."
+}
+]
+},
+{
+"id": "w_ru_saxta",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🥶",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "Moskva"
+},
+"t": "Moskvada fevral. Termometr -27 göstərir. Dodaqların çatlayıb, nəfəsin buz bağlayır.",
+"ch": [
+{
+"t": "İsti paltar al, şaxtaya alış",
+"fx": {
+"money": -250,
+"health": 2
+},
+"r": "Valenki, papaq, termal paltar. Qışın sonunda qar üstündə yerlilər kimi gəzirdin."
+},
+{
+"t": "Evdə otur, çay iç",
+"fx": {
+"happy": -3
+},
+"r": "Bütün həftə sonu pəncərədən qara baxdın. Bakının küləyi belə indi isti görünürdü."
+}
+]
+},
+{
+"id": "w_ru_bazar",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🍉",
+"p": 0.2,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "Moskva",
+"job": false
+},
+"t": "Moskvada bazarda azərbaycanlılar meyvə-tərəvəz satır. Biri sənə tərəfdaş olmağı təklif edir: “Bir piştaxta, yarı-yarıya.”",
+"ch": [
+{
+"t": "Razılaş, ticarətə başla",
+"fx": {
+"money": 3000,
+"health": -3,
+"happy": 1
+},
+"r": "Səhər beşdə topdansatış bazarı, axşam doqquzda hesab. İlin sonunda qazancın pis deyildi."
+},
+{
+"t": "Öz peşəmdə işləyəcəyəm",
+"fx": {
+"happy": 1
+},
+"r": "Təşəkkür etdin. Dostunun piştaxtasında hər gün sənin üçün bir nar olur."
+}
+]
+},
+{
+"id": "w_ru_piter",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🌉",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "Sankt-Peterburq"
+},
+"t": "Sankt-Peterburqda ağ gecələr. Saat ikidir, amma göy hələ də işıqdır. Neva üzərində körpülər açılır.",
+"ch": [
+{
+"t": "Dostlarla bütün gecəni gəz",
+"fx": {
+"happy": 6,
+"health": -1
+},
+"r": "Səhər saat beşdə Nevski prospektində qəhvə içdin. Yuxusuz, amma xoşbəxt."
+},
+{
+"t": "Pəncərədən bax, yaz",
+"fx": {
+"happy": 3,
+"smarts": 1
+},
+"r": "Gündəliyə uzun bir məktub yazdın: göndərilməyən, amma səmimi."
+}
+]
+},
+{
+"id": "w_ae_isti",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🌡️",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "BƏƏ"
+},
+"t": "Dubayda avqust. Küçədə 47 dərəcə. Avtobus dayanacağı kondisionerlidir, amma ora çatana qədər köynəyin islanır.",
+"ch": [
+{
+"t": "Gecə həyatına keç",
+"fx": {
+"fitness": 1,
+"health": -1
+},
+"r": "İşdən sonra yatırsan, gecə idmana, mağazaya gedirsən. Şəhər də belə yaşayır."
+},
+{
+"t": "Səhra safarisinə get, isti ilə barış",
+"fx": {
+"happy": 5,
+"money": -120
+},
+"r": "Qum təpələrində cip uçurdu, axşam bədəvi çadırında qəhvə. İstidən şikayət etməyi dayandırdın."
+}
+]
+},
+{
+"id": "w_ae_pasport",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+18,
+80
+],
+"icon": "🛂",
+"p": 0.1,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "BƏƏ"
+},
+"t": "Dubayda iş yoldaşın Rajesh deyir ki, işəgötürən onun pasportunu saxlayır və iki aydır maaş vermir. Səndən kömək istəyir.",
+"ch": [
+{
+"t": "Onunla birlikdə əmək nazirliyinə get",
+"fx": {
+"happy": 5
+},
+"trait": {
+"empathy": 3,
+"courage": 2
+},
+"r": "Şikayət qeydə alındı, iki həftə sonra Rajesh pasportunu və maaşını aldı. Səni qucaqladı."
+},
+{
+"t": "Ona pul borc ver",
+"fx": {
+"money": -500,
+"happy": 3
+},
+"trait": {
+"empathy": 2
+},
+"r": "Rajesh ailəsinə pul göndərdi. Dörd ay sonra borcu qaytardı, üstəlik hind şirniyyatı ilə."
+},
+{
+"t": "Qarışma, öz başın bəladadır",
+"fx": {
+"happy": -3
+},
+"r": "Rajesh bir ay sonra ölkəsinə qayıtdı. Vidalaşmadan."
+}
+]
+},
+{
+"id": "w_de_termin",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "📅",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Almaniya"
+},
+"t": "Almaniyada yaşayış icazəsi üçün “Termin” lazımdır. Saytda ən yaxın boş tarix: dörd ay sonra.",
+"ch": [
+{
+"t": "Hər səhər 7-də saytı yenilə",
+"fx": {
+"happy": 4,
+"smarts": 1
+},
+"r": "On ikinci səhər kimsə imtina etdi, sabaha yer tapdın. Alman bürokratiyasını məğlub etdin."
+},
+{
+"t": "Vəkil tut",
+"fx": {
+"money": -400,
+"happy": 2
+},
+"r": "Vəkil məktub yazdı, iki həftəyə termin oldu. Hesabı da gəldi."
+}
+]
+},
+{
+"id": "w_de_bazar",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🧹",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Almaniya"
+},
+"t": "Bazar günü səhər tozsoran işə saldın. On dəqiqə sonra qapı döyüldü: qonşu Frau Schmidt bazar günü sakitlik qaydasını xatırladır.",
+"ch": [
+{
+"t": "Üzr istə, ona şirniyyat apar",
+"fx": {
+"happy": 3
+},
+"do": [
+{
+"local_friend": true
+}
+],
+"r": "Növbəti həftə Frau Schmidt sənə öz bişirdiyi almalı pirojnadan gətirdi. Siz artıq dostsunuz."
+},
+{
+"t": "Bu ev mənimdir, istədiyimi edərəm",
+"fx": {
+"happy": -3
+},
+"r": "Bir ay sonra ev idarəsindən rəsmi məktub gəldi. Qaydalar burada zarafat deyil."
+}
+]
+},
+{
+"id": "w_de_munhen",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🚗",
+"p": 0.2,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "Münhen",
+"job": false,
+"lang_gte": 30
+},
+"t": "Münhendə avtomobil zavodunda mühəndislər axtarılır. Müsahibədə alman dilində texniki suallar verirlər.",
+"ch": [
+{
+"t": "Almanca cavab ver, səhvlərlə",
+"fx": {
+"happy": 8,
+"money": 1000
+},
+"do": [
+{
+"lang": 3
+}
+],
+"r": "Səhvlərin çox idi, amma rəsmi çəkəndə mühəndislər başını tərpətdi. İşə götürüldün."
+},
+{
+"t": "İngiliscə davam etməyi xahiş et",
+"fx": {
+"happy": 4,
+"money": 600
+},
+"r": "Səni beynəlxalq komandaya yönləndirdilər. Maaş bir az az, amma iş var."
+}
+]
+},
+{
+"id": "w_uk_novbe",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🚌",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Böyük Britaniya"
+},
+"t": "Londonda avtobus dayanacağında hamı səliqəli növbədə dayanıb. Bir adam növbəsiz qabağa keçdi və hamı sadəcə öskürdü.",
+"ch": [
+{
+"t": "Sən də öskür, ingilis kimi",
+"fx": {
+"happy": 3
+},
+"r": "Adam utandı və geri qayıtdı. İlk dəfə özünü yerli hiss etdin."
+},
+{
+"t": "Ona birbaşa de: “Növbə var!”",
+"fx": {
+"happy": 2
+},
+"trait": {
+"confront": 2
+},
+"r": "Hamı sənə baxdı, sonra bir qadın pıçıldadı: “Thank you.” Bəzən sənin qəlbin də lazımdır."
+}
+]
+},
+{
+"id": "w_uk_kiraye",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🏠",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "London"
+},
+"t": "London kirayəsi maaşının yarısını yeyir. Ev yoldaşın Tom sənə daha ucuz, uzaq rayonda ev tapmağı təklif edir.",
+"ch": [
+{
+"t": "Uzağa köç, yolda oxu",
+"fx": {
+"money": 2000,
+"smarts": 3,
+"happy": -1
+},
+"r": "Qatarda hər gün bir saat kitab. İl sonunda qırx kitab oxumuşdun və pul da qalırdı."
+},
+{
+"t": "Mərkəzdə qal, həyatı yaşa",
+"fx": {
+"happy": 5,
+"money": -800
+},
+"r": "Muzeylər, teatrlar, dostlar. Pul qalmadı, amma London səninki oldu."
+}
+]
+},
+{
+"id": "w_fr_grev",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🚲",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Fransa"
+},
+"t": "Parisdə nəqliyyat tətili. Metro işləmir, avtobuslar yoxdur. İşə 12 km var.",
+"ch": [
+{
+"t": "Velosiped kirayələ",
+"fx": {
+"fitness": 2,
+"happy": 3
+},
+"r": "Sena boyunca qırx dəqiqə. Tətil bitdi, amma sən velosipeddən ayrılmadın."
+},
+{
+"t": "Evdən işlə",
+"fx": {
+"happy": 2
+},
+"r": "Müdir razılaşdı. Pəncərədən Paris damlarına baxa-baxa işlədin."
+},
+{
+"t": "Etirazçılara qoşul, nə istədiklərini öyrən",
+"fx": {
+"happy": 2
+},
+"do": [
+{
+"lang": 3
+}
+],
+"r": "Pensiya yaşı haqqında uzun söhbətlər, plakat, mahnılar. Fransızların demokratiyası küçədədir."
+}
+]
+},
+{
+"id": "w_fr_corek",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🥖",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Fransa"
+},
+"t": "Parisdə səhər çörək dükanında satıcı sənin “bonjour”unu dinləyib düzəltdi: “Bonjour, madame/monsieur, s'il vous plaît.” Arxada növbə gözləyir.",
+"ch": [
+{
+"t": "Təkrar et, düzgün de",
+"fx": {
+"happy": 3
+},
+"do": [
+{
+"lang": 2
+}
+],
+"r": "Satıcı gülümsədi və sənə ən təzə bageti verdi. Hər səhər eyni ritual."
+},
+{
+"t": "İngiliscə davam et",
+"fx": {
+"happy": -1
+},
+"r": "Satıcı ingiliscə cavab verdi, amma soyuq. Fransızlar öz dillərini sevir."
+}
+]
+},
+{
+"id": "w_us_hesab",
+"cat": "life",
+"tone": "dramatic",
+"age": [
+18,
+80
+],
+"icon": "🧾",
+"p": 0.08,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "ABŞ"
+},
+"t": "ABŞ-da qısa bir xəstəxana səfərindən sonra poçtla hesab gəldi: 4 800 dollar. Sığortanın nəyi ödədiyi aydın deyil.",
+"ch": [
+{
+"t": "Sığorta şirkətinə zəng et, mübarizə apar",
+"fx": {
+"money": -900,
+"happy": -3,
+"smarts": 1
+},
+"r": "On iki zəng, üç ay, bir hüquqşünas dost. Hesab 600 dollara düşdü."
+},
+{
+"t": "Ödə, unut",
+"fx": {
+"money": -6000,
+"happy": -6
+},
+"r": "Pul getdi. O gündən sığorta müqavilələrini hərf-hərf oxuyursan."
+}
+]
+},
+{
+"id": "w_us_ny",
+"cat": "life",
+"tone": "rare",
+"age": [
+18,
+80
+],
+"icon": "🎻",
+"p": 0.1,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "Nyu-York"
+},
+"t": "Nyu-Yorkda metroda bir musiqiçi skripka çalır. İnsanlar keçib gedir. Melodiya tanışdır: “Ay Laçın”a bənzəyir.",
+"ch": [
+{
+"t": "Dayan, sonuna qədər dinlə",
+"fx": {
+"happy": 5
+},
+"r": "Musiqiçinin nənəsi Bakıda doğulubmuş, bu mahnını ona o öyrədib. Mahnı bitəndə ikiniz də susdunuz. Dünya kiçikdir."
+},
+{
+"t": "Pul at, qatara çat",
+"fx": {
+"happy": 2,
+"money": -5
+},
+"r": "Qatar getdi, melodiya qulağında qaldı. Bütün günü zümzümə etdin."
+}
+]
+},
+{
+"id": "w_us_hyuston",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🛢️",
+"p": 0.2,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"wcity": "Hyuston"
+},
+"t": "Hyustonda neft şirkətinin ofisində azərbaycanlı mühəndislər qrupu var. Cümə axşamları plov bişirirlər.",
+"ch": [
+{
+"t": "Qrupa qoşul",
+"fx": {
+"happy": 5
+},
+"do": [
+{
+"emig_home": -10
+}
+],
+"r": "Plov, nərd, Xəzər yataqlarından söhbət. İş tapmaq da asanlaşdı."
+},
+{
+"t": "Amerikalılarla barbekyu",
+"fx": {
+"happy": 4
+},
+"do": [
+{
+"local_friend": true
+}
+],
+"r": "Kovboy papağı, Texas mahnıları. Burada da evdəsən."
+}
+]
+},
+{
+"id": "w_ca_qis",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🏒",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Kanada"
+},
+"t": "Torontoda yanvar: -31 dərəcə, külək. Yeni kanadalı dostun Liam deyir: “Bu hələ isti gündür.”",
+"ch": [
+{
+"t": "Konki sür, xokkey izlə",
+"fx": {
+"happy": 5,
+"fitness": 2
+},
+"r": "Göl buz tutmuşdu, sən də ilk dəfə konkidə durdun. Liam güldü, sonra əlindən tutdu."
+},
+{
+"t": "Yeraltı şəhərdən istifadə et",
+"fx": {
+"happy": 1
+},
+"r": "Torontonun altında kilometrlərlə dəhliz var. Qışı yer altında keçirdin."
+}
+]
+},
+{
+"id": "w_jp_qatar",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🚆",
+"p": 0.15,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Yaponiya"
+},
+"t": "Tokioda qatar bir dəqiqə gecikdi. Dəmiryol şirkəti sərnişinlərdən rəsmi üzr istədi və sənə “gecikmə arayışı” verdi.",
+"ch": [
+{
+"t": "Arayışı xatirə kimi saxla",
+"fx": {
+"happy": 4
+},
+"r": "Bakıdakı dostlarına şəklini göndərdin. Heç kim inanmadı."
+},
+{
+"t": "İş yerinə təqdim et",
+"fx": {
+"happy": 2
+},
+"r": "Müdirin başını tərpətdi: arayış qəbul edildi. Burada hər şeyin qaydası var."
+}
+]
+},
+{
+"id": "w_jp_is",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🏢",
+"p": 0.2,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Yaponiya",
+"job": true
+},
+"t": "Tokioda iş yerində hamı saat 22-yə qədər qalır. Müdir getmədən heç kim getmir. Sən saat 18-də işini bitirmisən.",
+"ch": [
+{
+"t": "Get, ailəm var",
+"fx": {
+"happy": 3
+},
+"trait": {
+"confidence": 2
+},
+"r": "Ertəsi gün heç kim heç nə demədi, amma havada bir sükut var idi. Bir ay sonra iki yerli işçi də 18-də getməyə başladı."
+},
+{
+"t": "Qal, qaydaya uy",
+"fx": {
+"health": -3,
+"perf": 5
+},
+"r": "Yuxusuzluq, qatarda yatmaq, yorğunluq. Amma komanda səni öz adamı saydı."
+}
+]
+},
+{
+"id": "w_jp_sakura",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🌸",
+"p": 0.18,
+"once": true,
+"cond": {
+"abroad": true,
+"in_prison": false,
+"country": "Yaponiya"
+},
+"t": "Tokioda sakura vaxtı. Parklarda hər kəs ağacların altında piknik edir: hanami.",
+"ch": [
+{
+"t": "İş yoldaşları ilə hanamiyə qoşul",
+"fx": {
+"happy": 6
+},
+"do": [
+{
+"local_friend": true
+}
+],
+"r": "Yuki sənə sakura haqqında şeir oxudu. Sən də Novruz haqqında danışdın. Bahar hər yerdə bahardır."
+},
+{
+"t": "Tək gəz, şəkil çək",
+"fx": {
+"happy": 3
+},
+"r": "Ləçəklər çiyninə düşürdü. Şəkilləri anana göndərdin: “Gözəldir, amma bizim alça ağacı kimi deyil.”"
+}
+]
+},
+{
+"id": "yer_susa_xaribulbul",
+"cat": "life",
+"tone": "rare",
+"age": [
+18,
+80
+],
+"icon": "🌺",
+"p": 0.25,
+"once": true,
+"cond": {
+"place": "Şuşa",
+"in_prison": false
+},
+"t": "Şuşada may ayı. Cıdır düzündə xarıbülbül açıb. Kimsə qoca bir kişinin qoltuğundan tutub qayaların kənarına aparır: o, otuz il sonra evinə qayıdıb.",
+"ch": [
+{
+"t": "Yaxınlaş, onu dinlə",
+"fx": {
+"happy": 6
+},
+"trait": {
+"empathy": 2
+},
+"r": "Kişi sənə uşaqlığının küçələrini göstərdi: “Burada bulaq vardı, burada qonşumuzun evi.” Gözləri yaşla dolu idi, səsi gülürdü."
+},
+{
+"t": "Xarıbülbülə toxunmadan şəkil çək",
+"fx": {
+"happy": 4
+},
+"r": "Gül qoruq altındadır. Şəkli divardan asdın: Şuşanın baharı."
+}
+]
+},
+{
+"id": "yer_susa_ev",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🏡",
+"p": 0.2,
+"once": true,
+"cond": {
+"place": "Şuşa",
+"in_prison": false
+},
+"t": "Şuşada yeni məhəllədə qonşular hələ bir-birini tanımır. Kiminsə ailəsi Ağdamdan, kiminsə Laçından, kiminsə Bakıdan gəlib.",
+"ch": [
+{
+"t": "Hamını çaya çağır",
+"fx": {
+"happy": 5
+},
+"r": "Həyətdə samovar qaynadı. Hər ailə öz kəndinin hekayəsini danışdı. Məhəllə doğuldu."
+},
+{
+"t": "Məhəllə bağçası sal",
+"fx": {
+"happy": 4,
+"fitness": 1
+},
+"trait": {
+"responsibility": 2
+},
+"r": "Hər kəs bir ağac əkdi. Beş il sonra o ağacların kölgəsində uşaqlar oynayır."
+}
+]
+},
+{
+"id": "yer_zaqatala_findiq",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🌰",
+"p": 0.12,
+"once": false,
+"cool": 4,
+"cond": {
+"place": "Zaqatala",
+"in_prison": false
+},
+"t": "Zaqatalada fındıq yığımı. Qonşu bağ sahibi gündəlik işçi axtarır.",
+"ch": [
+{
+"t": "Bir həftə bağda işlə",
+"fx": {
+"money": 250,
+"fitness": 2,
+"health": -1
+},
+"r": "Əllərin qaraldı, belin ağrıdı, amma payız axşamları bağda çay əvəzsizdir."
+},
+{
+"t": "Öz bağçanı sal",
+"fx": {
+"money": -200,
+"happy": 3
+},
+"r": "İlk ildə az məhsul, üçüncü ildə satmağa da çatdı."
+}
+]
+},
+{
+"id": "yer_qax_ilisu",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🏔️",
+"p": 0.12,
+"once": false,
+"cool": 4,
+"cond": {
+"place": "Qax",
+"in_prison": false
+},
+"t": "Qaxda İlisu kəndinə turist qrupu gəlib. Bələdçiləri xəstələnib. Kənd sakinləri sənə baxır: “Sən yaxşı danışırsan.”",
+"ch": [
+{
+"t": "Bələdçi ol",
+"fx": {
+"money": 120,
+"happy": 4
+},
+"r": "Qala qülləsi, Sumuq qala, şəlalə yolu. Turistlər bəxşiş verdi, bir də səndən telefon nömrəsi istədilər."
+},
+{
+"t": "Yolu göstər, get",
+"fx": {
+"happy": 1
+},
+"r": "Turistlər öz yollarını tapdı, şəlalədən şəkil göndərdilər."
+}
+]
+},
+{
+"id": "yer_qusar_sahdag",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "⛷️",
+"p": 0.12,
+"once": false,
+"cool": 3,
+"cond": {
+"place": "Qusar",
+"in_prison": false
+},
+"t": "Qusarda qış. Şahdağ kurortunda xizək müəllimi çatışmır. Kurort səni kursa çağırır.",
+"ch": [
+{
+"t": "Kursa yazıl, müəllim ol",
+"fx": {
+"money": 500,
+"fitness": 3,
+"happy": 3
+},
+"r": "İlk həftə dəfələrlə yıxıldın, sonra uşaqlara xizəkdə durmağı öyrətdin."
+},
+{
+"t": "Sadəcə həftə sonu sür",
+"fx": {
+"happy": 4,
+"money": -60
+},
+"r": "Dağın başından şəhər görünmür, yalnız qar və səma."
+}
+]
+},
+{
+"id": "yer_astara_serhed",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🛃",
+"p": 0.1,
+"once": false,
+"cool": 5,
+"cond": {
+"place": "Astara",
+"in_prison": false
+},
+"t": "Astarada sərhəd ticarəti. Tanış sənə sərhəd o tayından ucuz mal gətirib satmağı təklif edir, “sənədsiz, sakit”.",
+"ch": [
+{
+"t": "Qanuni yolla, gömrükdən keç",
+"fx": {
+"money": 150,
+"happy": 1
+},
+"r": "Rüsumlar ödəndi, qazanc az oldu, amma yuxun rahat idi."
+},
+{
+"t": "Razılaş, sənədsiz",
+"fx": {
+"money": -400,
+"happy": -5
+},
+"trait": {
+"honesty": -3
+},
+"r": "Bir dəfə alındı. İkinci dəfə gömrükçü yükü saxladı və protokol yazdı."
+},
+{
+"t": "İmtina et",
+"fx": {
+"happy": 1
+},
+"r": "Tanışın çiyinlərini çəkdi. Sən çay bağına qayıtdın."
+}
+]
+},
+{
+"id": "yer_tovuz_asiq",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🪕",
+"p": 0.12,
+"once": false,
+"cool": 4,
+"cond": {
+"place": "Tovuz",
+"in_prison": false
+},
+"t": "Tovuzda toy var. Aşıq sazını kökləyir, deyişmə başlayacaq. Rəqib aşıq meydana çıxıb, onunla deyişəcək adam yoxdur.",
+"ch": [
+{
+"t": "Meydana çıx, bayatı de",
+"fx": {
+"happy": 6,
+"fame": 1
+},
+"r": "Səsin titrədi, amma ikinci bayatıda toy səni alqışladı. Aşıq sazı sənə uzatdı."
+},
+{
+"t": "Dinlə, ürəyində təkrar et",
+"fx": {
+"happy": 3
+},
+"r": "Saz səsi gecə yarısına qədər davam etdi. Evdə köhnə bayatıları yazmağa başladın."
+}
+]
+},
+{
+"id": "yer_gedebey_medin",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+55
+],
+"icon": "⛏️",
+"p": 0.15,
+"once": true,
+"cond": {
+"place": "Gədəbəy",
+"in_prison": false,
+"job": false
+},
+"t": "Gədəbəydə qızıl mədəni yeni işçilər götürür: maaş yaxşıdır, iş ağırdır.",
+"ch": [
+{
+"t": "Mədəndə işə gir",
+"fx": {
+"money": 600,
+"health": -2
+},
+"r": "Səhər tezdən avtobus, toz, səs-küy. Ay sonu maaş ailəni sevindirdi."
+},
+{
+"t": "Mədənin ekoloji hesabatını oxu",
+"fx": {
+"smarts": 2
+},
+"trait": {
+"courage": 2
+},
+"r": "Çayın suyu haqqında sual verdin. Şirkət ictimai görüş keçirdi. Sən də danışdın."
+}
+]
+},
+{
+"id": "yer_sirvan_isti",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🎣",
+"p": 0.12,
+"once": false,
+"cool": 3,
+"cond": {
+"place": "Şirvan",
+"in_prison": false
+},
+"t": "Şirvanda iyul. Kölgədə 42 dərəcə. Kür kənarında hamı balıq tutur, uşaqlar suya girir.",
+"ch": [
+{
+"t": "Çaya get, balıq tut",
+"fx": {
+"happy": 4
+},
+"r": "Bir sazan tutdun, axşam həyətdə qızartdınız."
+},
+{
+"t": "Evdə kondisioner altında otur",
+"fx": {
+"happy": -1
+},
+"r": "İşıq kəsildi. Hamı yenə də çaya getdi."
+}
+]
+},
+{
+"id": "yer_ganca_nizami",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "📖",
+"p": 0.1,
+"once": false,
+"cool": 4,
+"cond": {
+"place": "Gəncə",
+"in_prison": false
+},
+"t": "Gəncədə Nizami məqbərəsinin yanında şeir gecəsi var. Gənclər “Xəmsə”dən parçalar oxuyur.",
+"ch": [
+{
+"t": "Sən də bir parça oxu",
+"fx": {
+"happy": 5,
+"smarts": 1
+},
+"r": "“Leyli və Məcnun”dan bir beyt dedin. Bir qız gəlib soruşdu: “Bu sənin ən sevdiyin beytdir?”"
+},
+{
+"t": "Dinlə, bir kitab al",
+"fx": {
+"smarts": 2
+},
+"r": "Evə “Sirlər xəzinəsi” ilə qayıtdın. İlk səhifədən qələmlə qeyd etməyə başladın."
+}
+]
+},
+{
+"id": "yer_mingecevir_kur",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🚣",
+"p": 0.1,
+"once": false,
+"cool": 4,
+"cond": {
+"place": "Mingəçevir",
+"in_prison": false
+},
+"t": "Mingəçevirdə su anbarında avarçəkmə yarışı var. Komandaya bir nəfər çatmır.",
+"ch": [
+{
+"t": "Qayığa otur",
+"fx": {
+"fitness": 3,
+"happy": 4
+},
+"r": "Üçüncü oldunuz. Əllərin qabar oldu, amma medal boynunda idi."
+},
+{
+"t": "Sahildən azarkeş ol",
+"fx": {
+"happy": 3
+},
+"r": "Bayraq yellədin, səsin batdı. Növbəti il sən də komandada idin."
+}
+]
+},
+{
+"id": "yer_samaxi_resedxana",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🔭",
+"p": 0.1,
+"once": false,
+"cool": 4,
+"cond": {
+"place": "Şamaxı",
+"in_prison": false
+},
+"t": "Şamaxı Rəsədxanasında açıq gecə: teleskopla Saturnun halqalarına baxmaq olar.",
+"ch": [
+{
+"t": "Növbəyə dur, bax",
+"fx": {
+"happy": 5,
+"smarts": 2
+},
+"r": "Saturn kiçik, amma aydın idi: halqaları ilə. Bir anlıq dünyadakı bütün problemlər kiçildi."
+},
+{
+"t": "Astronoma sual ver",
+"fx": {
+"smarts": 3
+},
+"r": "Astronom bir saat danışdı: ulduzların doğulması, ölümü. Sən daha çox sual verdin."
+}
+]
+},
+{
+"id": "yer_ismayilli_lahic",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "⚒️",
+"p": 0.1,
+"once": false,
+"cool": 5,
+"cond": {
+"place": "İsmayıllı",
+"in_prison": false
+},
+"t": "Lahıcda misgər ustası şagird axtarır. Sənəti atadan oğula keçib, amma oğlu Bakıya köçüb.",
+"ch": [
+{
+"t": "Hər həftə sonu öyrən",
+"fx": {
+"happy": 5,
+"smarts": 1
+},
+"r": "Altı ay sonra ilk mis səhəngini döydün. Usta onu öz rəfinə qoydu."
+},
+{
+"t": "Bir səhəng al, hekayəni dinlə",
+"fx": {
+"money": -80,
+"happy": 3
+},
+"r": "Usta sənə babasından qalan çəkicin hekayəsini danışdı. Səhəng sənin evinin baş guşəsindədir."
+}
+]
+},
+{
+"id": "yer_lerik_uzunomur",
+"cat": "life",
+"tone": "rare",
+"age": [
+18,
+80
+],
+"icon": "👴",
+"p": 0.1,
+"once": true,
+"cond": {
+"place": "Lerik",
+"in_prison": false
+},
+"t": "Lerikdə qonşun 104 yaşında Mirzə baba sənə uzun ömrün sirrini danışmaq istəyir.",
+"ch": [
+{
+"t": "Otur, dinlə",
+"fx": {
+"happy": 4,
+"health": 2
+},
+"r": "“Səhər tezdən dur, az ye, çox gəz, heç kimə kin saxlama.” Sonra əlavə etdi: “Bir də, qatıq.”"
+},
+{
+"t": "Sirri yazıb kitab et",
+"fx": {
+"smarts": 2,
+"fame": 1
+},
+"r": "Kəndin qocalarından hekayələr topladın. Kiçik kitabça çap olundu."
+}
+]
+},
+{
+"id": "yer_qebele_festival",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🎼",
+"p": 0.1,
+"once": false,
+"cool": 4,
+"cond": {
+"place": "Qəbələ",
+"in_prison": false
+},
+"t": "Qəbələdə beynəlxalq musiqi festivalı. Bilet tapılmır, amma könüllülər axtarılır.",
+"ch": [
+{
+"t": "Könüllü ol",
+"fx": {
+"happy": 6
+},
+"r": "Səhnə arxasında məşhur pianoçu ilə bir fincan çay içdin. Gecələr musiqi, gündüz iş."
+},
+{
+"t": "Dağa qalx, uzaqdan dinlə",
+"fx": {
+"happy": 4
+},
+"r": "Səs dağların arasından gəlirdi. Belə konsert heç bir zalda yoxdur."
+}
+]
+},
+{
+"id": "yer_xacmaz_deniz",
+"cat": "life",
+"tone": "everyday",
+"age": [
+18,
+80
+],
+"icon": "🏖️",
+"p": 0.1,
+"once": false,
+"cool": 4,
+"cond": {
+"place": "Xaçmaz",
+"in_prison": false
+},
+"t": "Xaçmazda Nabran sahilində yay. Bakıdan gələn qonaqlar ev kirayələmək istəyir.",
+"ch": [
+{
+"t": "Evin bir hissəsini kirayə ver",
+"fx": {
+"money": 700,
+"happy": -1
+},
+"r": "Yay ərzində yaxşı qazanc, bir az da səs-küy."
+},
+{
+"t": "Qonaqları pulsuz qəbul et",
+"fx": {
+"happy": 4
+},
+"r": "Bakılı ailə qış ərzində sənə üç dəfə hədiyyə göndərdi. Dostluq qaldı."
+}
+]
+}
+]
