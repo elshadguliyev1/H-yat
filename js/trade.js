@@ -99,18 +99,19 @@ const DEALS = [
   { id: "noutbuk", t: "Sınıq noutbuk (təmir edib satmaq)", icon: "💻", age: [17, 70], buy: 400, sell: [550, 820], risk: 0.22, smart: true },
   { id: "meyve", t: "Topdan meyvə (bazarda satmaq)", icon: "🍎", age: [18, 75], buy: 300, sell: [330, 460], risk: 0.12 },
   { id: "mebel", t: "Köhnə mebel (bərpa edib satmaq)", icon: "🪑", age: [22, 75], buy: 500, sell: [650, 1100], risk: 0.2, smart: true },
-  { id: "masin", t: "Ucuz qiymətə köhnə maşın", icon: "🚗", age: [21, 70], buy: 6000, sell: [6600, 8200], risk: 0.2 },
+  { id: "masin", t: "Ucuz qiymətə köhnə maşın", icon: "🚗", age: [21, 70], buy: 6000, sell: [6300, 7600], risk: 0.22 },
   { id: "antik", t: "Antikvar bazarında köhnə saat", icon: "🕰️", age: [45, 95], buy: 250, sell: [300, 700], risk: 0.25, smart: true }
 ];
 function dealsFor() { return P.age < 14 ? [] : DEALS.filter(d => P.age >= d.age[0] && P.age <= d.age[1]); }
 function doDeal(d) {
   if (P.money < d.buy) return null;
   const sk = tradeSkill(), scam = d.risk * (1 - sk / 160) * (d.smart ? 1.2 - P.st.smarts / 150 : 1);
+  const qk = P.age * 4 + (P.q || 0), T = P.tradeQ = P.tradeQ && P.tradeQ.k === qk ? P.tradeQ : { k: qk, n: 0 }, sat = Math.max(0.7, 1 - 0.09 * T.n); T.n++; // the same quarter: buyers are fewer, sellers more
   let back, text;
   if (chance(scam)) { back = Math.round(d.buy * (P.age < 18 ? 0.2 : 0.1)); text = pick([`Satıcı yoxa çıxdı, ${d.t.toLowerCase()} saxta çıxdı. Az qala hamısını itirdin.`, `Evdə gördün ki, ${d.t.toLowerCase()} içindən xarabdır. Hissə-hissə satdın.`]); }
   else {
     const [lo, hi] = d.sell, top = lo + (hi - lo) * clamp(0.25 + sk / 130 + R() * 0.4, 0, 1);
-    back = Math.round(top); text = back > d.buy ? `${d.icon} Aldın ${d.buy} ₼-a, satdın ${back} ₼-a. Qazanc: ${back - d.buy} ₼.` : `${d.icon} Alıcı tapmaq çətin oldu, ${back} ₼-a verdin.`;
+    back = Math.round(top * sat); text = (sat < 1 ? "Bu rüb bazar belə mallarla doludur, alıcılar qiyməti kəsir. " : "") + (back > d.buy ? `${d.icon} Aldın ${d.buy} ₼-a, satdın ${back} ₼-a. Qazanc: ${back - d.buy} ₼.` : `${d.icon} Alıcı tapmaq çətin oldu, ${back} ₼-a verdin.`);
   }
   const net = back - d.buy; P.money = Math.round((P.money + net) * 100) / 100; noteTrade(net);
   log(`📦 Alver: ${d.t} (${net >= 0 ? "+" : ""}${fmtMoney(net)}).`);

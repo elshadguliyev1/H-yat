@@ -54,6 +54,7 @@
 <script src="js/case.js"></script>
 <script src="js/case_ui.js"></script>
 <script src="js/world.js"></script>
+<script src="js/gig.js"></script>
 <script src="js/interp.js"></script>
 <script>
 "use strict";
@@ -714,18 +715,7 @@ function bankSheet() {
   const r = s.el.querySelector("[data-restr]"); if (r) r.onclick = () => { if (!useAct()) return; restructure(); done("Kreditlər restrukturizasiya olundu"); };
   s.el.querySelectorAll("[data-rent]").forEach(b => b.onclick = () => { if (!useAct()) return; const a = P.assets[+b.dataset.rent]; a.type = "kiraye"; a.home = false; a.t = a.t + " (kirayədə)"; log(`🏢 ${a.t} kirayəyə verildi.`); done("Mənzil kirayəyə verildi"); });
 }
-function sidePicker() {
-  const list = SIDE_JOBS.filter(j => j.if());
-  const s = sheet(`<div class="big">💼</div><p class="q">Əlavə qazanc: nə edirsən?</p><div class="choices">${list.map(j => `<button data-s="${j.id}">${j.icon} ${j.t} <span class="muted small">· ${fmtMoney(j.money[0])}–${fmtMoney(j.money[1])}</span></button>`).join("")}</div><button class="btn ghost close">Bağla</button>`);
-  s.el.querySelector(".close").onclick = s.close;
-  s.el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
-    if (!useAct()) return;
-    const j = SIDE_JOBS.find(x => x.id === b.dataset.s), m = rnd(j.money[0], j.money[1]); P.money += m;
-    const ch = [["money", m], ...apply(j.fx)]; log(`${j.icon} ${j.r} (+${fmtMoney(m)})`); save();
-    s.el.innerHTML = `<div class="big">${j.icon}</div><p class="q">${esc(j.r)}</p><div class="fx">${fxChips(ch)}</div><button class="btn close">Yaxşı</button>`;
-    s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); };
-  });
-}
+function sidePicker() { return gigSheet(); } // side income, offers and money pressure live in js/gig.js
 // children ask for gifts; teenagers can also spend their own money
 function itemPicker(wish) {
   const list = itemsFor().filter(it => wish ? true : it.price <= Math.max(P.money, 0) * 3);
@@ -993,7 +983,7 @@ function bookReader() {
 
 // ---------- boot ----------
 // ---------- boot: content library, rules, database ----------
-const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json"];
+const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json", "data/events/money.json"];
 (async function boot() {
   app.innerHTML = '<p class="wrap muted" style="padding-top:40vh;text-align:center">Yüklənir…</p>';
   try {

@@ -91,7 +91,7 @@ const VICE_ACTIONS = [
   { id: "v_merc", t: "Onlayn mərc oyna", icon: "🎰", min: 18, cost: 100, run: () => {
     P.money -= 100; const n = (P.flags.mercSay = (P.flags.mercSay || 0) + 1); fallAdd(4, "mərc");
     if (n >= 3 && P.flags.qumar == null) P.flags.qumar = P.age;
-    if (chance(0.3)) { const w = rnd(150, 600); P.money += w; return { text: `Udduq! +${w} ₼. Ürəyin döyünür: bəlkə bu, sənin yolundur? (Elə hamı belə düşünür.)`, changes: [["money", w - 100], ...apply({ happy: 5 })] }; }
+    if (chance(0.25)) { const w = rnd(120, 450); P.money += w; return { text: `Udduq! +${w} ₼. Ürəyin döyünür: bəlkə bu, sənin yolundur? (Elə hamı belə düşünür.)`, changes: [["money", w - 100], ...apply({ happy: 5 })] }; }
     return { text: n >= 3 ? "Yenə uduzdun. Əlin özü-özünə “bir dəfə də” düyməsinə gedir. Bu artıq oyun deyil." : "Uduzdun. 100 ₼ bir anda getdi.", changes: [["money", -100], ...apply({ happy: -3 })] }; } },
   { id: "v_gece", t: "Gecə məclisi və içki", icon: "🍾", min: 18, cost: 80, run: () => {
     P.money -= 80; fallAdd(3, "içki"); const ch = [["money", -80], ...apply({ happy: rnd(4, 8), health: -2 })];

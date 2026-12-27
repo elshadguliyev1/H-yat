@@ -131,12 +131,20 @@ function jobTick() {
   j.company = clamp(j.company + rnd(-12, 10));
   if (c.track === "aviation") P.hours = (P.hours || 0) + rnd(600, 850);
   if (c.unstable) { const months = rnd(5, 11); j.monthsWorked = months; }
-  if (j.id === "biznes") { const base = [800, 3000, 9000, 25000, 80000][j.lv]; j.income = Math.round(base * (0.3 + R() * 1.4) * (P.st.smarts / 70)); if (chance(0.12)) { j.income = -Math.round(base * 0.8); log("📉 Biznes bu il ziyana düşdü."); } }
+  if (j.id === "biznes") { const base = [600, 2000, 6000, 18000, 50000][j.lv]; j.income = Math.round(base * (0.3 + R() * 1.4) * (P.st.smarts / 70)); if (chance(0.12)) { j.income = -Math.round(base * 0.8); log("📉 Biznes bu il ziyana düşdü."); } }
   if (teamOn()) return; // a club player: the contract, the season and the end of the career live in js/team.js
   if (j.id === "futbolcu" && P.age >= 33 && chance((P.age - 32) / 5)) { endJob("təqaüdə çıxdı"); log("⚽ Futbol karyerasını bitirdi. Stadion ayaq üstə alqışladı."); return; }
   // company in crisis → layoffs
   if (j.company < 18 && c.track === "business" && chance(0.35)) { j.income = -Math.round(Math.abs(j.income || 0) * 0.6 + 1000); log("📉 Bazar çökdü: biznes bu il ziyana işlədi."); apply({ happy: -8 }); }
   if (j.company < 18 && !["military", "law", "rescue", "business", "politics"].includes(c.track) && chance(0.35)) { const t = jobTitle(); endJob("ixtisar"); log(`📉 ${t}: şirkət böhrana düşdü, ixtisara düşdün.`); apply({ happy: -12 }); return; }
+  // own business: many close in the first years; growing means putting money back in (and a market that allows it)
+  if (j.id === "biznes") {
+    const fail = 0.05 + (j.lv === 0 ? 0.05 : 0) + (P.st.smarts < 50 ? 0.04 : 0) + (j.company < 30 ? 0.08 : 0);
+    if (j.years >= 1 && chance(fail)) { const t = jobTitle(); endJob("iflas"); log(`📉 ${t}: biznes bağlandı. Borclar, boş rəflər, son dəfə bağlanan qapı.`); apply({ happy: -15 }); return; }
+    const cost = [15000, 60000, 200000, 700000][j.lv], minB = (c.minYears || [])[j.lv] ?? 99;
+    if (cost && j.perf >= 70 && j.lvYears >= minB && P.money >= cost * 1.3 && chance(0.2 + j.company / 400)) { P.money -= cost; log(`🏗️ Biznesə ${fmtMoney(cost)} yenidən yatırıldı: yeni filial, işçilər, avadanlıq.`); promote(); }
+    return;
+  }
   // military & police: promotions by years of service (if not a poor performer)
   const minY = (c.minYears || [])[j.lv] ?? 99;
   if (["military", "law", "rescue"].includes(c.track)) { if (j.lvYears >= minY && j.perf >= 45 && chance(0.6)) promote(); }
@@ -200,7 +208,7 @@ function switchEmployer() {
 
 // ---------- investments ----------
 const INVEST = {
-  depozit: { t: "Bank depoziti", icon: "🏦", min: 500, note: "Təhlükəsiz, illik ~7%" },
+  depozit: { t: "Bank depoziti", icon: "🏦", min: 500, note: "Təhlükəsiz, illik ~3–4% (inflyasiyadan sonra)" },
   sehm: { t: "Səhmlər", icon: "📈", min: 1000, note: "Riskli: il ərzində −30%…+40%" },
   kiraye: { t: "Kirayə üçün mənzil", icon: "🏢", min: 60000, note: "Hər il kirayə gəliri, dəyəri yavaş artır" }
 };
@@ -211,7 +219,7 @@ function invest(kind, amount) {
 }
 function investTick() {
   for (const a of P.assets) {
-    if (a.type === "depozit") a.value = Math.round(a.value * (1.05 + R() * 0.04));
+    if (a.type === "depozit") a.value = Math.round(a.value * (1.025 + R() * 0.02));
     if (a.type === "sehm") a.value = Math.max(0, Math.round(a.value * (0.7 + R() * 0.7)));
     if (a.type === "kiraye") a.value = Math.round(a.value * (1.01 + R() * 0.04)); // rent income is booked in moneyTick
   }
