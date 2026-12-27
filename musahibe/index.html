@@ -1407,11 +1407,9 @@ async function migrate() { const old = oldLocal();
 // 33 AZN geri ödəniş müqavilə tarixindən hesablanır: 2026-cı il oktyabrdan bağlanan hər müqavilə avtomatik "gözlənilir",
 // ödəniş vaxtı müqavilədən 2 ay sonra (oktyabr → dekabr, noyabr → yanvar …). Sarı rəng artıq şərt deyil, yalnız əlavə işarədir.
 const REF_FROM = "2026-10-01";
+// Tibbi müayinə və attestasiya tarixləri yalnız Excel-dən gəlir: müsahibədən avtomatik yaranıb heç kimin toxunmadığı qeydlər göstərilmir
+const empsIn = list => list.filter(e => !(e.src === "auto" && e.by === "avtomatik")).map(refNorm);
 function refNorm(e) { if (!e) return e;
-  // müsahibədən avtomatik gələn işçi: server "tibbə göndərilmə" tarixini həm son tibbi müayinə, həm də ödəniş üçün götürür.
-  // Göndərilən gün keçmirlər — əllə dəyişilməmiş qeydlərdə hər ikisi sənəd təhvil (müqavilə) tarixinə keçirilir.
-  if (e.src === "auto" && e.contract && Number(e.updated) === Number(e.created)) {
-    if (e.medLast && e.medLast < e.contract) { if (e.refund === "pending" && e.refundDue === addM(e.medLast, 2)) e.refundDue = addM(e.contract, 2); e.medLast = e.contract; } }
   if (!e.refund && e.contract && e.contract >= REF_FROM) e.refund = "pending"; if (e.refund === "pending" && !e.refundDue && e.contract) e.refundDue = addM(e.contract, 2); return e; }
 let emps = [], watch = [], medLoaded = false, medTab = "med", medMonth = today().slice(0, 7), medRest = "", empEdit = null;
 const canMed = () => !!me && (me.role === "admin" || !!me.banu);
@@ -1427,7 +1425,7 @@ function attIn(e, M) { const s = attBase(e); if (!s) return ""; const [y, m] = s
 function attNext(e) { const s = attBase(e); if (!s) return ""; const t = today(); let k = 1, d = ""; do { d = addM(s, 3 * k++); } while (d && d < t && k < 400); return d; }
 const attDone = (e, d) => !!d && !!e.attLast && e.attLast >= d;
 const daysTo = iso => Math.round((new Date(iso + "T00:00:00") - new Date(today() + "T00:00:00")) / 864e5);
-async function loadEmps(first) { try { const j = await api("empList"); emps = (j.emps || []).map(refNorm); watch = j.watch || []; medLoaded = true; render(); if (first && !imp()) autoNotif(); } catch (e) { if (view === "med") toast(e.message, true); } }
+async function loadEmps(first) { try { const j = await api("empList"); emps = empsIn(j.emps || []); watch = j.watch || []; medLoaded = true; render(); if (first && !imp()) autoNotif(); } catch (e) { if (view === "med") toast(e.message, true); } }
 const medScopeRests = () => watch.length ? watch : RESTS;
 function medVis() { const rs = medScopeRests(); return emps.filter(e => e.status !== "left" && rs.includes(e.rest) && (!medRest || e.rest === medRest)); }
 function medBuckets(M) {
@@ -1638,7 +1636,7 @@ $("#impGo").onclick = () => withBtn($("#impGo"), async () => {
   const rest = $("#impRest").value; if (!rest) { toast("Restoranı seçin", true); return; }
   const list = impRows.map(r => ({ name: r.name, lead: r.lead, medLast: r.med.d, contract: r.con.d, attStart: r.lead ? "" : r.att.d, refund: r.refund, refundDue: r.refund ? addM(r.con.d, 2) : "",
     refundPaidAt: "", note: [r.med.err && "Tibbi müayinə: " + r.med.err, r.con.err && "Müqavilə: " + r.con.err, r.med.warn && "Tibbi müayinə tarixi təxminidir", r.con.plus && "Exceldə '+' işarəsi var idi"].filter(Boolean).join("; ") }));
-  try { const j = await api("empImport", { rest, emps: list }); emps = (j.emps || emps).map(refNorm); if (!watch.includes(rest)) { try { watch = (await api("watchSave", { watch: [...watch, rest] })).watch; } catch (e) { } }
+  try { const j = await api("empImport", { rest, emps: list }); emps = j.emps ? empsIn(j.emps) : emps; if (!watch.includes(rest)) { try { watch = (await api("watchSave", { watch: [...watch, rest] })).watch; } catch (e) { } }
     closeDlg($("#dImp")); medRest = ""; medTab = "all"; go("med"); toast(`${rest}: ${j.added} yeni işçi əlavə olundu${j.updated ? ", " + j.updated + " yeniləndi" : ""}`); }
   catch (e) { toast(e.message, true); }
 });

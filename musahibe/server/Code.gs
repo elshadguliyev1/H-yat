@@ -79,7 +79,7 @@ function route_(q) {
       if (!u) throw new Error("İstifadəçi tapılmadı");
       return { token: session_(u.username, 12 * 36e5), user: pub_(u), rests: RESTORANLAR };
     }
-    case "empList": needM(); return lock_(() => { syncEmps_(); return { emps: emps_(), watch: watch_(me) }; });
+    case "empList": needM(); return lock_(() => ({ emps: emps_(), watch: watch_(me) }));
     case "empSave": needM(); return { emp: lock_(() => saveEmp_(q.emp || {}, me)) };
     case "empDelete": needM(); lock_(() => delEmp_(String(q.id || ""), me)); return {};
     case "empImport": needM(); return lock_(() => importEmps_(q.rest, q.emps, me));
@@ -209,7 +209,7 @@ const nameKey_ = (rest, name) => String(rest) + "|" + String(name || "").trim().
 function empOut_(e) { const o = {}; E_COLS.forEach(k => o[k] = e[k] === undefined ? "" : e[k]); ["created", "updated"].forEach(k => o[k] = Number(o[k]) || 0); return o; }
 function emps_() { return rows_(E_SHEET, E_COLS).filter(e => e.status !== "deleted").map(empOut_); }
 function watch_(me) { try { const w = JSON.parse(me.watch || "[]"); return Array.isArray(w) ? w : []; } catch (e) { return []; } }
-// Müsahibədən keçib, tibbə göndərilmiş və sənədlərini təhvil vermiş namizədləri avtomatik işçi siyahısına əlavə et
+// İSTİFADƏ OLUNMUR: tibbi müayinə və attestasiya tarixləri yalnız Excel-dən idxal olunur, müsahibədən avtomatik heç nə götürülmür.
 function syncEmps_() {
   const all = rows_(E_SHEET, E_COLS), linked = {}, byName = {};
   all.forEach(e => { if (e.recId) linked[e.recId] = 1; byName[nameKey_(e.rest, e.name)] = e; });
