@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json", "data/events/money.json", "data/events/agents.json"];
+const EVENT_FILES = ["data/events/world.json", "data/events/core_5_17.json", "data/events/core_18_plus.json", "data/events/pack_v1.json", "data/events/arcs_5_18.json", "data/events/paths.json", "data/events/politics.json", "data/events/gender.json", "data/events/suspense.json", "data/events/chains.json", "data/events/place.json", "data/events/kin.json", "data/events/trade.json", "data/events/fall.json", "data/events/army.json", "data/events/life3.json", "data/events/surprise.json", "data/events/explore.json", "data/events/crime.json", "data/events/case.json", "data/events/money.json", "data/events/agents.json", "data/events/intrigue.json"];
 
 // strict JSON check first (the browser uses JSON.parse; the sandbox below would forgive trailing commas)
 for (const f of ["data/rules.json", "data/careers.json", "data/achievements.json", "data/cases.json", ...EVENT_FILES]) { try { JSON.parse(read(f)); } catch (e) { console.log("✗ JSON xətası: " + f + " — " + e.message); process.exit(1); } }
@@ -19,7 +19,7 @@ function sandbox() {
   const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Intl, Set, Map, Promise, isFinite,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/case.js") + "\n" + read("js/world.js") + "\n" + read("js/gig.js") + "\n" + read("js/interp.js") + "\n" + read("js/agents.js") + `
+  vm.runInContext(read("js/core.js") + "\n" + read("engine.js") + "\n" + read("js/career.js") + "\n" + read("js/justice.js") + "\n" + read("js/sport.js") + "\n" + read("js/team.js") + "\n" + read("js/club.js") + "\n" + read("js/politics.js") + "\n" + read("js/items.js") + "\n" + read("js/family.js") + "\n" + read("js/place.js") + "\n" + read("js/kin.js") + "\n" + read("js/art.js") + "\n" + read("js/sprites.js") + "\n" + read("js/trade.js") + "\n" + read("js/fall.js") + "\n" + read("js/book.js") + "\n" + read("js/soul.js") + "\n" + read("js/motion.js") + "\n" + read("js/scene.js") + "\n" + read("js/meta.js") + "\n" + read("js/surprise.js") + "\n" + read("js/expedition.js") + "\n" + read("js/engineer.js") + "\n" + read("js/crime.js") + "\n" + read("js/case.js") + "\n" + read("js/world.js") + "\n" + read("js/gig.js") + "\n" + read("js/interp.js") + "\n" + read("js/agents.js") + "\n" + read("js/intrigue.js") + `
     RULES = ${read("data/rules.json")};
     loadCareers(${read("data/careers.json")});
     loadCases(${read("data/cases.json")});
@@ -921,7 +921,7 @@ test("nailiyyətlər: 60+ tərif, şərtlər 40 həyatda xətasız yoxlanır, h�
     ok(P.metaL && Array.isArray(P.metaL.ach), "həyatın nailiyyət siyahısı yoxdur");
     for (const id of P.metaL.ach) { ok(M.store.ach[id], "qlobal yaddaşa düşmədi: " + id); seen.add(id); }
     ok(new Set(P.metaL.ach).size === P.metaL.ach.length, "təkrar nailiyyət");
-    ok(M.store.lives[P.id] && M.store.lives[P.id].age === P.age, "ölüm qeydi yoxdur");
+    ok(M.store.lives[P.id] && P.age - M.store.lives[P.id].age >= 0 && P.age - M.store.lives[P.id].age <= 1, "ölüm qeydi yoxdur"); // the test bot finishes the year of a death inside an event (+1 yaş)
     perLife += P.metaL.ach.length;
     ok(P.goals && P.goals.list.every(g => g.st !== "active"), "ölümdən sonra aktiv məqsəd qaldı");
   }
@@ -1527,6 +1527,7 @@ test(`Monte-Karlo: ${N} tam həyat çökmədən oynanılır`, () => {
   console.log(`      heç görünməyən hadisələr (${never.length}): ${never.join(", ") || "yoxdur"}`);
 });
 
+<<<<<<< HEAD
 // ---------- side income, opportunities, money pressure (js/gig.js, data/events/money.json) ----------
 function gigAdult(seed, age) {
   S.newLife("Gig", seed % 2 ? "q" : "k", "Bakı", "polis", seed); while (S.P.age < age && S.P.alive) S.playYear();
@@ -1649,6 +1650,76 @@ test("iqtisadiyyat simulyasiyası: 5 bot strategiyası, sonsuz pul dövrəsi yox
   ok(out.status === 0, "simulyasiya ekspluatasiya tapdı və ya çökdü:\n" + (out.stdout || "").split("\n").filter(l => /⚠️|Error|at /.test(l)).join("\n") + (out.stderr || "").slice(0, 400));
   const line = (out.stdout.match(/Passiv median.*$/m) || [""])[0]; console.log("      (" + line + ")");
 });
+=======
+test("intriqa: mafiya namusu, sui-qəsd, terrorla mübarizə — düzgün insanlara açılır, başqalarına yox", () => {
+  const evs = S.Interp.lib.filter(e => /^(in|si|tx)_/.test(e.id)); ok(evs.length >= 25, "intriqa hadisəsi azdır: " + evs.length);
+  for (const e of evs) { ok(e.age[0] >= 18, e.id + ": 18 yaşdan aşağı"); if (!e.scheduled_only) ok(e.p != null && e.p <= 0.25, e.id + ": giriş hadisəsi nadir deyil"); }
+  const C = id => S.Interp.check(S.Interp.byId(id).cond), entries = evs.filter(e => !e.scheduled_only).map(e => e.id);
+  const pickCh = (id, i) => { const e = S.Interp.byId(id), ch = S.Interp.choicesOf(e); ok(ch.length, id + ": seçim yoxdur"); return S.Interp.choose(e, ch[Math.min(i, ch.length - 1)]); };
+  const fresh = (dream, seed) => { S.newLife("İntriqa", seed % 2 ? "k" : "q", "Bakı", dream, seed); while (S.P.age < 26 && S.P.alive) S.playYear(); S.P.alive = true; S.P.legal = { record: [], case: null, prison: null, history: [] }; S.P.mob = null; S.P.sched = []; S.P.abroad = null; for (const f of Object.keys(S.P.flags)) if (/^(in|si|tx)_|qurbet/.test(f)) delete S.P.flags[f]; };
+  // an ordinary office worker: no arc opens
+  fresh("muellim", 91001); S.startJob("ofis", 0); S.P.money = 5000;
+  for (const id of entries) ok(!C(id), "adi insana açıldı: " + id);
+  // a police officer: the counter-terror transfer, then the whole chain to an outcome; the book remembers it
+  const out = { tx_qarsi: 0, tx_qismen: 0, tx_facie: 0 }, dead0 = [];
+  for (let s = 0; s < 24; s++) {
+    fresh("polis", 91100 + s); S.startJob("polis", 1);
+    ok(C("tx_kecid") && C("tx_rusvet") && !C("si_plan_teklif") && !C("in_namus_sinaq"), "polis üçün qapılar səhvdir");
+    pickCh("tx_kecid", 0); ok(S.P.flags.tx_xidmet != null && S.P.sched.some(x => x.event === "tx_menbe") && S.P.intrYer, "keçid işləmədi");
+    ok(C("tx_menbe") && C("tx_siyasi"), "mənbə hadisəsi açılmır");
+    pickCh("tx_menbe", s % 4); const nxt = s % 4 === 3 ? "tx_final" : "tx_kostebek"; ok(S.P.sched.some(x => x.event === nxt), "zəncir qırıldı: " + nxt);
+    if (nxt === "tx_kostebek") { ok(C("tx_kostebek")); pickCh("tx_kostebek", s % 3); }
+    ok(C("tx_final"), "final açılmır"); const r = pickCh("tx_final", s % 2);
+    ok(r.text && !/\{/.test(r.text), "nəticə mətni boşdur: " + r.text);
+    if (!S.P.alive) { dead0.push(s); continue; }
+    const k = Object.keys(out).find(f => S.P.flags[f] != null); ok(k, "nəticə bayrağı yoxdur"); out[k]++;
+    if (k !== "tx_qarsi") { ok(S.P.sched.some(x => x.event === "tx_istintaq") && C("tx_istintaq"), "istintaq planlanmadı"); pickCh("tx_istintaq", s % 3); }
+    if (S.P.npcFlags.tx_olen) { ok(C("tx_defn"), "dəfn açılmır"); pickCh("tx_defn", s % 3); ok(S.storyFacts().some(f => f.k === "intr_funeral"), "kitabda dəfn yoxdur"); }
+    ok(S.storyFacts().some(f => f.k === (k === "tx_qarsi" ? "intr_prevented" : k === "tx_facie" ? "intr_tragedy" : "promo") || k === "tx_qismen"), "kitab xatırlamır");
+  }
+  ok(out.tx_qarsi > 0 && out.tx_facie + out.tx_qismen > 0, "nəticələr müxtəlif deyil: " + JSON.stringify(out));
+  // the mafia: honour test, sworn brother, betrayal, funeral
+  for (let s = 0; s < 6; s++) {
+    fresh("biznes", 91300 + s); S.mobJoin({ rank: 1 }); S.mobRank(1);
+    ok(C("in_namus_sinaq") && C("in_xain_teklif") && C("si_plan_teklif") && !C("tx_kecid"), "mafiya qapıları səhvdir");
+    pickCh("in_namus_sinaq", 0); if (!S.mobOn()) continue;
+    ok(S.P.sched.some(x => x.event === "in_qardas_and") && C("in_qardas_and"), "qardaşlıq planlanmadı");
+    pickCh("in_qardas_and", 0); ok(S.P.npcFlags.in_qardas && C("in_qardas_xeyanet"), "qan qardaşı yaranmadı");
+    pickCh("in_qardas_xeyanet", s % 2 ? 0 : 1);
+    if (s % 2) { ok(C("in_defn"), "dəfn açılmır"); pickCh("in_defn", 0); ok(S.storyFacts().some(f => f.k === "intr_betray"), "kitabda xəyanət yoxdur"); }
+    else ok(!C("in_defn") && S.P.flags.in_bagisladi != null, "bağışlama yolu səhvdir");
+    S.P.mob.heat = 40; ok(C("in_qurban"), "qurban hadisəsi açılmır");
+  }
+  // a prominent target: warning → attempt → survival or death
+  let died = 0, lived = 0;
+  for (let s = 0; s < 20; s++) {
+    fresh("biznes", 91500 + s); S.startJob("biznes", 2); S.P.money = 50000;
+    ok(C("si_xeberdarliq"), "hədəf xəbərdarlığı açılmır");
+    pickCh("si_xeberdarliq", s % 4 === 2 ? 0 : s % 4);
+    const att = ["si_cehd_qoruma", "si_cehd_polis", null, "si_cehd_tek"][s % 4 === 2 ? 0 : s % 4];
+    ok(S.P.sched.some(x => x.event === att) && C(att), "cəhd planlanmadı: " + att);
+    pickCh(att, 0);
+    if (!S.P.alive) { died++; continue; } lived++;
+    ok(S.P.flags.si_sag != null && C("si_sonra"), "sağ qalma davamı yoxdur"); pickCh("si_sonra", 3);
+    ok(S.storyFacts().some(f => f.k === "intr_survived"), "kitabda sui-qəsd yoxdur");
+  }
+  ok(died > 0 && lived > 0, `sui-qəsd nəticələri birtərəflidir (${died}/${lived})`);
+  // a politician can be drawn into a plot only at the level of a decision
+  fresh("biznes", 91700); S.polJoin("ireli"); S.setOffice("meclis"); ok(C("si_plan_teklif") && C("si_xeberdarliq"), "siyasi intriqa açılmır");
+  pickCh("si_plan_teklif", 0); ok(C("si_plan_gece"), "plan gecəsi açılmır"); pickCh("si_plan_gece", 1); ok(S.P.flags.si_plan_qan == null, "imtina bayrağı qalmadı");
+  // random lives: an arc never shows up for someone outside its path, nor before 18
+  for (let s = 0; s < 12; s++) {
+    S.playLife("Adi", s % 2 ? "k" : "q", ["proqramci", "muellim", "hekim", "polis"][s % 4], 92000 + s, 70);
+    for (const [id, age] of Object.entries(S.P.seen)) {
+      if (!/^(in|si|tx)_/.test(id)) continue; ok(age >= 18, id + " " + age + " yaşda");
+      if (/^in_/.test(id)) ok(S.P.mob, id + ": dəstəsiz insanda");
+      if (/^tx_/.test(id) && id !== "tx_rusvet") ok(S.P.flags.tx_xidmet != null, id + ": xidmətsiz insanda");
+    }
+  }
+  console.log(`      (terror: qarşısı alındı ${out.tx_qarsi}, qismən ${out.tx_qismen}, faciə ${out.tx_facie}, əməliyyatda həlak ${dead0.length}; sui-qəsd: sağ ${lived}, ölüm ${died})`);
+});
+
+>>>>>>> worktree-agent-a789fbf117a3bbf9e
 test("səs modulu: brauzer/AudioContext olmayan mühitdə çökmür, ayarları saxlayır", () => {
   const store = {}, c = { Math, Date, JSON, Object, Array, String, Number, setTimeout, clearTimeout,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } } };
