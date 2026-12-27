@@ -36,8 +36,21 @@ var Sound = (function () {
     } catch (e) { ctx = null; }
     return !!ctx;
   }
+  // iPhone: səssiz rejim açarı WebAudio-nu susdurur — səsi "media" kimi işarələyirik ki, musiqi kimi çalsın
+  function iosPlayback() {
+    try {
+      if (navigator.audioSession) { navigator.audioSession.type = "playback"; return; }
+      if (!/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) return;
+      const n = 4410, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+      w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+      const el = document.createElement("audio"); el.src = URL.createObjectURL(new Blob([buf], { type: "audio/wav" })); el.loop = true; el.setAttribute("playsinline", "");
+      const p = el.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* köhnə brauzer — səs yenə də işləyir, sadəcə səssiz rejimdə eşidilmir */ }
+  }
   function unlock() {
     if (unlocked) return; unlocked = true;
+    iosPlayback();
     if (!init()) return;
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
     if (wantMood) startMood(wantMood);
