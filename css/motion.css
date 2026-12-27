@@ -1,0 +1,107 @@
+/* Motion layer (js/motion.js). Only transform/opacity are animated; everything is off under prefers-reduced-motion. */
+
+/* re-renders of the same life: no whole-screen fade, no bars regrowing from zero */
+.mo-on #game.mo-re { animation: none }
+.mo-on #game, .mo-on .end { overflow-x: clip } /* sliding panels never widen the page */
+.mo-on .stat .bar i { animation: none }
+.mo-on .stat .bar i.mo-grow { animation: grow var(--d3) var(--ease) both }
+
+/* important change: a short glow on the tile / money */
+.stat.mo-flash::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px var(--mo-fc), 0 0 22px 2px var(--mo-fc); opacity: 0; animation: mo-flash 1.2s var(--ease) }
+.mo-flash.val, .mo-flash.money { display: inline-block; transform-origin: left center; animation: mo-bump .55s var(--spring), mo-tglow 1.2s var(--ease) }
+.mo-flash.money { transform-origin: right center }
+@keyframes mo-tglow { 25% { text-shadow: 0 0 18px var(--mo-fc), 0 0 2px var(--mo-fc) } }
+.mo-up { --mo-fc: rgba(121, 196, 143, .55) } .mo-dn { --mo-fc: rgba(230, 111, 94, .55) }
+.stat.mo-flash .n { animation: mo-bump .5s var(--spring) }
+@keyframes mo-flash { 25% { opacity: 1 } }
+@keyframes mo-bump { 40% { transform: scale(1.18) } }
+.stat .n { display: inline-block; font-variant-numeric: tabular-nums }
+
+/* tab transitions, direction by nav order */
+.panel.mo-from-r { animation: mo-from-r .34s var(--ease) both }
+.panel.mo-from-l { animation: mo-from-l .34s var(--ease) both }
+.panel.mo-still { animation: none }
+@keyframes mo-from-r { from { opacity: 0; transform: translateX(28px) } }
+@keyframes mo-from-l { from { opacity: 0; transform: translateX(-28px) } }
+.mo-stg { animation: rise var(--d2) var(--ease) both; animation-delay: calc(var(--mo-i, 0) * 45ms) }
+
+/* ripple */
+.mo-rh { position: relative; overflow: hidden; isolation: isolate }
+.mo-ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; z-index: 0; transform: scale(0); opacity: 0 }
+
+/* +3 months: calendar page flip, season tint, birthday cake */
+.mo-time { position: fixed; inset: 0; z-index: 25; pointer-events: none; display: grid; place-content: center; justify-items: center; gap: 18px;
+  background: radial-gradient(60% 40% at 50% 45%, color-mix(in srgb, var(--season) 24%, transparent), transparent 75%), rgba(8, 6, 5, .86);
+  animation: mo-time 1.15s var(--ease) both }
+.mo-time.mo-bd { animation-duration: 2.3s }
+@keyframes mo-time { 0% { opacity: 0 } 15% { opacity: 1 } 75% { opacity: 1 } 100% { opacity: 0 } }
+.mo-cal { position: relative; width: 168px; text-align: center; animation: mo-cal-in .45s var(--spring) both }
+@keyframes mo-cal-in { from { transform: translateY(18px) scale(.86) } }
+.mo-rings { display: flex; justify-content: space-around; padding: 0 34px; height: 14px; position: relative; z-index: 3 }
+.mo-rings i { width: 8px; height: 22px; border-radius: 4px; background: linear-gradient(#cfc4b4, #8c7f70); margin-top: -8px; box-shadow: 0 2px 4px rgba(0, 0, 0, .5) }
+.mo-stack { position: relative; perspective: 700px }
+.mo-pg { height: 124px; border-radius: 6px 6px 14px 14px; background: linear-gradient(180deg, var(--season) 0 34px, #f4ead8 34px); color: #2f241c; display: grid; grid-template-rows: 34px 1fr; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .9) }
+.mo-pg small { font: 800 12px/34px var(--f-body); color: #fff; letter-spacing: .2em }
+.mo-pg b { font: 600 28px/1 var(--f-display); align-self: center }
+.mo-flip { position: absolute; inset: 0; transform-origin: 50% 0; backface-visibility: hidden; animation: mo-flip .62s .22s cubic-bezier(.55, 0, .75, .3) both }
+.mo-flip .mo-pg { --season: #8c7f70 }
+@keyframes mo-flip { to { transform: rotateX(-110deg); opacity: 0 } }
+.mo-season { margin-top: 12px; font: 800 12px var(--f-body); text-transform: uppercase; letter-spacing: .2em; color: var(--season); animation: rise .4s .5s var(--ease) both }
+.mo-bd .mo-cal { animation: mo-cal-in .45s var(--spring) both, mo-cal-up .5s .9s var(--ease) both }
+@keyframes mo-cal-up { to { transform: translateY(-10px) scale(.78) } }
+.mo-cake { text-align: center; animation: mo-cake .55s 1s var(--spring) both }
+@keyframes mo-cake { from { transform: translateY(30px) scale(.6); opacity: 0 } }
+.mo-cake-body { position: relative; width: 132px; height: 62px; margin: 0 auto; border-radius: 12px 12px 16px 16px; background: linear-gradient(180deg, #f4ead8 0 18px, #dc8fb5 18px 40px, #f4ead8 40px 46px, #c97aa0 46px); box-shadow: 0 16px 30px -12px rgba(220, 143, 181, .6) }
+.mo-cake-body::before { content: ""; position: absolute; left: 6px; right: 6px; top: 14px; height: 12px; background: radial-gradient(circle at 8px 0, #f4ead8 7px, transparent 7.5px) 0 0 / 20px 12px repeat-x }
+.mo-cake-body::after { content: ""; position: absolute; left: -14px; right: -14px; bottom: -8px; height: 10px; border-radius: 50%; background: #b98a57; z-index: -1 }
+.mo-candles { display: flex; justify-content: center; gap: 5px; height: 26px; margin-bottom: -6px }
+.mo-candles i { position: relative; width: 4px; height: 18px; margin-top: 8px; border-radius: 2px; background: repeating-linear-gradient(180deg, #f4ead8 0 3px, #dc8fb5 3px 6px) }
+.mo-candles i::before { content: ""; position: absolute; left: 50%; top: -9px; width: 6px; height: 9px; margin-left: -3px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: radial-gradient(circle at 50% 70%, #fff6c8, #f3b23e 60%, #e0632f);
+  transform-origin: 50% 100%; animation: mo-flicker .18s calc(var(--i) * -37ms) ease-in-out infinite alternate, mo-blow .3s calc(1.75s + var(--i) * 30ms) ease-in forwards }
+@keyframes mo-flicker { to { transform: scale(.85, 1.12) rotate(4deg) } }
+@keyframes mo-blow { to { transform: scale(.2) translateY(-6px); opacity: 0 } }
+.mo-cake-age { font: 600 26px var(--f-display); color: var(--accent); margin-top: 8px }
+.mo-roll { display: inline-block; height: .9em; overflow: hidden; vertical-align: top }
+.mo-roll > span { display: block } .mo-roll i { display: block; font-style: normal; height: .9em }
+
+/* event scene: darker stage, slow push-in, text line by line, choices after */
+.modal.mo-cine { background: rgba(4, 3, 2, .9); animation: fadeIn .45s ease both; overflow: hidden }
+.mo-ev { animation: up var(--d2) var(--spring) var(--mo-d0, 0ms) both }
+.mo-ev .ribbon { animation: fadeIn .4s calc(var(--mo-d0, 0ms) + .12s) both }
+.mo-ev .art { animation: mo-push 1.1s calc(var(--mo-d0, 0ms) + .05s) cubic-bezier(.2, .7, .2, 1) both }
+@keyframes mo-push { from { transform: scale(1.14); opacity: 0 } 40% { opacity: 1 } }
+.mo-ev .big { animation: mo-zoom .7s calc(var(--mo-d0, 0ms) + .2s) var(--spring) both }
+@keyframes mo-zoom { from { transform: scale(2.2); opacity: 0 } }
+.mo-ev .age-tag { animation: fadeIn .4s calc(var(--mo-d0, 0ms) + .3s) both }
+.mo-ln { display: inline; opacity: 0; animation: mo-ln .5s calc(var(--mo-d0, 0ms) + .42s + var(--i) * .24s) var(--ease) forwards }
+@keyframes mo-ln { from { opacity: 0 } to { opacity: 1 } }
+.mo-ev .choices button { animation-delay: calc(var(--mo-d0, 0ms) + var(--mo-cd, 0ms) + (var(--n, 0) * 60ms)) }
+.mo-ev .choices button:nth-child(2) { --n: 1 } .mo-ev .choices button:nth-child(3) { --n: 2 } .mo-ev .choices button:nth-child(4) { --n: 3 } .mo-ev .choices button:nth-child(5) { --n: 4 }
+.mo-ev:not(.mo-ready) .choices { pointer-events: none }
+.mo-ev.mo-skip, .mo-ev.mo-skip *, .mo-ev.mo-skip .choices button { animation-delay: 0ms !important; animation-duration: .15s !important }
+.mo-ev.mo-turned .big, .mo-ev.mo-turned .q, .mo-ev.mo-turned .fx span { animation-delay: 0ms }
+/* choosing */
+.choices button { transition: transform var(--d1) var(--ease), opacity .3s var(--ease), border-color var(--d1), background var(--d1), box-shadow var(--d1) }
+.choices.mo-picked button:disabled { opacity: .22; transform: scale(.97) }
+.choices.mo-picked button.mo-sel { border-color: var(--tone, var(--accent)); background: color-mix(in srgb, var(--tone, var(--accent)) 18%, rgba(0, 0, 0, .2)); box-shadow: 0 0 0 1px var(--tone, var(--accent)), 0 10px 30px -12px var(--tone, var(--accent)); transform: scale(1.02) }
+
+/* closing ghost of a modal */
+.mo-ghost { position: fixed; inset: 0; z-index: 19; pointer-events: none; display: grid; align-items: end; justify-items: center; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: rgba(8, 6, 5, .72); overflow: hidden }
+@media (min-width: 760px) { .mo-ghost { align-items: center } }
+
+.mo-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 35; pointer-events: none }
+
+/* the end */
+.mo-veil { position: fixed; inset: 0; z-index: 15; background: #000; pointer-events: none }
+.mo-end .mo-mem { animation: mo-mem .9s calc(1.1s + min(var(--i), 6) * .38s + max(var(--i) - 6, 0) * .12s) var(--ease) both }
+.mo-end .mo-mem.big { animation: mo-dove 1.6s .5s var(--ease) both }
+@keyframes mo-mem { from { opacity: 0; transform: translateY(14px) } }
+@keyframes mo-dove { from { opacity: 0; transform: translateY(24px) scale(.8) } }
+.mo-end .mo-mem-line { animation: mo-ln 1.1s calc(1.1s + min(var(--i), 6) * .38s + .4s + var(--j) * .55s) ease both }
+.mo-end.mo-skip .mo-mem, .mo-end.mo-skip .mo-mem-line { animation-delay: 0s !important; animation-duration: .2s !important }
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-time, .mo-confetti, .mo-veil, .mo-ghost, .mo-ripple { display: none !important }
+  .mo-ln, .mo-stg, .mo-mem, .mo-mem-line, .mo-ev *, .panel { animation: none !important; opacity: 1 !important; transform: none !important }
+  .mo-ev:not(.mo-ready) .choices { pointer-events: auto }
+}
