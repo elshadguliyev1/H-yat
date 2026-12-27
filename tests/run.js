@@ -1922,5 +1922,80 @@ test("qiymətlər: bütöv həyatda maaş indeksləşir, NaN yoxdur; tarixi hadi
   }
 });
 
+// ---------- canlı personajlar (js/anim/*): brauzersiz mühitdə təhlükəsiz, deterministik ----------
+function ANIM_FILES() { const m = /ANIM_PLUGINS = \[([^\]]*)\]/.exec(read("js/anim/plugins/index.js"))[1].match(/"([\w-]+)"/g).map(x => "js/anim/plugins/" + x.slice(1, -1) + ".js"); return ["js/anim/rig.js", "js/anim/wardrobe.js", "js/anim/anim.js", "js/anim/world.js", "js/anim/stage.js", "js/anim/director.js", "js/anim/registry.js", ...m]; }
+function animSandbox() {
+  const c = { Math, JSON, Object, Array, String, Number, Map, Set, isFinite, console: { warn() { }, log() { } } };
+  vm.createContext(c);
+  for (const f of ANIM_FILES()) vm.runInContext(read(f), c, { filename: f });
+  return c;
+}
+test("animasiya: şəxsiyyət deterministikdir, ailə oxşarlığı, yaş morfu", () => {
+  const A = animSandbox(), B = animSandbox();
+  const p = { id: "n3k9x", g: "q", age: 30 }, i1 = A.Rig.identity(p), i2 = B.Rig.identity(p);
+  eq(JSON.stringify(i1), JSON.stringify(i2), "eyni id fərqli görünüş verdi");
+  ok(A.Rig.identity({ id: "zz1", g: "q" }).seed !== i1.seed);
+  const s1 = A.Rig.svg(A.Rig.prepare(p), { x: 0, y: 0, dir: 1, s: 1 }), s2 = B.Rig.svg(B.Rig.prepare(p), { x: 0, y: 0, dir: 1, s: 1 });
+  eq(s1, s2, "SVG deterministik deyil"); ok(!/NaN|undefined/.test(s1), "SVG-də NaN/undefined");
+  const kids = ["a1", "a2", "a3", "a4", "a5", "a6"].map(id => A.Rig.identity({ id, g: "k" }, { kin: true, fam: "Əliyev" }));
+  ok(new Set(kids.map(k => k.skin)).size <= 3, "ailə dəri tonu paylaşmır");
+  const baby = A.Rig.dims(i1, 0), kid = A.Rig.dims(i1, 7), ad = A.Rig.dims(i1, 30), old = A.Rig.dims(i1, 82);
+  ok(baby.thigh < kid.thigh && kid.thigh < ad.thigh, "ayaqlar yaşla uzanmır"); ok(baby.hs / baby.thigh > ad.hs / ad.thigh * 2, "körpənin başı nisbətən böyük olmalıdır");
+  ok(old.stoop > 0 && old.grey > .5 && old.speed < 1 && ad.stoop === 0, "qocalıq morfu");
+  for (const a of [0, 1, 3, 8, 15, 25, 45, 70, 95]) ok(!/NaN/.test(A.Rig.svg(A.Rig.prepare({ id: "x" + a, g: a % 2 ? "k" : "q", age: a }), { x: 0, y: 0, dir: -1, s: .6 })), "yaş " + a);
+});
+test("animasiya: klip keyfiyyəti, vəziyyət maşını və tədrici emosiya keçidi", () => {
+  const A = animSandbox();
+  eq(A.Anim.validate().join("; "), "");
+  ok(Object.keys(A.Anim.STATES).length >= 40, "ən azı 40 vəziyyət");
+  const a = new A.Anim.Actor({ id: "t1", g: "k", age: 30 }, { state: "sit" });
+  a.set("walk"); eq(a.state, "standup", "oturan adam birbaşa yeriyə bilməz"); eq(a.queue[0][0], "walk");
+  for (let i = 0; i < 80; i++) a.update(1 / 30, i / 30);
+  eq(a.state, "walk", "ayağa qalxandan sonra yerimə başlamadı");
+  a.set("lie", { now: 1 }); a.set("idle"); eq(a.state, "getup");
+  a.set("cry", { now: 1 }); for (let i = 0; i < 60; i++) a.update(1 / 30, i / 30); ok(a.emo.sad > .8);
+  a.set("laugh"); a.update(1 / 30, 0); ok(a.emo.sad > .7 && a.emo.joy < .2, "ağlamaqdan gülməyə bir kadrda keçdi");
+  for (let i = 0; i < 150; i++) a.update(1 / 30, i / 30); ok(a.emo.joy > .8 && a.emo.sad < .2, "emosiya keçidi baş vermədi");
+  ok(isFinite(a.pose.uaN) && isFinite(a.face.sm), "poza NaN");
+});
+test("animasiya: bütün ssenarilər qurulur və 12 saniyə səhvsiz oynayır", () => {
+  const A = animSandbox(), D = A.Director, W = D.who(null);
+  const all = Object.keys(D.SCN);
+  ok(D.INTERACTIONS.length >= 10 && D.EXTRA.length >= 20 && D.GROUP.length >= 5, "ssenari sayı");
+  ok(D.AGENTS.length >= 20, "agent sayı");
+  for (const n of all) {
+    const spec = D.build(n, { who: W }); ok(spec && spec.cast.length, n);
+    const S = new A.Stage.Scene(spec);
+    for (let i = 0; i < 360; i++) S.tick(1 / 30, true);
+    for (const a of S.actors) ok(isFinite(a.x) && isFinite(a.pose.pelY ?? 0) && isFinite(a.pose.uaN ?? 0), n + ": NaN");
+    ok(!/NaN/.test(S.html()), n + ": SVG NaN");
+  }
+  const ev = [["vefat_baba", "⚰️", "dramatic"], ["toy_gunu", "💍", "rare"], ["ad_gunu", "🎂", "everyday"]];
+  const me = { id: "me1", g: "k", age: 30 }, W2 = { ...W, me };
+  eq(D.pick({ id: ev[0][0], icon: ev[0][1], tone: ev[0][2] }, W2), "funeral"); eq(D.pick({ id: ev[1][0], icon: ev[1][1] }, W2), "wedding"); eq(D.pick({ id: ev[2][0], icon: ev[2][1] }, W2), "birthday");
+  eq(D.reaction([["happy", 12]])[0], "celebrate"); eq(D.reaction([["happy", -12]])[0], "cry");
+  // the game sandbox loads the modules too without a DOM
+  for (const f of ANIM_FILES()) vm.runInContext(read(f), S);
+});
+
+test("animasiya: plagin API, qarderob seçimi, işıq", () => {
+  const A = animSandbox(), X = A.ANIM, R = A.Rig;
+  ok(X.plugins !== undefined && A.Anim.FX.disgust && A.Anim.CLIPS.shiver && A.Director.SCN.rainwalk && A.AnimWorld.BG.rooftop && R.PROPS.umbrella, "core_extras plagini qeydiyyatdan keçmədi");
+  eq(A.Anim.validate().join("; "), "");
+  eq(A.Director.pick({ id: "leysan_yagis", t: "Yağışda islandın" }, A.Director.who(null)), "rainwalk");
+  const sel = (p, c) => R.prepare(p, c).O.id;
+  eq(sel({ id: "w1", g: "k", age: 35, job: { id: "polis" } }, { context: "iş" }), "police");
+  eq(sel({ id: "w2", g: "q", age: 40, job: "Həkim" }, { context: "iş" }), "doctor");
+  eq(sel({ id: "w3", g: "k", age: 10 }, { context: "məktəb" }), "school_boy");
+  eq(sel({ id: "w4", g: "q", age: 28 }, { outfit: "bride" }), "bride");
+  ok(/^yas_/.test(sel({ id: "w5", g: "k", age: 50 }, { context: "yas" })), "yas");
+  eq(sel({ id: "w6", g: "k", age: 0.5 }, {}), "baby_onesie");
+  eq(sel({ id: "w7", g: "k", age: 60, job: "bazarda satıcı" }, { context: "iş" }), "bazaar_trader");
+  eq(sel({ id: "w1", g: "k", age: 35, job: { id: "polis" } }, { context: "iş" }), sel({ id: "w1", g: "k", age: 35, job: { id: "polis" } }, { context: "iş" }));
+  for (const [i, k] of Object.keys(A.Wardrobe.OUT).entries()) { const s = R.svg(R.prepare({ id: "o" + i, g: i % 2 ? "k" : "q", age: 30 }, { outfit: k }), { x: 0, y: 0, dir: 1, s: 1 }); ok(!/NaN|undefined/.test(s), k); }
+  eq(X.lightFor({ night: 1 }, "street"), "night"); eq(X.lightFor({ evening: 1 }, "dining"), "candle");
+  ok(R.M_HAIR.length >= 12 && R.F_HAIR.length >= 12, "saç stilləri");
+});
+
 console.log(`\n${passed} keçdi, ${failed} uğursuz`);
 process.exit(failed ? 1 : 0);

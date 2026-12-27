@@ -1,0 +1,38 @@
+/* Canlı personajlar — animated SVG stages (js/anim/*) */
+.anim-stage { position: relative; display: block; overflow: hidden; contain: content }
+.anim-stage > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100% }
+.anim-stage .an-fgl { pointer-events: none }
+.anim-stage .an-svg { will-change: transform }
+.anim-stage.art { aspect-ratio: 320 / 140; height: auto; padding: 0; background: #1d1814 }
+.anim-stage.an-ava { width: 100%; height: 100%; border-radius: 50%; aspect-ratio: 1 }
+.pp .e .anim-stage.an-ava, .ava .anim-stage.an-ava { width: 100%; height: 100% }
+.an-fade { animation: an-fade .6s ease both }
+@keyframes an-fade { from { opacity: .55 } to { opacity: 1 } }
+.an-rf { animation: an-rain .7s linear infinite } @keyframes an-rain { to { transform: translate(-6px, 140px) } }
+.an-sf { animation: an-snow 6s linear infinite; fill: #fff; opacity: .85 } @keyframes an-snow { to { transform: translate(10px, 140px) } }
+.an-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: an-flame .35s ease-in-out infinite alternate } @keyframes an-flame { from { transform: scale(1, 1) skewX(-3deg) } to { transform: scale(1.06, .9) skewX(4deg) } }
+.an-tw { animation: an-tw 2.4s ease-in-out infinite alternate } @keyframes an-tw { to { opacity: .2 } }
+.an-candle { transform-box: fill-box; transform-origin: 50% 100%; animation: an-flame .3s ease-in-out infinite alternate }
+.an-blown .an-candle { opacity: 0; transition: opacity .3s }
+.an-bob { animation: an-bob 3s ease-in-out infinite alternate } @keyframes an-bob { to { transform: translateY(-4px) } }
+.an-heart { transform-box: fill-box; transform-origin: 50% 50%; animation: an-heart 2.2s ease-out both } @keyframes an-heart { 0% { opacity: 0; transform: translateY(8px) scale(.4) } 30% { opacity: 1; transform: translateY(0) scale(1.1) } 100% { opacity: 0; transform: translateY(-22px) scale(.9) } }
+.an-spark { animation: an-spark 1.2s ease-out both } @keyframes an-spark { 0% { opacity: 0; transform-origin: center } 30% { opacity: 1 } 100% { opacity: 0 } }
+.an-capfly { animation: an-cap 2.4s cubic-bezier(.2, .7, .4, 1) both } @keyframes an-cap { 0% { transform: translate(var(--x), 60px) rotate(0) } 50% { transform: translate(calc(var(--x) + 8px), 4px) rotate(200deg) } 100% { transform: translate(calc(var(--x) + 14px), 140px) rotate(400deg) } }
+.an-shake > svg { animation: an-shake .4s linear } @keyframes an-shake { 25% { transform: translate(-2px, 1px) } 50% { transform: translate(2px, -1px) } 75% { transform: translate(-1px, 0) } }
+.an-plane { animation: an-plane 14s linear infinite } @keyframes an-plane { from { transform: translateX(-160px) } to { transform: translateX(340px) } }
+.an-ecg { stroke-dasharray: 30; animation: an-ecg 1.4s linear infinite } @keyframes an-ecg { from { stroke-dashoffset: 60 } to { stroke-dashoffset: 0 } }
+.an-mobile { transform-origin: 70px 0; animation: an-mob 4s ease-in-out infinite alternate } @keyframes an-mob { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
+.an-flag { transform-box: fill-box; transform-origin: 0 50%; animation: an-flag 1.6s ease-in-out infinite alternate } @keyframes an-flag { to { transform: skewY(4deg) scaleX(.94) } }
+.an-tv { animation: an-tv 1.8s steps(3) infinite } @keyframes an-tv { 50% { fill: #5a8aa8 } }
+.an-a.crowd { opacity: .82; filter: saturate(.55) brightness(.9) }
+.an-ev + .big { display: none }
+.sheet .anim-stage.art { border-radius: var(--r-md, 12px); margin: 0 0 8px; box-shadow: 0 0 0 1px var(--line, #0002) }
+@media (prefers-reduced-motion: reduce) {
+  .an-rf, .an-sf, .an-flame, .an-tw, .an-candle, .an-bob, .an-heart, .an-spark, .an-capfly, .an-plane, .an-ecg, .an-mobile, .an-flag, .an-tv, .an-shake > svg { animation: none !important }
+  .an-heart, .an-spark, .an-capfly { opacity: 0 }
+}
+/* lighting presets (js/anim/registry.js LIGHTS): one tint layer multiplies characters + background together, a soft glow screens on top */
+.anim-stage .an-light { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none }
+.anim-stage .an-glow { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none; opacity: .55 }
+.anim-stage .rl { display: none; fill: none; stroke: var(--an-rim, #ffe2b0); stroke-width: 1.1; stroke-linecap: round; opacity: .85 }
+.anim-stage.an-rim .rl { display: inline }
