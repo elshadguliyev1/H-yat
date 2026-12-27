@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canlı personajlar — demo</title>
+<link rel="stylesheet" href="../css/anim.css">
+<style>
+ body{margin:0;font:14px/1.4 system-ui,sans-serif;background:#1d1814;color:#f3e9da}
+ h1,h2{font-weight:700;margin:18px 12px 8px} h2{font-size:15px;color:#e9a04b}
+ .wrap{max-width:980px;margin:auto;padding-bottom:40px}
+ #main{width:100%;aspect-ratio:320/140;border-radius:12px;overflow:hidden;background:#000}
+ #main .anim-stage{width:100%;height:100%}
+ .btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 12px}
+ .btns button{background:#3a2a1e;color:#f3e9da;border:1px solid #5a412c;border-radius:8px;padding:6px 9px;font:inherit;cursor:pointer}
+ .btns button.on{background:#e9a04b;color:#1d1814}
+ .row{display:grid;grid-template-columns:1fr;gap:10px;margin:0 12px}
+ #hero{aspect-ratio:1.6;border-radius:12px;overflow:hidden} #hero .anim-stage{height:100%}
+ .strip{background:#efe4d0;border-radius:12px;overflow:hidden} .strip svg{display:block;width:100%}
+ #cap{margin:6px 12px;color:#cdb89a} #perf{margin:6px 12px;font-family:monospace;color:#9fd0f0}
+ .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:0 12px}
+ .gal .anim-stage{aspect-ratio:1;border-radius:50%}
+</style></head><body><div class="wrap">
+<h1>Canlı personajlar · animasiya sistemi</h1>
+<h2>1 · Bir personaj — bütün vəziyyətlər</h2>
+<div class="row"><div id="hero"></div></div><div class="btns" id="states"></div>
+<h2>2 · Səhnələr (qarşılıqlı təsir, qrup, mühit, əlavə)</h2>
+<div class="row"><div id="main"></div></div><div id="cap"></div>
+<div class="btns" id="scn"></div>
+<h2>3 · Yaşlar — eyni şəxs ömür boyu</h2><div class="row"><div class="strip" id="ages"></div></div>
+<h2>4 · Müxtəliflik — portretlər (canlı, göz qırpır)</h2><div class="gal" id="gal"></div>
+<h2>5 · Performans</h2><div class="btns"><button id="stress">8 personaj sınağı</button><button id="rm">Azaldılmış hərəkət: <span id="rmv"></span></button></div><div id="perf"></div>
+</div>
+<script src="../js/anim/rig.js"></script><script src="../js/anim/anim.js"></script><script src="../js/anim/world.js"></script><script src="../js/anim/stage.js"></script><script src="../js/anim/director.js"></script>
+<script>
+"use strict";
+const q = new URLSearchParams(location.search);
+const hero = { id: "demo-hero-7", g: q.get("g") || "q", age: +(q.get("age") || 27), name: "Leyla" };
+const W = Director.who(null); W.me = hero;
+Object.assign(W, { partner: { id: "demo-partner-3", g: "k", age: 30 }, parent: { id: "demo-mom", g: "q", age: 56 }, parent2: { id: "demo-dad", g: "k", age: 60 }, friend: { id: "demo-fr1", g: "q", age: 28 }, friend2: { id: "demo-fr2", g: "k", age: 29 }, kid: { id: "demo-kid", g: "k", age: 7 }, baby: { id: "demo-baby", g: "q", age: .5 }, toddler: { id: "demo-tod", g: "k", age: 2 }, teen: { id: "demo-teen", g: "q", age: 15 }, grand: { id: "demo-grand", g: "k", age: 78 } });
+const heroState = s => Stage.into(document.getElementById("hero"), { label: "", viewBox: "60 10 200 125", bgSvg: AnimWorld.bg(s === "sleep" || s === "sit" || s === "eat" || s === "computer" || s === "drink" ? "sofa" : "room", { evening: 1 }), fgSvg: s === "computer" ? AnimWorld.FG.desk(196, 98) : "", cast: [{ person: hero, x: 160, y: 131, s: .62, dir: 1, state: s }], tl: [], prio: 9 });
+const STATES = ["idle", "walk", "run", "sit", "standup", "lookaround", "talk", "listen", "laugh", "smile", "cry", "anger", "fear", "surprise", "think", "hesitate", "phone", "call", "computer", "eat", "drink", "sleep", "lie", "dance", "celebrate", "disappoint", "wave", "clap", "pray", "kneel", "point", "facepalm", "nervous", "shrug", "armscross", "jump", "throwup", "slam", "carrybox", "sitcry", "sitlaugh"];
+const sb = document.getElementById("states");
+STATES.forEach(s => { const b = document.createElement("button"); b.textContent = s; b.onclick = () => { sb.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); heroState(s); if (s === "walk" || s === "run") { const sc = [...Stage.scenes].find(x => x.prio === 9); const a = sc.actors[0]; a.x = 60; a.moveTo(260, { run: s === "run", then: s }); setInterval(() => { if (!a.target) a.moveTo(a.x > 160 ? 60 : 260, { run: s === "run", then: s }); }, 300); } }; sb.appendChild(b); });
+heroState(q.get("state") || "idle");
+const groups = [["Qarşılıqlı", Director.INTERACTIONS], ["Qrup", Director.GROUP], ["Mühit", ["rainwindow", "oldphotos", "waiting", "newborn", "newjob"]], ["Əlavə", Director.EXTRA]];
+const sc = document.getElementById("scn"), cap = document.getElementById("cap");
+function play(n) { const spec = Director.build(n, { who: W, loop: true }); spec.loop = true; spec.dur = Math.max(spec.dur || 8, (spec.tl.at(-1) || [0])[0] + 3); Stage.into(document.getElementById("main"), spec); cap.textContent = n + " — " + spec.label; sc.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.n === n)); window.__scene = n; }
+groups.forEach(([t, l]) => { const h = document.createElement("b"); h.textContent = t + ":"; h.style.margin = "6px 4px"; sc.appendChild(h); l.forEach(n => { const b = document.createElement("button"); b.dataset.n = n; b.textContent = n; b.title = Director.SCN[n].label; b.onclick = () => play(n); sc.appendChild(b); }); });
+play(q.get("scene") || "hug");
+// ages: one identity, 0 → 85
+(function () { const ages = [0.5, 2, 6, 10, 15, 22, 35, 50, 65, 82]; let h = ""; const mk = (g, row) => ages.forEach((a, i) => { const p = { id: "age-demo-" + g, g, age: a }; const C = Rig.prepare(p, { kin: true, fam: "demo" }); h += Rig.svg(C, { x: 30 + i * 62, y: 176 + row * 190, dir: 1, s: 1, uaN: -6, faN: -14 }, { sm: .3, lid: 1 }); }); mk("q", 0); mk("k", 1);
+  document.getElementById("ages").innerHTML = `<svg viewBox="0 0 640 380">${h}</svg>`; document.querySelectorAll("#ages .rg").forEach((g, i) => { const k = i < ages.length ? "q" : "k"; const a = ages[i % ages.length]; const C = Rig.prepare({ id: "age-demo-" + k, g: k, age: a }, { kin: true, fam: "demo" }); const R = Rig.bind(g); Rig.apply(R, C, { x: 30 + (i % ages.length) * 62, y: 176 + (i >= ages.length) * 190, dir: 1, s: 1, uaN: -6, faN: -14 }, { sm: .35, lid: 1, bu: .1 }, 0); }); })();
+// gallery
+(function () { const gal = document.getElementById("gal"); let h = ""; for (let i = 0; i < 18; i++) { const p = { id: "gal" + i * 7919, g: i % 2 ? "k" : "q", age: [5, 9, 14, 19, 24, 31, 38, 45, 52, 60, 68, 76, 83, 27, 33, 17, 41, 71][i], rel: 40 + i * 4 }; h += Director.portrait(p); } gal.innerHTML = h; })();
+// perf: 8 characters at once
+document.getElementById("stress").onclick = () => { const ppl = Array.from({ length: 8 }, (_, i) => ({ person: { id: "st" + i, g: i % 2 ? "k" : "q", age: 8 + i * 9 }, x: 24 + i * 38, y: 131 - (i % 2) * 6, s: .5, dir: i % 2 ? -1 : 1, state: ["dance", "talk", "laugh", "walk", "cry", "clap", "celebrate", "think"][i] }));
+  Stage.into(document.getElementById("main"), { label: "8", bgSvg: AnimWorld.bg("party", {}), cast: ppl, tl: [], prio: 9 }); Stage.stats.frames = 0; Stage.stats.ms = 0; cap.textContent = "8 personaj eyni anda"; };
+const rmv = document.getElementById("rmv"); rmv.textContent = Stage.reduced() ? "bəli" : "xeyr";
+setInterval(() => { const s = Stage.stats; document.getElementById("perf").textContent = `kadr: ${s.frames} · orta hesablama ${(s.ms / Math.max(1, s.frames)).toFixed(2)} ms/kadr · canlı personaj: ${s.live}`; }, 1000);
+</script></body></html>
