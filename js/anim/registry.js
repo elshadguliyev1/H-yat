@@ -14,6 +14,7 @@
 //  ANIM.registerBackground(name, ctx => svg)         ctx = {season, city, weather, night, evening, tone}; 320×140 viewBox
 //  ANIM.registerProp(name, svgStringOrFn)             drawn in the palm frame (wrist at 0,0, fingers toward +y)
 //  ANIM.registerEventMatcher((event, W) => scenarioName | null)   checked before the built-in rules
+//  ANIM.registerActionScene(actionId | "*", scenarioName | (action, W, ctx) => scenarioName | null)   scene shown after an activity
 //  ANIM.registerCrowdBehavior(name, {chance?: 0..1, when(actor, scene) → bool, run(actor, scene, api)})
 //  ANIM.registerOutfit(id, def)                       see js/anim/wardrobe.js header for the format
 //  ANIM.registerPart(slot, name, fn)                  new garment shapes: slot top|outer|acc → fn(G, D, O) → svg;
@@ -24,7 +25,7 @@
 //  ANIM.plugins — names of the loaded plugins; ANIM.loaded(name) marks one (index.js does it).
 "use strict";
 const ANIM = (() => {
-  const G = globalThis, matchers = [], crowd = {}, emotions = {}, plugins = [];
+  const G = globalThis, actScenes = {}, matchers = [], crowd = {}, emotions = {}, plugins = [];
   const arr = v => Array.isArray(v) ? v : [v];
   // lighting presets: multiply tint over the stage (characters + background together), optional glow and rim light
   const LIGHTS = {
@@ -71,6 +72,9 @@ const ANIM = (() => {
     registerBackground(name, fn) { G.AnimWorld.BG[name] = fn; return api; },
     registerProp(name, svg) { G.Rig.PROPS[name] = typeof svg === "function" ? svg() : svg; return api; },
     registerEventMatcher(fn) { matchers.push(fn); return api; },
+    // activities (ACTIONS in engine.js, gigs in js/gig.js): ANIM.registerActionScene("q_futbol", "futbol_meydan") or (a, W, ctx) => scenarioName | null
+    registerActionScene(id, sc) { (actScenes[id] = actScenes[id] || []).push(sc); return api; },
+    actionScene(a, W, ctx) { for (const sc of (actScenes[a.id] || []).concat(actScenes["*"] || [])) { try { const n = typeof sc === "function" ? sc(a, W, ctx || {}) : sc; if (n && G.Director.SCN[n]) return n; } catch (err) { if (G.console) console.warn("ANIM action", err); } } return null; },
     registerCrowdBehavior(name, def) { crowd[name] = { chance: 1, ...def }; return api; },
     registerOutfit(id, def) { G.Wardrobe.add(id, def); return api; },
     registerPart(slot, name, fn) { const t = G.Rig.PARTS[slot]; if (!t) throw new Error("ANIM.registerPart: slot " + slot); t[name] = fn; return api; },

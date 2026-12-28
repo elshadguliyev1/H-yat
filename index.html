@@ -624,7 +624,8 @@ function doAction(a) {
   actK = tired; try { if (a.after) a.after(); } finally { actK = 1; }
   log(`${a.icon} ${text}`);
   save();
-  const s = sheet(`<div class="big">${a.icon}</div><p class="q">${esc(text)}</p><div class="fx">${fxChips(changes)}</div><button class="btn close">Yaxşı</button>`);
+  let art = ""; try { art = typeof Director !== "undefined" && Director.actionStage ? Director.actionStage(a) : ""; } catch (e) { art = ""; }
+  const s = sheet(`${art || `<div class="big">${a.icon}</div>`}<p class="q">${esc(text)}</p><div class="fx">${fxChips(changes)}</div><button class="btn close">Yaxşı</button>`);
   s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); };
 }
 function postPicker() {
