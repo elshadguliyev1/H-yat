@@ -1,0 +1,443 @@
+{
+ "cpi": {
+  "1995": 0.1851,
+  "1996": 0.2218,
+  "1997": 0.23,
+  "1998": 0.2281,
+  "1999": 0.2087,
+  "2000": 0.2125,
+  "2001": 0.2157,
+  "2002": 0.2217,
+  "2003": 0.2266,
+  "2004": 0.2418,
+  "2005": 0.2652,
+  "2006": 0.2875,
+  "2007": 0.3352,
+  "2008": 0.405,
+  "2009": 0.411,
+  "2010": 0.4345,
+  "2011": 0.4688,
+  "2012": 0.4739,
+  "2013": 0.4853,
+  "2014": 0.4921,
+  "2015": 0.5118,
+  "2016": 0.5753,
+  "2017": 0.6495,
+  "2018": 0.6644,
+  "2019": 0.6817,
+  "2020": 0.7008,
+  "2021": 0.7477,
+  "2022": 0.8516,
+  "2023": 0.9266,
+  "2024": 0.947,
+  "2025": 1.0
+ },
+ "inflation_pct": {
+  "1996": 19.8,
+  "1997": 3.7,
+  "1998": -0.8,
+  "1999": -8.5,
+  "2000": 1.8,
+  "2001": 1.5,
+  "2002": 2.8,
+  "2003": 2.2,
+  "2004": 6.7,
+  "2005": 9.7,
+  "2006": 8.4,
+  "2007": 16.6,
+  "2008": 20.8,
+  "2009": 1.5,
+  "2010": 5.7,
+  "2011": 7.9,
+  "2012": 1.1,
+  "2013": 2.4,
+  "2014": 1.4,
+  "2015": 4.0,
+  "2016": 12.4,
+  "2017": 12.9,
+  "2018": 2.3,
+  "2019": 2.6,
+  "2020": 2.8,
+  "2021": 6.7,
+  "2022": 13.9,
+  "2023": 8.8,
+  "2024": 2.2,
+  "2025": 5.6
+ },
+ "usd_azn": {
+  "1995": 0.883,
+  "2000": 0.895,
+  "2005": 0.946,
+  "2010": 0.803,
+  "2014": 0.784,
+  "2016": 1.6,
+  "2020": 1.7,
+  "2023": 1.7,
+  "2025": 1.7
+ },
+ "wages": {
+  "1995": {
+   "avg": 16,
+   "min": 1.2,
+   "baku_avg": 22,
+   "pension_avg": 5,
+   "pension_min": null
+  },
+  "2000": {
+   "avg": 44.3,
+   "min": 5.5,
+   "baku_avg": 66,
+   "pension_avg": 15,
+   "pension_min": null
+  },
+  "2005": {
+   "avg": 123.6,
+   "min": 30,
+   "baku_avg": 185,
+   "pension_avg": 40,
+   "pension_min": 30
+  },
+  "2010": {
+   "avg": 331.5,
+   "min": 85,
+   "baku_avg": 470,
+   "pension_avg": 125,
+   "pension_min": 85
+  },
+  "2014": {
+   "avg": 444.5,
+   "min": 105,
+   "baku_avg": 600,
+   "pension_avg": 190,
+   "pension_min": 110
+  },
+  "2016": {
+   "avg": 499.8,
+   "min": 116,
+   "baku_avg": 650,
+   "pension_avg": 205,
+   "pension_min": 120
+  },
+  "2020": {
+   "avg": 707.7,
+   "min": 250,
+   "baku_avg": 900,
+   "pension_avg": 290,
+   "pension_min": 200
+  },
+  "2023": {
+   "avg": 933.8,
+   "min": 345,
+   "baku_avg": 1150,
+   "pension_avg": 440,
+   "pension_min": 280
+  },
+  "2025": {
+   "avg": 1102.9,
+   "min": 400,
+   "baku_avg": 1350,
+   "pension_avg": 540,
+   "pension_min": 320
+  }
+ },
+ "housing": {
+  "1995": {
+   "baku_m2_old": 120,
+   "baku_m2_new": 100,
+   "baku_m2_suburb": 60,
+   "region_m2": 40,
+   "rent_baku_1room": 40,
+   "rent_baku_2room": 60,
+   "rent_region": 15
+  },
+  "2000": {
+   "baku_m2_old": 280,
+   "baku_m2_new": 230,
+   "baku_m2_suburb": 130,
+   "region_m2": 90,
+   "rent_baku_1room": 80,
+   "rent_baku_2room": 120,
+   "rent_region": 30
+  },
+  "2005": {
+   "baku_m2_old": 700,
+   "baku_m2_new": 560,
+   "baku_m2_suburb": 350,
+   "region_m2": 220,
+   "rent_baku_1room": 170,
+   "rent_baku_2room": 260,
+   "rent_region": 70
+  },
+  "2010": {
+   "baku_m2_old": 1250,
+   "baku_m2_new": 950,
+   "baku_m2_suburb": 650,
+   "region_m2": 380,
+   "rent_baku_1room": 280,
+   "rent_baku_2room": 400,
+   "rent_region": 120
+  },
+  "2014": {
+   "baku_m2_old": 1300,
+   "baku_m2_new": 1050,
+   "baku_m2_suburb": 700,
+   "region_m2": 420,
+   "rent_baku_1room": 330,
+   "rent_baku_2room": 480,
+   "rent_region": 150
+  },
+  "2016": {
+   "baku_m2_old": 1650,
+   "baku_m2_new": 1500,
+   "baku_m2_suburb": 950,
+   "region_m2": 500,
+   "rent_baku_1room": 300,
+   "rent_baku_2room": 450,
+   "rent_region": 140
+  },
+  "2020": {
+   "baku_m2_old": 1750,
+   "baku_m2_new": 1500,
+   "baku_m2_suburb": 1000,
+   "region_m2": 600,
+   "rent_baku_1room": 330,
+   "rent_baku_2room": 480,
+   "rent_region": 160
+  },
+  "2023": {
+   "baku_m2_old": 2250,
+   "baku_m2_new": 2350,
+   "baku_m2_suburb": 1350,
+   "region_m2": 800,
+   "rent_baku_1room": 450,
+   "rent_baku_2room": 650,
+   "rent_region": 220
+  },
+  "2025": {
+   "baku_m2_old": 2650,
+   "baku_m2_new": 2800,
+   "baku_m2_suburb": 1500,
+   "region_m2": 950,
+   "rent_baku_1room": 550,
+   "rent_baku_2room": 750,
+   "rent_region": 260
+  },
+  "regional_detail_2025": {
+   "Sumqayit_m2": "~1400",
+   "Ganca_m2": "~1000",
+   "rayon_center_m2": "~600-800",
+   "Baku_center_new_m2": "2200-4100 (Nasimi/Yasamal/Narimanov)",
+   "Baku_outer_new_m2": "1100-2600 (Suraxani/Binaqadi/Xatai)",
+   "rent_center_1room": "600-900"
+  }
+ },
+ "cars": {
+  "1995": {
+   "used_lada": 1300,
+   "used_mercedes_w124": 6000,
+   "new_budget_lada": 4400
+  },
+  "2000": {
+   "used_lada": 1800,
+   "used_mercedes_w124": 6500,
+   "new_budget_lada": 4500,
+   "used_toyota": 5500
+  },
+  "2005": {
+   "used_lada": 2600,
+   "used_corolla": 8500,
+   "used_mercedes_e": 13000,
+   "new_budget_lada": 5200,
+   "new_corolla": 17000
+  },
+  "2010": {
+   "used_lada": 3200,
+   "used_corolla": 10500,
+   "used_elantra": 9500,
+   "used_mercedes_e": 20000,
+   "new_budget": 8500,
+   "new_corolla": 18500
+  },
+  "2014": {
+   "used_lada": 3500,
+   "used_corolla": 12000,
+   "used_elantra": 11000,
+   "used_mercedes_e": 22000,
+   "new_budget": 9500,
+   "new_corolla": 19500
+  },
+  "2016": {
+   "used_lada": 4000,
+   "used_corolla": 18000,
+   "used_elantra": 16000,
+   "used_mercedes_e": 32000,
+   "new_budget": 16000,
+   "new_corolla": 36000
+  },
+  "2020": {
+   "used_lada": 4500,
+   "used_corolla": 20000,
+   "used_elantra": 19000,
+   "used_prius": 17000,
+   "used_mercedes_e": 38000,
+   "new_budget": 20000,
+   "new_corolla": 42000
+  },
+  "2023": {
+   "used_lada": 5000,
+   "used_corolla": 24000,
+   "used_elantra": 23000,
+   "used_prius": 20000,
+   "used_mercedes_e": 45000,
+   "new_budget": 25000,
+   "new_corolla": 50000,
+   "new_mercedes_e": 150000
+  },
+  "2025": {
+   "used_lada": 4500,
+   "used_corolla": 24000,
+   "used_elantra": 24000,
+   "used_prius": 18000,
+   "used_mercedes_e": 42000,
+   "new_budget": 25000,
+   "new_corolla": 50000,
+   "new_elantra": 45000,
+   "new_mercedes_e": 160000
+  }
+ },
+ "abroad": {
+  "Istanbul": {
+   "wage_2025": 1500,
+   "rent_2025": 900,
+   "wage_2010": 700,
+   "rent_2010": 400
+  },
+  "Ankara": {
+   "wage_2025": 1200,
+   "rent_2025": 550,
+   "wage_2010": 550,
+   "rent_2010": 250
+  },
+  "Izmir": {
+   "wage_2025": 1200,
+   "rent_2025": 650,
+   "wage_2010": 550,
+   "rent_2010": 300
+  },
+  "Tbilisi": {
+   "wage_2025": 1100,
+   "rent_2025": 800,
+   "wage_2010": 400,
+   "rent_2010": 300
+  },
+  "Batumi": {
+   "wage_2025": 850,
+   "rent_2025": 700,
+   "wage_2010": 300,
+   "rent_2010": 250
+  },
+  "Moskva": {
+   "wage_2025": 1900,
+   "rent_2025": 900,
+   "wage_2010": 1050,
+   "rent_2010": 500
+  },
+  "Sankt-Peterburq": {
+   "wage_2025": 1450,
+   "rent_2025": 700,
+   "wage_2010": 800,
+   "rent_2010": 400
+  },
+  "Dubay": {
+   "wage_2025": 6400,
+   "rent_2025": 2900,
+   "wage_2010": 3950,
+   "rent_2010": 1600
+  },
+  "Berlin": {
+   "wage_2025": 4900,
+   "rent_2025": 1700,
+   "wage_2010": 3050,
+   "rent_2010": 950
+  },
+  "Munhen": {
+   "wage_2025": 5600,
+   "rent_2025": 2200,
+   "wage_2010": 3450,
+   "rent_2010": 1200
+  },
+  "London": {
+   "wage_2025": 5900,
+   "rent_2025": 2700,
+   "wage_2010": 3650,
+   "rent_2010": 1500
+  },
+  "Paris": {
+   "wage_2025": 4500,
+   "rent_2025": 1700,
+   "wage_2010": 2800,
+   "rent_2010": 950
+  },
+  "Nyu-York": {
+   "wage_2025": 8500,
+   "rent_2025": 4500,
+   "wage_2010": 5250,
+   "rent_2010": 2500
+  },
+  "Hyuston": {
+   "wage_2025": 7100,
+   "rent_2025": 2200,
+   "wage_2010": 4400,
+   "rent_2010": 1200
+  },
+  "Toronto": {
+   "wage_2025": 4900,
+   "rent_2025": 2700,
+   "wage_2010": 3050,
+   "rent_2010": 1500
+  },
+  "Tokio": {
+   "wage_2025": 3700,
+   "rent_2025": 1000,
+   "wage_2010": 2300,
+   "rent_2010": 550
+  }
+ },
+ "projection": {
+  "cpi_inflation_2026_2035": 0.05,
+  "cpi_inflation_2036_2090": 0.04,
+  "nominal_wage_growth": "cpi+1.5% (real ~1-2%)",
+  "housing_baku_real_growth": "~+1%/yr real (2026-2040), then ~0.5%",
+  "rent_tracks": "wages",
+  "cars_real": "~0%/yr real (new); used depreciate ~8-10%/yr",
+  "note": "Model shocks: devaluation-type event ~1 per 20-25 yrs (+30-60% one-off price jump, wages lag 2-3 yrs)."
+ },
+ "currency": "All in new AZN (old manat/5000). Nominal prices of that year; multiply by 1/cpi[year] for 2025 manat.",
+ "notes": [
+  "Exact (stat.gov.az via report.az/trend/abc.az): avg wage 2000,2005,2010,2014,2016,2020,2023,2025(1102.9 prelim); min wage 2025=400 (345 in 2023); min pension 2025=320, avg pension 2025~540; Baku m2 July 2025 new 2812/old 2617.",
+  "~ Estimates: avg wage 1995 (~16); all baku_avg (~1.25-1.5x national); pensions pre-2025; all 1995/2000 housing; housing 2005/2010/2014/2016/2020/2023 derived from USD series (2004 $483 primary/$831 secondary, 2008 $1118/$1617, 2013 $1520/$882, 2015 $958/$1605) x rate; region m2 and all rents ~; all car prices ~ (expert estimate from turbo.az-type asking levels); all abroad numbers ~ (Numbeo-style net wage & 1-bed outside-center rent).",
+  "Pre-2016 secondary (kohne/ordinary renovated) often priced above primary because primary quoted shell-and-core (qaralama).",
+  "Devaluations: Feb 2015 0.78->1.05 AZN/USD, Dec 2015 ->1.55; imported goods (cars) jumped ~2x in AZN 2015-16, housing ~+25% in AZN.",
+  "CPI: WB FP.CPI.TOTL.ZG; 1995 inflation 412%, 1994 ~1660%; 2025 ~5.6% (~est)."
+ ],
+ "sources": [
+  "https://abc.az/public/en/news/196157/average-monthly-salary-in-azerbaijan-increased-by-93-in-2025",
+  "https://www.trend.az/business/3862194.html",
+  "https://tradingeconomics.com/azerbaijan/gross-average-monthly-wages",
+  "https://en.apa.az/official-news/minimum-monthly-wage-set-at-azn-400-starting-from-january-1-2025-456289",
+  "https://jam-news.net/azerbaijan-to-increase-minimum-wage-by-16-in-2025",
+  "https://www.azernews.az/nation/250863.html",
+  "https://caliber.az/en/post/a-metre-at-a-premium-why-are-property-prices-rising-in-baku",
+  "https://realting.com/news/azerbaijan-real-estate-market",
+  "https://en.trend.az/business/economy/1839729.html",
+  "https://en.trend.az/business/economy/1552268.html",
+  "https://www.globalpropertyguide.com/asia/azerbaijan/square-meter-prices",
+  "https://www.expat.com/en/housing/asia/azerbaijan/baku/40-flats-for-rent/",
+  "https://360nations.com/asia/azerbaijan/cost-rent-housing.html",
+  "https://www.yeniavaz.com/en/news/255498/cheapest-and-most-expensive-apartments-baku-rental-prices",
+  "https://www.macrotrends.net/global-metrics/countries/aze/azerbaijan/inflation-rate-cpi",
+  "https://fred.stlouisfed.org/data/FPCPITOTLZGAZE",
+  "https://bizimyol.info/eng/articles/2025/06/21/p6a7mk4ljog4120222.html",
+  "https://modern.az/en/olke/558634/price-increase-in-the-automotive-market-which-models-have-become-more-expensive"
+ ]
+}
