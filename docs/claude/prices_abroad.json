@@ -1,0 +1,1052 @@
+{
+ "meta": {
+  "note": "All money monthly, local currency, net of tax unless noted; *_azn = converted at that year's fx_to_azn. fx_to_azn = AZN per 1 unit local (annual avg, post-2006 new manat; 2000/2005 = old/5000). CPI index 2025=1.0, annual average, rounded; 2000-2005 TR/UAE/GE rough. City values: anchor figures searched (TR min wage, Moscow wage, Georgia wage, Istanbul rent), rest compiled from memory of Numbeo/official stats ≈ ±20%: treat as estimates.",
+  "azn_per_usd": {
+   "2000": 0.895,
+   "2005": 0.945,
+   "2010": 0.803,
+   "2015": 1.026,
+   "2020": 1.7,
+   "2023": 1.7,
+   "2025": 1.7
+  }
+ },
+ "countries": {
+  "Türkiyə": {
+   "currency": "TRY",
+   "symbol": "₺",
+   "tax_rate": 0.27,
+   "tax_note": "15-40% progressive income tax + 15% SSI/unemployment employee; minimum wage exempt from income tax (~15% only)",
+   "visa": {
+    "entry": "visa-free 90/180 days (ID card OK)",
+    "residence_permit_cost_local": 6000,
+    "work_permit_cost_local": 12000,
+    "days": 30,
+    "note": "ikamet: card fee+tax+health insurance ~5-8k TL; work permit applied by employer, 30-90 days (estimate)"
+   },
+   "naturalisation_years": 5,
+   "projection": {
+    "inflation_pct": {
+     "2026-2030": "25→10",
+     "2031-2090": 8
+    },
+    "real_wage_growth_pct": 2.0,
+    "fx_drift_vs_azn_pct_per_yr": -5.0,
+    "note": "lira keeps depreciating roughly by inflation gap"
+   },
+   "fx_to_azn": {
+    "2000": 1.432,
+    "2005": 0.705224,
+    "2010": 0.535333,
+    "2015": 0.377206,
+    "2020": 0.242511,
+    "2023": 0.071429,
+    "2025": 0.045822
+   },
+   "cpi": {
+    "2000": 0.0113,
+    "2005": 0.037,
+    "2010": 0.055,
+    "2015": 0.083,
+    "2020": 0.148,
+    "2023": 0.469,
+    "2025": 1
+   },
+   "usd_per_local_note": "local per USD: {'2000': 0.625, '2005': 1.34, '2010': 1.5, '2015': 2.72, '2020': 7.01, '2023': 23.8, '2025': 37.1}"
+  },
+  "Gürcüstan": {
+   "currency": "GEL",
+   "symbol": "₾",
+   "tax_rate": 0.22,
+   "tax_note": "20% flat income + 2% pension",
+   "visa": {
+    "entry": "visa-free 1 year",
+    "residence_permit_cost_local": 210,
+    "days": 30,
+    "note": "temporary residence 210 GEL (30 days) – 300 GEL (10 days) (estimate)"
+   },
+   "naturalisation_years": 10,
+   "projection": {
+    "inflation_pct": 3.5,
+    "real_wage_growth_pct": 3.0,
+    "fx_drift_vs_azn_pct_per_yr": -0.5
+   },
+   "fx_to_azn": {
+    "2000": 0.45202,
+    "2005": 0.522099,
+    "2010": 0.451124,
+    "2015": 0.451982,
+    "2020": 0.546624,
+    "2023": 0.646388,
+    "2025": 0.622711
+   },
+   "cpi": {
+    "2000": 0.29,
+    "2005": 0.378,
+    "2010": 0.541,
+    "2015": 0.618,
+    "2020": 0.758,
+    "2023": 0.953,
+    "2025": 1
+   },
+   "usd_per_local_note": "local per USD: {'2000': 1.98, '2005': 1.81, '2010': 1.78, '2015': 2.27, '2020': 3.11, '2023': 2.63, '2025': 2.73}"
+  },
+  "Rusiya": {
+   "currency": "RUB",
+   "symbol": "₽",
+   "tax_rate": 0.13,
+   "tax_note": "13% NDFL (15% above 2.4M/yr from 2025); employer pays social",
+   "visa": {
+    "entry": "visa-free (migration card, 90/180)",
+    "work_patent_monthly_local": 8900,
+    "days": 10,
+    "note": "Moscow work patent ~8,900 RUB/month 2025 + medical/Russian-language exam ~15-20k RUB once (estimate)"
+   },
+   "naturalisation_years": 5,
+   "projection": {
+    "inflation_pct": 6.0,
+    "real_wage_growth_pct": 1.5,
+    "fx_drift_vs_azn_pct_per_yr": -2.5
+   },
+   "fx_to_azn": {
+    "2000": 0.031851,
+    "2005": 0.033392,
+    "2010": 0.026414,
+    "2015": 0.01682,
+    "2020": 0.023578,
+    "2023": 0.019953,
+    "2025": 0.020286
+   },
+   "cpi": {
+    "2000": 0.109,
+    "2005": 0.217,
+    "2010": 0.354,
+    "2015": 0.535,
+    "2020": 0.66,
+    "2023": 0.849,
+    "2025": 1
+   },
+   "usd_per_local_note": "local per USD: {'2000': 28.1, '2005': 28.3, '2010': 30.4, '2015': 61.0, '2020': 72.1, '2023': 85.2, '2025': 83.8}"
+  },
+  "BƏƏ": {
+   "currency": "AED",
+   "symbol": "د.إ",
+   "tax_rate": 0.0,
+   "tax_note": "no personal income tax; no social contributions for foreigners",
+   "visa": {
+    "entry": "e-visa ~350-600 AED (30 days)",
+    "residence_permit_cost_local": 4000,
+    "days": 21,
+    "note": "employment residence 3,000-7,500 AED, usually employer-paid; 2-4 weeks"
+   },
+   "naturalisation_years": null,
+   "naturalisation_note": "practically impossible (by nomination only); game cit=99 is correct",
+   "projection": {
+    "inflation_pct": 2.0,
+    "real_wage_growth_pct": 1.0,
+    "fx_drift_vs_azn_pct_per_yr": 0.0,
+    "note": "AED pegged to USD; AZN de facto 1.70/USD"
+   },
+   "fx_to_azn": {
+    "2000": 0.243703,
+    "2005": 0.257318,
+    "2010": 0.218652,
+    "2015": 0.279374,
+    "2020": 0.4629,
+    "2023": 0.4629,
+    "2025": 0.4629
+   },
+   "cpi": {
+    "2000": 0.52,
+    "2005": 0.6,
+    "2010": 0.8,
+    "2015": 0.92,
+    "2020": 0.89,
+    "2023": 0.958,
+    "2025": 1
+   },
+   "usd_per_local_note": "local per USD: {'2000': 3.6725, '2005': 3.6725, '2010': 3.6725, '2015': 3.6725, '2020': 3.6725, '2023': 3.6725, '2025': 3.6725}"
+  },
+  "Almaniya": {
+   "currency": "EUR",
+   "symbol": "€",
+   "tax_rate": 0.38,
+   "tax_note": "single avg earner: income tax+soli ~18% + social ~21%",
+   "visa": {
+    "entry": "Schengen C-visa €90",
+    "national_visa_cost_local": 75,
+    "days": 60,
+    "note": "national work/Blue Card visa €75, 1-3 months wait"
+   },
+   "naturalisation_years": 5,
+   "naturalisation_note": "5 since 2024 reform (3-yr fast track abolished 2025)",
+   "projection": {
+    "inflation_pct": 2.0,
+    "real_wage_growth_pct": 1.0,
+    "fx_drift_vs_azn_pct_per_yr": 0.5
+   },
+   "fx_to_azn": {
+    "2000": 0.824885,
+    "2005": 1.175373,
+    "2010": 1.063576,
+    "2015": 1.137472,
+    "2020": 1.938426,
+    "2023": 1.837838,
+    "2025": 1.920904
+   },
+   "cpi": {
+    "2000": 0.63,
+    "2005": 0.67,
+    "2010": 0.72,
+    "2015": 0.78,
+    "2020": 0.82,
+    "2023": 0.96,
+    "2025": 1
+   },
+   "usd_per_local_note": "local per USD: {'2000': 1.085, '2005': 0.804, '2010': 0.755, '2015': 0.902, '2020': 0.877, '2023': 0.925, '2025': 0.885}"
+  },
+  "Böyük Britaniya": {
+   "currency": "GBP",
+   "symbol": "£",
+   "tax_rate": 0.24,
+   "tax_note": "20/40% income tax + 8% NI above allowance",
+   "visa": {
+    "entry": "visitor visa £127",
+    "national_visa_cost_local": 1500,
+    "days": 21,
+    "note": "Skilled Worker visa £719-1,500 + IHS £1,035/yr; ~3 weeks"
+   },
+   "naturalisation_years": 6,
+   "naturalisation_note": "5 yrs ILR +1; 2025 proposal to raise to 10",
+   "projection": {
+    "inflation_pct": 2.3,
+    "real_wage_growth_pct": 1.0,
+    "fx_drift_vs_azn_pct_per_yr": 0.3
+   },
+   "fx_to_azn": {
+    "2000": 1.354009,
+    "2005": 1.718182,
+    "2010": 1.241113,
+    "2015": 1.568807,
+    "2020": 2.179487,
+    "2023": 2.114428,
+    "2025": 2.242744
+   },
+   "cpi": {
+    "2000": 0.521,
+    "2005": 0.572,
+    "2010": 0.657,
+    "2015": 0.722,
+    "2020": 0.785,
+    "2023": 0.94,
+    "2025": 1
+   },
+   "usd_per_local_note": "local per USD: {'2000': 0.661, '2005': 0.55, '2010': 0.647, '2015': 0.654, '2020': 0.78, '2023': 0.804, '2025': 0.758}"
+  },
+  "Fransa": {
+   "currency": "EUR",
+   "symbol": "€",
+   "tax_rate": 0.28,
+   "tax_note": "employee social ~22% + income tax (withholding) ~6% avg",
+   "visa": {
+    "entry": "Schengen C-visa €90",
+    "national_visa_cost_local": 99,
+    "days": 30,
+    "note": "long-stay visa €99 + residence tax €200-225"
+   },
+   "naturalisation_years": 5,
+   "projection": {
+    "inflation_pct": 2.0,
+    "real_wage_growth_pct": 0.8,
+    "fx_drift_vs_azn_pct_per_yr": 0.5
+   },
+   "fx_to_azn": {
+    "2000": 0.824885,
+    "2005": 1.175373,
+    "2010": 1.063576,
+    "2015": 1.137472,
+    "2020": 1.938426,
+    "2023": 1.837838,
+    "2025": 1.920904
+   },
+   "cpi": {
+    "2000": 0.65,
+    "2005": 0.72,
+    "2010": 0.79,
+    "2015": 0.824,
+    "2020": 0.864,
+    "2023": 0.97,
+    "2025": 1
+   },
+   "usd_per_local_note": "local per USD: {'2000': 1.085, '2005': 0.804, '2010': 0.755, '2015': 0.902, '2020': 0.877, '2023': 0.925, '2025': 0.885}"
+  },
+  "ABŞ": {
+   "currency": "USD",
+   "symbol": "$",
+   "tax_rate": 0.27,
+   "tax_note": "NYC ~30% (fed+FICA 7.65%+state+city), Houston ~22% (no state tax)",
+   "visa": {
+    "entry": "B1/B2 $185, interview wait months",
+    "national_visa_cost_local": 4000,
+    "days": 180,
+    "note": "H-1B lottery+fees $2-5k (employer); DV lottery immigrant fee $330; green card 6-24 months"
+   },
+   "naturalisation_years": 5,
+   "projection": {
+    "inflation_pct": 2.3,
+    "real_wage_growth_pct": 1.2,
+    "fx_drift_vs_azn_pct_per_yr": 0.0,
+    "note": "assumes AZN peg holds; if it breaks +1%/yr"
+   },
+   "fx_to_azn": {
+    "2000": 0.895,
+    "2005": 0.945,
+    "2010": 0.803,
+    "2015": 1.026,
+    "2020": 1.7,
+    "2023": 1.7,
+    "2025": 1.7
+   },
+   "cpi": {
+    "2000": 0.535,
+    "2005": 0.607,
+    "2010": 0.677,
+    "2015": 0.736,
+    "2020": 0.804,
+    "2023": 0.946,
+    "2025": 1
+   },
+   "usd_per_local_note": "local per USD: {'2000': 1, '2005': 1, '2010': 1, '2015': 1, '2020': 1, '2023': 1, '2025': 1}"
+  },
+  "Kanada": {
+   "currency": "CAD",
+   "symbol": "C$",
+   "tax_rate": 0.25,
+   "tax_note": "fed+Ontario income tax + CPP 5.95% + EI 1.64%",
+   "visa": {
+    "entry": "TRV C$100 + biometrics C$85",
+    "national_visa_cost_local": 1525,
+    "days": 180,
+    "note": "work permit C$155; PR (Express Entry) fees ~C$1,525/adult, ~6 months"
+   },
+   "naturalisation_years": 3,
+   "naturalisation_note": "3 of last 5 yrs physical presence",
+   "projection": {
+    "inflation_pct": 2.0,
+    "real_wage_growth_pct": 1.0,
+    "fx_drift_vs_azn_pct_per_yr": 0.0
+   },
+   "fx_to_azn": {
+    "2000": 0.602694,
+    "2005": 0.779703,
+    "2010": 0.779612,
+    "2015": 0.802189,
+    "2020": 1.267711,
+    "2023": 1.259259,
+    "2025": 1.216023
+   },
+   "cpi": {
+    "2000": 0.58,
+    "2005": 0.65,
+    "2010": 0.708,
+    "2015": 0.77,
+    "2020": 0.833,
+    "2023": 0.955,
+    "2025": 1
+   },
+   "usd_per_local_note": "local per USD: {'2000': 1.485, '2005': 1.212, '2010': 1.03, '2015': 1.279, '2020': 1.341, '2023': 1.35, '2025': 1.398}"
+  },
+  "Yaponiya": {
+   "currency": "JPY",
+   "symbol": "¥",
+   "tax_rate": 0.22,
+   "tax_note": "income+resident tax ~8% + social ~15%",
+   "visa": {
+    "entry": "visa required (single ~3,000 JPY)",
+    "national_visa_cost_local": 4000,
+    "days": 60,
+    "note": "COE via employer 1-3 months, residence card issuance 4,000 JPY (estimate)"
+   },
+   "naturalisation_years": 5,
+   "projection": {
+    "inflation_pct": 1.5,
+    "real_wage_growth_pct": 0.7,
+    "fx_drift_vs_azn_pct_per_yr": 0.3
+   },
+   "fx_to_azn": {
+    "2000": 0.008302,
+    "2005": 0.008575,
+    "2010": 0.009146,
+    "2015": 0.008479,
+    "2020": 0.015918,
+    "2023": 0.0121,
+    "2025": 0.011296
+   },
+   "cpi": {
+    "2000": 0.89,
+    "2005": 0.867,
+    "2010": 0.854,
+    "2015": 0.885,
+    "2020": 0.901,
+    "2023": 0.951,
+    "2025": 1
+   },
+   "usd_per_local_note": "local per USD: {'2000': 107.8, '2005': 110.2, '2010': 87.8, '2015': 121.0, '2020': 106.8, '2023': 140.5, '2025': 150.5}"
+  }
+ },
+ "cities": {
+  "İstanbul": {
+   "country": "Türkiyə",
+   "y2025": {
+    "wage_avg": 50000,
+    "wage_avg_azn": 2291,
+    "wage_min": 22104,
+    "wage_min_azn": 1013,
+    "wage_lowskill": 27000,
+    "wage_lowskill_azn": 1237,
+    "rent_center": 50000,
+    "rent_center_azn": 2291,
+    "rent_out": 30000,
+    "rent_out_azn": 1375,
+    "food": 12000,
+    "food_azn": 550,
+    "transport": 1800,
+    "transport_azn": 82,
+    "meal": 500,
+    "meal_azn": 23
+   },
+   "y2010": {
+    "wage_avg": 1500,
+    "wage_avg_azn": 803,
+    "wage_min": 600,
+    "wage_min_azn": 321,
+    "wage_lowskill": 750,
+    "wage_lowskill_azn": 401,
+    "rent_center": 900,
+    "rent_center_azn": 482,
+    "rent_out": 550,
+    "rent_out_azn": 294,
+    "food": 350,
+    "food_azn": 187,
+    "transport": 100,
+    "transport_azn": 54,
+    "meal": 12,
+    "meal_azn": 6
+   },
+   "notes": "min = 2025 net minimum wage; avg from Numbeo ~59k (TÜİK lower) → 50k used"
+  },
+  "Ankara": {
+   "country": "Türkiyə",
+   "y2025": {
+    "wage_avg": 42000,
+    "wage_avg_azn": 1925,
+    "wage_min": 22104,
+    "wage_min_azn": 1013,
+    "wage_lowskill": 25000,
+    "wage_lowskill_azn": 1146,
+    "rent_center": 25000,
+    "rent_center_azn": 1146,
+    "rent_out": 17000,
+    "rent_out_azn": 779,
+    "food": 10500,
+    "food_azn": 481,
+    "transport": 1300,
+    "transport_azn": 60,
+    "meal": 400,
+    "meal_azn": 18
+   },
+   "y2010": {
+    "wage_avg": 1250,
+    "wage_avg_azn": 669,
+    "wage_min": 600,
+    "wage_min_azn": 321,
+    "wage_lowskill": 700,
+    "wage_lowskill_azn": 375,
+    "rent_center": 650,
+    "rent_center_azn": 348,
+    "rent_out": 420,
+    "rent_out_azn": 225,
+    "food": 320,
+    "food_azn": 171,
+    "transport": 80,
+    "transport_azn": 43,
+    "meal": 10,
+    "meal_azn": 5
+   },
+   "notes": "estimates"
+  },
+  "İzmir": {
+   "country": "Türkiyə",
+   "y2025": {
+    "wage_avg": 42000,
+    "wage_avg_azn": 1925,
+    "wage_min": 22104,
+    "wage_min_azn": 1013,
+    "wage_lowskill": 25000,
+    "wage_lowskill_azn": 1146,
+    "rent_center": 25000,
+    "rent_center_azn": 1146,
+    "rent_out": 17000,
+    "rent_out_azn": 779,
+    "food": 11000,
+    "food_azn": 504,
+    "transport": 1200,
+    "transport_azn": 55,
+    "meal": 420,
+    "meal_azn": 19
+   },
+   "y2010": {
+    "wage_avg": 1250,
+    "wage_avg_azn": 669,
+    "wage_min": 600,
+    "wage_min_azn": 321,
+    "wage_lowskill": 700,
+    "wage_lowskill_azn": 375,
+    "rent_center": 700,
+    "rent_center_azn": 375,
+    "rent_out": 450,
+    "rent_out_azn": 241,
+    "food": 330,
+    "food_azn": 177,
+    "transport": 80,
+    "transport_azn": 43,
+    "meal": 10,
+    "meal_azn": 5
+   },
+   "notes": "estimates"
+  },
+  "Tbilisi": {
+   "country": "Gürcüstan",
+   "y2025": {
+    "wage_avg": 2150,
+    "wage_avg_azn": 1339,
+    "wage_min": 20,
+    "wage_min_azn": 12,
+    "wage_lowskill": 1300,
+    "wage_lowskill_azn": 810,
+    "rent_center": 2000,
+    "rent_center_azn": 1245,
+    "rent_out": 1300,
+    "rent_out_azn": 810,
+    "food": 650,
+    "food_azn": 405,
+    "transport": 50,
+    "transport_azn": 31,
+    "meal": 25,
+    "meal_azn": 16
+   },
+   "y2010": {
+    "wage_avg": 520,
+    "wage_avg_azn": 235,
+    "wage_min": 20,
+    "wage_min_azn": 9,
+    "wage_lowskill": 350,
+    "wage_lowskill_azn": 158,
+    "rent_center": 500,
+    "rent_center_azn": 226,
+    "rent_out": 300,
+    "rent_out_azn": 135,
+    "food": 220,
+    "food_azn": 99,
+    "transport": 25,
+    "transport_azn": 11,
+    "meal": 10,
+    "meal_azn": 5
+   },
+   "notes": "Georgia statutory min wage 20 GEL (1999), not enforced in practice; wage_avg = Tbilisi net est. (Geostat national gross 2,466 GEL Q4-2025)"
+  },
+  "Batumi": {
+   "country": "Gürcüstan",
+   "y2025": {
+    "wage_avg": 1500,
+    "wage_avg_azn": 934,
+    "wage_min": 20,
+    "wage_min_azn": 12,
+    "wage_lowskill": 1100,
+    "wage_lowskill_azn": 685,
+    "rent_center": 1500,
+    "rent_center_azn": 934,
+    "rent_out": 950,
+    "rent_out_azn": 592,
+    "food": 600,
+    "food_azn": 374,
+    "transport": 40,
+    "transport_azn": 25,
+    "meal": 22,
+    "meal_azn": 14
+   },
+   "y2010": {
+    "wage_avg": 400,
+    "wage_avg_azn": 180,
+    "wage_min": 20,
+    "wage_min_azn": 9,
+    "wage_lowskill": 300,
+    "wage_lowskill_azn": 135,
+    "rent_center": 350,
+    "rent_center_azn": 158,
+    "rent_out": 220,
+    "rent_out_azn": 99,
+    "food": 200,
+    "food_azn": 90,
+    "transport": 20,
+    "transport_azn": 9,
+    "meal": 9,
+    "meal_azn": 4
+   },
+   "notes": "min wage see Tbilisi"
+  },
+  "Moskva": {
+   "country": "Rusiya",
+   "y2025": {
+    "wage_avg": 155000,
+    "wage_avg_azn": 3144,
+    "wage_min": 32916,
+    "wage_min_azn": 668,
+    "wage_lowskill": 90000,
+    "wage_lowskill_azn": 1826,
+    "rent_center": 90000,
+    "rent_center_azn": 1826,
+    "rent_out": 50000,
+    "rent_out_azn": 1014,
+    "food": 25000,
+    "food_azn": 507,
+    "transport": 3500,
+    "transport_azn": 71,
+    "meal": 1200,
+    "meal_azn": 24
+   },
+   "y2010": {
+    "wage_avg": 38000,
+    "wage_avg_azn": 1004,
+    "wage_min": 10400,
+    "wage_min_azn": 275,
+    "wage_lowskill": 25000,
+    "wage_lowskill_azn": 660,
+    "rent_center": 35000,
+    "rent_center_azn": 924,
+    "rent_out": 22000,
+    "rent_out_azn": 581,
+    "food": 7000,
+    "food_azn": 185,
+    "transport": 1700,
+    "transport_azn": 45,
+    "meal": 400,
+    "meal_azn": 11
+   },
+   "notes": "min = Moscow regional MROT 2025 (gross); avg = Rosstat ~178k gross ×0.87; lowskill = migrant courier/construction"
+  },
+  "Sankt-Peterburq": {
+   "country": "Rusiya",
+   "y2025": {
+    "wage_avg": 100000,
+    "wage_avg_azn": 2029,
+    "wage_min": 28750,
+    "wage_min_azn": 583,
+    "wage_lowskill": 70000,
+    "wage_lowskill_azn": 1420,
+    "rent_center": 50000,
+    "rent_center_azn": 1014,
+    "rent_out": 33000,
+    "rent_out_azn": 669,
+    "food": 20000,
+    "food_azn": 406,
+    "transport": 3000,
+    "transport_azn": 61,
+    "meal": 900,
+    "meal_azn": 18
+   },
+   "y2010": {
+    "wage_avg": 24000,
+    "wage_avg_azn": 634,
+    "wage_min": 6700,
+    "wage_min_azn": 177,
+    "wage_lowskill": 17000,
+    "wage_lowskill_azn": 449,
+    "rent_center": 20000,
+    "rent_center_azn": 528,
+    "rent_out": 15000,
+    "rent_out_azn": 396,
+    "food": 6000,
+    "food_azn": 158,
+    "transport": 1300,
+    "transport_azn": 34,
+    "meal": 300,
+    "meal_azn": 8
+   },
+   "notes": "min = SPb regional MROT 2025"
+  },
+  "Dubay": {
+   "country": "BƏƏ",
+   "y2025": {
+    "wage_avg": 14000,
+    "wage_avg_azn": 6481,
+    "wage_min": null,
+    "wage_min_azn": null,
+    "wage_lowskill": 2500,
+    "wage_lowskill_azn": 1157,
+    "rent_center": 8500,
+    "rent_center_azn": 3935,
+    "rent_out": 5000,
+    "rent_out_azn": 2314,
+    "food": 1600,
+    "food_azn": 741,
+    "transport": 350,
+    "transport_azn": 162,
+    "meal": 50,
+    "meal_azn": 23
+   },
+   "y2010": {
+    "wage_avg": 11000,
+    "wage_avg_azn": 2405,
+    "wage_min": null,
+    "wage_min_azn": null,
+    "wage_lowskill": 1200,
+    "wage_lowskill_azn": 262,
+    "rent_center": 6000,
+    "rent_center_azn": 1312,
+    "rent_out": 4000,
+    "rent_out_azn": 875,
+    "food": 1100,
+    "food_azn": 241,
+    "transport": 250,
+    "transport_azn": 55,
+    "meal": 35,
+    "meal_azn": 8
+   },
+   "notes": "no minimum wage; low-skill usually + employer housing; avg is estimate"
+  },
+  "Berlin": {
+   "country": "Almaniya",
+   "y2025": {
+    "wage_avg": 2900,
+    "wage_avg_azn": 5571,
+    "wage_min": 1600,
+    "wage_min_azn": 3073,
+    "wage_lowskill": 1700,
+    "wage_lowskill_azn": 3266,
+    "rent_center": 1350,
+    "rent_center_azn": 2593,
+    "rent_out": 950,
+    "rent_out_azn": 1825,
+    "food": 400,
+    "food_azn": 768,
+    "transport": 58,
+    "transport_azn": 111,
+    "meal": 15,
+    "meal_azn": 29
+   },
+   "y2010": {
+    "wage_avg": 1900,
+    "wage_avg_azn": 2021,
+    "wage_min": null,
+    "wage_min_azn": null,
+    "wage_lowskill": 1100,
+    "wage_lowskill_azn": 1170,
+    "rent_center": 600,
+    "rent_center_azn": 638,
+    "rent_out": 450,
+    "rent_out_azn": 479,
+    "food": 250,
+    "food_azn": 266,
+    "transport": 72,
+    "transport_azn": 77,
+    "meal": 8,
+    "meal_azn": 9
+   },
+   "notes": "min wage €12.82/h 2025 (none before 2015); transport = Deutschlandticket €58"
+  },
+  "Münhen": {
+   "country": "Almaniya",
+   "y2025": {
+    "wage_avg": 3500,
+    "wage_avg_azn": 6723,
+    "wage_min": 1600,
+    "wage_min_azn": 3073,
+    "wage_lowskill": 1850,
+    "wage_lowskill_azn": 3554,
+    "rent_center": 1700,
+    "rent_center_azn": 3266,
+    "rent_out": 1250,
+    "rent_out_azn": 2401,
+    "food": 430,
+    "food_azn": 826,
+    "transport": 58,
+    "transport_azn": 111,
+    "meal": 17,
+    "meal_azn": 33
+   },
+   "y2010": {
+    "wage_avg": 2300,
+    "wage_avg_azn": 2446,
+    "wage_min": null,
+    "wage_min_azn": null,
+    "wage_lowskill": 1200,
+    "wage_lowskill_azn": 1276,
+    "rent_center": 850,
+    "rent_center_azn": 904,
+    "rent_out": 650,
+    "rent_out_azn": 691,
+    "food": 280,
+    "food_azn": 298,
+    "transport": 55,
+    "transport_azn": 58,
+    "meal": 10,
+    "meal_azn": 11
+   },
+   "notes": "see Berlin"
+  },
+  "London": {
+   "country": "Böyük Britaniya",
+   "y2025": {
+    "wage_avg": 3300,
+    "wage_avg_azn": 7401,
+    "wage_min": 1750,
+    "wage_min_azn": 3925,
+    "wage_lowskill": 1850,
+    "wage_lowskill_azn": 4149,
+    "rent_center": 2300,
+    "rent_center_azn": 5158,
+    "rent_out": 1650,
+    "rent_out_azn": 3701,
+    "food": 350,
+    "food_azn": 785,
+    "transport": 210,
+    "transport_azn": 471,
+    "meal": 20,
+    "meal_azn": 45
+   },
+   "y2010": {
+    "wage_avg": 2200,
+    "wage_avg_azn": 2730,
+    "wage_min": 830,
+    "wage_min_azn": 1030,
+    "wage_lowskill": 1000,
+    "wage_lowskill_azn": 1241,
+    "rent_center": 1300,
+    "rent_center_azn": 1613,
+    "rent_out": 950,
+    "rent_out_azn": 1179,
+    "food": 220,
+    "food_azn": 273,
+    "transport": 130,
+    "transport_azn": 161,
+    "meal": 12,
+    "meal_azn": 15
+   },
+   "notes": "min = NLW £12.21/h net; transport zones 1-3 monthly"
+  },
+  "Paris": {
+   "country": "Fransa",
+   "y2025": {
+    "wage_avg": 3100,
+    "wage_avg_azn": 5955,
+    "wage_min": 1426,
+    "wage_min_azn": 2739,
+    "wage_lowskill": 1550,
+    "wage_lowskill_azn": 2977,
+    "rent_center": 1350,
+    "rent_center_azn": 2593,
+    "rent_out": 1000,
+    "rent_out_azn": 1921,
+    "food": 420,
+    "food_azn": 807,
+    "transport": 88.8,
+    "transport_azn": 171,
+    "meal": 18,
+    "meal_azn": 35
+   },
+   "y2010": {
+    "wage_avg": 2500,
+    "wage_avg_azn": 2659,
+    "wage_min": 1055,
+    "wage_min_azn": 1122,
+    "wage_lowskill": 1150,
+    "wage_lowskill_azn": 1223,
+    "rent_center": 900,
+    "rent_center_azn": 957,
+    "rent_out": 650,
+    "rent_out_azn": 691,
+    "food": 300,
+    "food_azn": 319,
+    "transport": 56.6,
+    "transport_azn": 60,
+    "meal": 13,
+    "meal_azn": 14
+   },
+   "notes": "min = SMIC net; transport = Navigo"
+  },
+  "Nyu-York": {
+   "country": "ABŞ",
+   "y2025": {
+    "wage_avg": 5500,
+    "wage_avg_azn": 9350,
+    "wage_min": 2350,
+    "wage_min_azn": 3995,
+    "wage_lowskill": 2800,
+    "wage_lowskill_azn": 4760,
+    "rent_center": 4300,
+    "rent_center_azn": 7310,
+    "rent_out": 2800,
+    "rent_out_azn": 4760,
+    "food": 650,
+    "food_azn": 1105,
+    "transport": 132,
+    "transport_azn": 224,
+    "meal": 28,
+    "meal_azn": 48
+   },
+   "y2010": {
+    "wage_avg": 3800,
+    "wage_avg_azn": 3051,
+    "wage_min": 1100,
+    "wage_min_azn": 883,
+    "wage_lowskill": 1700,
+    "wage_lowskill_azn": 1365,
+    "rent_center": 2600,
+    "rent_center_azn": 2088,
+    "rent_out": 1600,
+    "rent_out_azn": 1285,
+    "food": 400,
+    "food_azn": 321,
+    "transport": 89,
+    "transport_azn": 71,
+    "meal": 15,
+    "meal_azn": 12
+   },
+   "notes": "min $16.50/h; transport = 30-day MetroCard"
+  },
+  "Hyuston": {
+   "country": "ABŞ",
+   "y2025": {
+    "wage_avg": 4300,
+    "wage_avg_azn": 7310,
+    "wage_min": 1180,
+    "wage_min_azn": 2006,
+    "wage_lowskill": 2500,
+    "wage_lowskill_azn": 4250,
+    "rent_center": 1700,
+    "rent_center_azn": 2890,
+    "rent_out": 1250,
+    "rent_out_azn": 2125,
+    "food": 500,
+    "food_azn": 850,
+    "transport": 45,
+    "transport_azn": 76,
+    "meal": 20,
+    "meal_azn": 34
+   },
+   "y2010": {
+    "wage_avg": 3300,
+    "wage_avg_azn": 2650,
+    "wage_min": 1100,
+    "wage_min_azn": 883,
+    "wage_lowskill": 1700,
+    "wage_lowskill_azn": 1365,
+    "rent_center": 1050,
+    "rent_center_azn": 843,
+    "rent_out": 750,
+    "rent_out_azn": 602,
+    "food": 330,
+    "food_azn": 265,
+    "transport": 50,
+    "transport_azn": 40,
+    "meal": 12,
+    "meal_azn": 10
+   },
+   "notes": "min $7.25/h federal"
+  },
+  "Toronto": {
+   "country": "Kanada",
+   "y2025": {
+    "wage_avg": 4400,
+    "wage_avg_azn": 5351,
+    "wage_min": 2550,
+    "wage_min_azn": 3101,
+    "wage_lowskill": 2700,
+    "wage_lowskill_azn": 3283,
+    "rent_center": 2550,
+    "rent_center_azn": 3101,
+    "rent_out": 2200,
+    "rent_out_azn": 2675,
+    "food": 500,
+    "food_azn": 608,
+    "transport": 156,
+    "transport_azn": 190,
+    "meal": 25,
+    "meal_azn": 30
+   },
+   "y2010": {
+    "wage_avg": 3200,
+    "wage_avg_azn": 2495,
+    "wage_min": 1500,
+    "wage_min_azn": 1169,
+    "wage_lowskill": 1750,
+    "wage_lowskill_azn": 1364,
+    "rent_center": 1350,
+    "rent_center_azn": 1052,
+    "rent_out": 1050,
+    "rent_out_azn": 819,
+    "food": 320,
+    "food_azn": 249,
+    "transport": 121,
+    "transport_azn": 94,
+    "meal": 15,
+    "meal_azn": 12
+   },
+   "notes": "min C$17.60/h (Oct 2025)"
+  },
+  "Tokio": {
+   "country": "Yaponiya",
+   "y2025": {
+    "wage_avg": 400000,
+    "wage_avg_azn": 4518,
+    "wage_min": 165000,
+    "wage_min_azn": 1864,
+    "wage_lowskill": 200000,
+    "wage_lowskill_azn": 2259,
+    "rent_center": 150000,
+    "rent_center_azn": 1694,
+    "rent_out": 90000,
+    "rent_out_azn": 1017,
+    "food": 55000,
+    "food_azn": 621,
+    "transport": 10000,
+    "transport_azn": 113,
+    "meal": 1200,
+    "meal_azn": 14
+   },
+   "y2010": {
+    "wage_avg": 350000,
+    "wage_avg_azn": 3201,
+    "wage_min": 115000,
+    "wage_min_azn": 1052,
+    "wage_lowskill": 160000,
+    "wage_lowskill_azn": 1463,
+    "rent_center": 130000,
+    "rent_center_azn": 1189,
+    "rent_out": 80000,
+    "rent_out_azn": 732,
+    "food": 45000,
+    "food_azn": 412,
+    "transport": 10000,
+    "transport_azn": 91,
+    "meal": 1000,
+    "meal_azn": 9
+   },
+   "notes": "min ¥1,226/h (Oct 2025); commuter pass often employer-paid"
+  }
+ },
+ "sources": [
+  "https://news.bloombergtax.com/daily-tax-report-international/turkey-labor-ministry-announces-increase-in-net-minimum-wage-for-2025",
+  "https://www.mondaq.com/turkey/employee-benefits-compensation/1644844/what-is-minimum-wage-how-much-is-the-minimum-wage-in-t%C3%BCrkiye-2025",
+  "https://www.numbeo.com/cost-of-living/in/Istanbul",
+  "https://www.expat.com/en/guide/middle-east/turkey/istanbul",
+  "https://moskvichmag.ru/?p=444340",
+  "https://wageindicator.org/work/minimum-wage/updates/2025/minimum-wage-updated-in-russia-from-01-january-2025-january-01-2025/",
+  "https://georgiatoday.ge/average-monthly-salaries-in-georgia-reach-gel-2466-in-q4-2025/",
+  "https://geostat.ge/media/73877/Median-Earnings-by-Economic-Activities---2024.pdf",
+  "https://fred.stlouisfed.org/series/CCUSMA02RUA618N",
+  "https://www.ceicdata.com/en/turkey/foreign-exchange-rates-annual",
+  "Other FX/CPI/city values: compiled from general knowledge of IMF/OECD/national statistics and Numbeo – not individually verified"
+ ]
+}

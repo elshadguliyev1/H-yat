@@ -338,6 +338,13 @@ const Director = (() => {
     if (!spec) return "";
     return Stage.create({ ...spec, cls: "art an-ev" }).html;
   }
+  // an activity's result card: the scene registered for it (ANIM.registerActionScene), or nothing (the old icon stays)
+  function actionStage(a, ctx) {
+    const P = g("P"); if (!P || !a || typeof ANIM === "undefined" || !ANIM.actionScene) return "";
+    const W = who(P), name = ANIM.actionScene(a, W, ctx); if (!name) return "";
+    const spec = build(name, { action: a, ctx, prio: 4 }); if (!spec) return "";
+    return Stage.create({ ...spec, cls: "art an-ev an-act" }).html;
+  }
   function reactionStage(changes, e) {
     const [st, emo] = reaction(changes);
     return Stage.create({ ...solo(st, { e: emo, bg: e ? BG_CAT[e.cat] || "room" : "room", prio: 5 }), cls: "art an-ev an-react" }).html;
@@ -374,6 +381,6 @@ const Director = (() => {
     }).observe(document.body, { childList: true, subtree: true });
   }
   if (HAS_DOM) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install); else install(); }
-  return { bus, AGENTS, SCN, INTERACTIONS, GROUP, ENV, EXTRA, who, pick, build, solo, reaction, portrait, eventStage, reactionStage, install, last: null };
+  return { bus, AGENTS, SCN, INTERACTIONS, GROUP, ENV, EXTRA, who, pick, build, solo, reaction, portrait, eventStage, reactionStage, actionStage, install, last: null };
 })();
 if (typeof globalThis !== "undefined") globalThis.Director = Director;

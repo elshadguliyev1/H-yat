@@ -266,7 +266,7 @@ function tireFx(fx, k) {
 // reaching 100 in smarts/fitness/looks takes a focused life, not a random one. Health and mood are not softened.
 function softenFx(fx) {
   const out = Object.assign({}, fx);
-  for (const k of ["smarts", "fitness", "looks"]) { const v = fx[k]; if (!(v > 0)) continue; const x = v * 0.45 * Math.max(0.05, 1 - P.st[k] / 105); out[k] = Math.floor(x) + (R() < x - Math.floor(x) ? 1 : 0); }
+  for (const k of ["smarts", "fitness", "looks"]) { const v = fx[k]; if (!(v > 0)) continue; const x = v * 0.5 * Math.max(0.05, 1 - P.st[k] / 110); out[k] = Math.floor(x) + (R() < x - Math.floor(x) ? 1 : 0); if (!out[k] && P.st[k] < 80) out[k] = 1; } // real effort below 80 always shows (repeats in a quarter still tire: tireFx)
   return out;
 }
 const quarterStart = q => Cal.addMonths(Cal.addYears(P.birth, P.age), 3 * q);
@@ -741,7 +741,7 @@ const ACTIONS = [
   { id: "q_neve", t: "Nəvələrlə vaxt keçir", icon: "👶", min: 40, if: () => people("nəvə").length > 0, fx: () => ({ happy: rnd(7, 11) }), r: () => `${pick(people("nəvə")).name} ilə parkda göyərçinlərə yem verdiniz.`, after: () => relAdd("nəvə", 8) },
   { id: "q_mentor", t: "Gənclərə məsləhət ver", icon: "🧑‍🏫", min: 50, if: () => !!P.job, fx: () => ({ happy: 4 }), r: () => "Gənc həmkarına təcrübəni danışdın. O, qeyd dəftərçəsinə yazırdı.", after: () => { P.tr.social = clamp(P.tr.social + 2); if (P.job) P.job.perf = clamp(P.job.perf + 4); } },
   // ---- 61+
-  { id: "q_nerd", t: "Parkda nərd və şahmat", icon: "🎲", min: 58, fx: () => ({ happy: rnd(4, 7), smarts: 1 }), r: () => pick(["“Şeşbeş!” — qonşu Rafiq yenə uduzdu.", "Şahmatda gənc bir oğlana məğlub oldun, sonra ona dərs verdin.", "Parkın köşkündə çay, nərd, siyasət söhbəti."]) },
+  { id: "q_nerd", t: "Parkda nərd və şahmat", icon: "🎲", min: 58, fx: () => ({ happy: rnd(4, 7), smarts: rnd(2, 3) }), r: () => pick(["“Şeşbeş!” — qonşu Rafiq yenə uduzdu.", "Şahmatda gənc bir oğlana məğlub oldun, sonra ona dərs verdin.", "Parkın köşkündə çay, nərd, siyasət söhbəti."]) },
   { id: "q_gezinti", t: "Səhər gəzintisi", icon: "🚶", min: 61, fx: () => ({ health: rnd(2, 4), happy: 2 }), r: () => "Bulvarda yavaş-yavaş gəzinti. Dəniz həmişəki kimidir." },
   { id: "q_xatire", t: "Xatirələrini yaz", icon: "📔", min: 60, fx: () => ({ happy: rnd(4, 8) }), r: () => `Dəftərə yazırsan: “${P.age - rnd(30, 50)} yaşım olanda…” Nəvələr bir gün oxuyacaq.`, after: () => { P.flags.memoir = (P.flags.memoir || 0) + 1; } },
   // during military service only these are available

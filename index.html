@@ -192,12 +192,12 @@ function renderGame() {
   const money = P.age >= 10 || P.money ? fmtMoney(P.money) : "—", due = dueEvents().length, bday = (P.q || 0) >= 3;
   const head = tab === "life" ? `<header class="wrap"><div class="hero">${typeof heroBackdrop === "function" ? heroBackdrop() : ""}
       <div class="hero-top">${ring}<div class="who"><h2>${esc(P.name)}</h2><div class="sub">${esc(statusLine())}</div></div><div class="age-big"><b>${P.age}</b><small>yaş</small></div></div>
-      <div class="hero-chips"><span class="chip">📍 ${esc(P.abroad ? P.abroad.city : P.city)}</span><span class="chip acc">${lifeStage()}</span><span class="chip">📅 ${Cal.fmtMonth(P.day)}</span>${partner ? `<span class="chip">${partner}</span>` : ""}<button class="help" id="helpBtn" aria-label="İkonların izahı" style="margin-left:auto">?</button></div>
+      <div class="hero-chips"><span class="chip">📍 ${esc(P.abroad ? P.abroad.city : P.city)}</span><span class="chip acc">${lifeStage()}</span><span class="chip">📅 ${Cal.fmtMonth(P.day)}</span>${partner ? `<span class="chip">${partner}</span>` : ""}<span style="margin-left:auto;display:inline-flex;gap:6px">${typeof Sound !== "undefined" ? Sound.button() : ""}<button class="help" id="helpBtn" aria-label="İkonların izahı">?</button></span></div>
       <div class="wealth"><div><div class="lbl">Hesabında</div><div class="val" style="position:relative">${money}${dm ? `<em class="dl ${dm > 0 ? "up" : "dn"}" style="top:-14px;right:auto;left:0">${dm > 0 ? "+" : ""}${fmtMoney(dm)}</em>` : ""}</div></div>
         <div class="side">${P.job && !P.job.susp ? `<span>💼 ${fmtMoney(salaryMonthly())}/ay</span>` : ""}${Math.round(P.fame) ? `<span>⭐ Şöhrət ${Math.round(P.fame)}</span>` : ""}${P.soc ? `<span>👥 ${fmtNum(P.soc.followers)}</span>` : ""}</div></div>
 </div>
       <div class="vitals">${tiles}</div></header>`
-    : `<header class="wrap"><div class="mini">${ring}<div class="who"><h2>${esc(P.name)}, ${P.age}</h2><div class="sub" style="-webkit-line-clamp:1">${esc(statusLine())}</div></div><div class="money">${money}</div><button class="help" id="helpBtn" aria-label="İkonların izahı">?</button></div><div class="vitals">${tiles}</div></header>`;
+    : `<header class="wrap"><div class="mini">${ring}<div class="who"><h2>${esc(P.name)}, ${P.age}</h2><div class="sub" style="-webkit-line-clamp:1">${esc(statusLine())}</div></div><div class="money">${money}</div>${typeof Sound !== "undefined" ? Sound.button() : ""}<button class="help" id="helpBtn" aria-label="İkonların izahı">?</button></div><div class="vitals">${tiles}</div></header>`;
   const nav = [["life", "Həyat"], ["act", "Fəaliyyət"], ...(isPres() ? [["gov", "Ölkə"]] : []), ["soc", "Pıçıltı"], ["ppl", "İnsanlar"], ["me", "Mən"]];
   app.innerHTML = `<div id="game">${head}
     <main class="wrap panel" id="panel"></main>
@@ -624,7 +624,8 @@ function doAction(a) {
   actK = tired; try { if (a.after) a.after(); } finally { actK = 1; }
   log(`${a.icon} ${text}`);
   save();
-  const s = sheet(`<div class="big">${a.icon}</div><p class="q">${esc(text)}</p><div class="fx">${fxChips(changes)}</div><button class="btn close">Yaxşı</button>`);
+  let art = ""; try { art = typeof Director !== "undefined" && Director.actionStage ? Director.actionStage(a) : ""; } catch (e) { art = ""; }
+  const s = sheet(`${art || `<div class="big">${a.icon}</div>`}<p class="q">${esc(text)}</p><div class="fx">${fxChips(changes)}</div><button class="btn close">Yaxşı</button>`);
   s.el.querySelector(".close").onclick = () => { s.close(); renderGame(); };
 }
 function postPicker() {
