@@ -266,7 +266,7 @@ function tireFx(fx, k) {
 // reaching 100 in smarts/fitness/looks takes a focused life, not a random one. Health and mood are not softened.
 function softenFx(fx) {
   const out = Object.assign({}, fx);
-  for (const k of ["smarts", "fitness", "looks"]) { const v = fx[k]; if (!(v > 0)) continue; const x = v * 0.5 * Math.max(0.05, 1 - P.st[k] / 110); out[k] = Math.floor(x) + (R() < x - Math.floor(x) ? 1 : 0); if (!out[k] && P.st[k] < 80) out[k] = 1; } // real effort below 80 always shows (repeats in a quarter still tire: tireFx)
+  for (const k of ["smarts", "fitness", "looks"]) { const v = fx[k]; if (!(v > 0)) continue; const x = v * 0.45 * Math.max(0.05, 1 - P.st[k] / 105); out[k] = Math.floor(x) + (R() < x - Math.floor(x) ? 1 : 0); if (k === "smarts" && !out[k] && v >= 2 && P.st[k] < 70) out[k] = 1; } // real effort below 80 always shows (repeats in a quarter still tire: tireFx)
   return out;
 }
 const quarterStart = q => Cal.addMonths(Cal.addYears(P.birth, P.age), 3 * q);

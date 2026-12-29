@@ -2,7 +2,7 @@
 
 ## Hazırdır, sayta yüklənməyib
 1. Səs düyməsi əsas ekranda (musiqini azaltmaq/söndürmək).
-2. Ağıl düzəlişi: dərs, kurs, nərd və şahmat ağlı hər dəfə artırır. Test edilməyib.
+2. Ağıl düzəlişi: dərs/kurs/nərd ağlı 70-ə qədər ən azı +1 artırır (yüklənib). Ağıl 70-dən sonra yavaşdır: iqtisadiyyat balansı üçün.
 
 ## Xətalar
 3. Səhnə mətnə uyğun deyil (velosiped hadisəsində qəbiristanlıq). Səhnə hadisənin mətninə görə seçilməlidir.
