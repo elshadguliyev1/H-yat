@@ -5,7 +5,8 @@
      opts.layer   "back" | "desk" | "front"  (verilməsə hər üçü)
      opts.only    ["window","clock",...]     yalnız seçilmiş əşyalar
      opts.logo    çərçivədəki loqo yolu (standart "logo.png")
-     opts.now     () => Date                 (sınaq üçün saat)
+     opts.now     () => Date                 (sınaq üçün saat; standart: Bakı saatı)
+   Gün çıxışı/batışı STWeather-dən gəlirsə səma ona görə, yoxdursa saata görə seçilir.
    Konteyner: roomEl içində [data-st-layer="back|desk|front"] varsa ora, yoxdursa modul öz qatını yaradır.
    Yerləşməni dəyişmək üçün: .stp-window{left:..;top:..;width:..} (standart qaydalar :where ilə, specificity 0).
 */
@@ -74,6 +75,12 @@
   }
 
   const phaseOf = h => h >= 6 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : h >= 17 && h < 21 ? "evening" : "night";
+
+  // cihazın saat qurşağından asılı olmayaraq Bakı divar saatı
+  const bakuNow = () => { const d = new Date(); try { return new Date(d.toLocaleString("en-US", { timeZone: "Asia/Baku" })); } catch (e) { return d; } };
+  // real gün çıxışı/batışı varsa faza ona bağlanır
+  const sunNow = () => { try { return (window.STWeather && window.STWeather.sun()) || null; } catch (e) { return null; } };
+  const sunPhase = (h, s) => h >= s.rise - .5 && h < s.rise + 2.5 ? "morning" : h >= s.rise + 2.5 && h < s.set - 1 ? "day" : h >= s.set - 1 && h < s.set + .6 ? "evening" : "night";
 
   // sabit "təsadüfi" ardıcıllıq — hər açılışda eyni şəhər
   const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -179,7 +186,7 @@ ${leaf(70, 46, -6, 1.15, "#3F7A4A", 1)}${leaf(36, 78, -48, 1, "#4F8F55", 2.4)}${
   function mount(roomEl, opts) {
     if (!roomEl) return null;
     style();
-    const o = Object.assign({ logo: "logo.png", now: () => new Date() }, opts);
+    const o = Object.assign({ logo: "logo.png", now: bakuNow }, opts);
     if (getComputedStyle(roomEl).position === "static") roomEl.style.position = "relative";
     const els = {}, roots = [], own = [];
     let fixed = null;
@@ -211,11 +218,12 @@ ${leaf(70, 46, -6, 1.15, "#3F7A4A", 1)}${leaf(36, 78, -48, 1, "#4F8F55", 2.4)}${
       lastMin = h * 60 + m;
       turn(".stp-h", (h % 12) * 30 + m / 2); turn(".stp-m", m * 6);
       if (els.clock) els.clock.setAttribute("aria-label", `Saat ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
-      const phase = phaseOf(h), hf = h + m / 60;
+      const hf = h + m / 60, sun = sunNow(), phase = sun ? sunPhase(hf, sun) : phaseOf(h);
       if (els.window) {
         els.window.dataset.phase = phase;
         // günəş 6–21, ay 21–6: sol üfüqdən sağa qövs
-        const p = phase === "night" ? ((hf + 3) % 24) / 9 : (hf - 6) / 15;
+        const rise = sun ? sun.rise - .5 : 6, set = sun ? sun.set + .6 : 21;
+        const p = phase === "night" ? ((hf - set + 24) % 24) / (24 - set + rise) : (hf - rise) / (set - rise);
         els.window.querySelector(".stp-orb-pos").setAttribute("transform", `translate(${(36 + 248 * p).toFixed(1)} ${(phase === "night" ? 58 - Math.sin(p * Math.PI) * 24 : 130 - Math.sin(p * Math.PI) * 98).toFixed(1)})`);
       }
       const glow = { morning: .3, day: .22, evening: .65, night: .9 }[phase];
@@ -235,10 +243,13 @@ ${leaf(70, 46, -6, 1.15, "#3F7A4A", 1)}${leaf(36, 78, -48, 1, "#4F8F55", 2.4)}${
     if (io) io.observe(roomEl);
     document.addEventListener("visibilitychange", run);
     if (RM.addEventListener) RM.addEventListener("change", run);
+    const resky = () => { lastMin = -1; if (visible && !document.hidden) tick(); };
+    roomEl.addEventListener("st-weather", resky);
     run();
 
     function destroy() {
       clearTimeout(timer);
+      roomEl.removeEventListener("st-weather", resky);
       if (io) io.disconnect();
       document.removeEventListener("visibilitychange", run);
       if (RM.removeEventListener) RM.removeEventListener("change", run);

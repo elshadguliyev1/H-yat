@@ -221,9 +221,37 @@ html.st-room-on[data-theme="scrolltide"] #st-room{display:block}
 .st-light{position:absolute;inset:0;pointer-events:none;background:
   radial-gradient(42% 46% at 50% 34%,rgba(255,206,140,.22),transparent 70%),
   radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(20,10,4,.55) 100%);transition:background .5s}
-html.st-lamp-off .st-light{background:radial-gradient(120% 90% at 50% 45%,rgba(14,20,38,.34) 30%,rgba(8,10,20,.7) 100%)}
+html.st-dusk.st-lamp-off .st-light{background:radial-gradient(120% 90% at 50% 45%,rgba(14,20,38,.34) 30%,rgba(8,10,20,.7) 100%)}
 html.st-lamp-off .st-bulb{opacity:.25;box-shadow:none}
 html.st-lamp-off .st-floorglow{opacity:0}
+
+/* ── Axşam işıqları: gündüz pəncərədən təbii işıq, axşam/gecə asma və masa lampası. Yalnız opacity keçidi ── */
+.st-light::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.6s;background:radial-gradient(95% 85% at 50% 44%,rgba(255,170,80,.06) 25%,rgba(70,30,6,.3) 62%,rgba(26,10,3,.66) 100%)}
+html.st-dusk:not(.st-lamp-off) .st-light::before{opacity:1}
+.st-wallglow,.st-sunlight{position:absolute;pointer-events:none;opacity:0;transition:opacity 1.6s}
+.st-wallglow{inset:26px 0 0;background:radial-gradient(34% 58% at 50% 30%,rgba(255,184,92,.3),transparent 70%),radial-gradient(75% 95% at 50% 40%,transparent 40%,rgba(92,42,10,.42) 100%)}
+html.st-dusk:not(.st-lamp-off) .st-wallglow{opacity:1}
+.st-sunlight{left:430px;top:318px;width:520px;height:362px;background:linear-gradient(180deg,rgba(255,250,225,.55),rgba(255,250,225,0));clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+html:not(.st-dusk) .st-sunlight{opacity:.8}
+.st-cone{position:absolute;left:-270px;top:-384px;width:540px;height:384px;pointer-events:none;opacity:0;transition:opacity 1.2s;
+  background:linear-gradient(180deg,rgba(255,206,128,.42),rgba(255,190,100,.1) 70%,rgba(255,190,100,.03));clip-path:polygon(41% 0,59% 0,100% 100%,0 100%)}
+html:not(.st-lamp-off) .st-cone{opacity:.35}
+html.st-dusk:not(.st-lamp-off) .st-cone{opacity:1}
+.st-desk .st-t::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(32% 90% at 50% 55%,rgba(255,214,140,.6),transparent),radial-gradient(14% 80% at 63% 55%,rgba(255,200,110,.6),transparent)}
+html:not(.st-lamp-off) .st-desk .st-t::after{opacity:.35}
+html.st-dusk:not(.st-lamp-off) .st-desk .st-t::after{opacity:1}
+.st-floorglow{transition:opacity 1.2s}
+html:not(.st-dusk) .st-floorglow{opacity:.45}
+html.st-dusk:not(.st-lamp-off) .st-floorglow{opacity:1;background:radial-gradient(closest-side,rgba(255,178,92,.55),transparent)}
+.st-dlamp{position:absolute;left:-40px;top:-190px;width:80px;height:190px;pointer-events:none}
+.st-dlamp svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
+.st-dbulb{fill:#D9C7A8;transition:fill .8s}
+.st-dhalo{position:absolute;left:-42px;top:6px;width:140px;height:120px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,140,.85),rgba(255,190,110,0));opacity:0;transition:opacity 1.2s}
+html:not(.st-lamp-off) .st-dbulb{fill:#FFF3C4}
+html:not(.st-lamp-off) .st-dhalo{opacity:.35}
+html.st-dusk:not(.st-lamp-off) .st-dhalo{opacity:1}
+.st-bulb,.st-light{transition:opacity 1.2s,box-shadow 1.2s}
+html.st-dusk .st-hello .st-pill i{background:none;box-shadow:inset -4px -3px 0 #FFE9A8}
 
 /* Ön plan və desk qatı */
 .st-layer-desk{width:640px;height:120px;pointer-events:none}
@@ -310,8 +338,26 @@ html.st-flat .st-ix .st-cnt{margin-left:auto}
 }
 
 /* ── Hərəkəti azalt ── */
+/* ── Az yazı: salam "hab"a yığılır, keçid paneli bir düyməyə ── */
+.st-hello{cursor:pointer}
+.st-hello:focus-visible,.st-ix-toggle:focus-visible{outline:3px solid var(--st-or);outline-offset:2px}
+.st-pill{display:none;font-style:normal}
+.st-room .st-hello.st-mini{right:auto;max-width:calc(100% - 140px);padding:0 16px 0 12px;height:40px;border-radius:20px;border-left-width:0}
+.st-hello.st-mini>:not(.st-pill){display:none}
+.st-hello.st-mini .st-pill{display:flex;align-items:center;gap:8px;height:100%;font:800 13.5px/1 system-ui,sans-serif;white-space:nowrap}
+.st-hello .st-pill i{width:14px;height:14px;flex:none;border-radius:50%;background:#FFC445;box-shadow:0 0 0 3px rgba(255,196,69,.28)}
+.st-hello .st-pill span{display:block;margin:0;font:inherit;color:inherit;overflow:hidden;text-overflow:ellipsis}
+.st-room.st-hint-off .st-hinttext{visibility:hidden;opacity:0}
+.st-hinttext{transition:opacity .4s,visibility .4s}
+.st-room .st-ix-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;align-self:center;min-width:38px;height:38px;padding:0 10px;border-radius:12px;background:#E35205;color:#fff;font-weight:800;font-size:13px;position:sticky;left:0;z-index:1}
+.st-index:not(.st-min) .st-ix-toggle span{display:none}
+.st-index.st-min>.st-ix{display:none}
+.st-room .st-index.st-min{right:auto}
+html.st-flat .st-room .st-ix-toggle{display:none}
+html.st-flat .st-index.st-min>.st-ix{display:flex}
+
 @media (prefers-reduced-motion:reduce){
-  .st-obj,.st-obj>span,.st-clip,.st-note,.st-chip,.st-dots i,.st-bulb,.st-floorglow,.st-light{transition:none!important;animation:none!important}
+  .st-obj,.st-obj>span,.st-clip,.st-note,.st-chip,.st-dots i,.st-bulb,.st-floorglow,.st-light,.st-light::before,.st-wallglow,.st-sunlight,.st-cone,.st-desk .st-t::after,.st-dhalo,.st-dbulb{transition:none!important;animation:none!important}
 }
 .st-cabfront::after{content:"";position:absolute;left:12px;right:12px;bottom:14px;height:86px;border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 86px,rgba(0,0,0,.35) 86px 90px,transparent 90px),linear-gradient(#22325A,#18223A);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .st-folder,.st-med,.st-chair,.st-board,.st-lamp{transform-style:flat}

@@ -60,7 +60,10 @@
     "door": { name: "Qapı — gəlməyənlər", short: "Gəlməyənlər", desc: "Müsahibəyə gəlməyən namizədlər", kind: "door", sfx: "door", icon: "out", act: () => nav.stage("noshow"), cnt: () => nav.count("noshow") },
     "lamp": { name: "Lampa", desc: "Otağın işığını aç / söndür", kind: "folder", sfx: "nav", icon: "eye", act: () => toggleLamp(), stay: true },
     "radio": { name: "Radio", desc: "Ofis musiqisi — standart olaraq sönülü", kind: "radio", sfx: "radio_btn", icon: "note", stay: true },
+    // hava (st_weather.js yoxdursa obyekt ümumiyyətlə yaranmır)
+    ...(W.STWeather ? { "weather": { name: "Hava", get desc() { try { return W.STWeather.summary(); } catch (e) { return "Bakı — hava proqnozu"; } }, kind: "door", sfx: "paper", icon: "cloud", act: () => W.STWeather.open(), stay: true } } : {}),
   };
+  const wxOk = () => { try { return !!W.STWeather && W.STWeather.ready(); } catch (e) { return false; } };
   const allowed = id => { const n = OBJ[id] && OBJ[id].need; return !n || (n === "admin" ? nav.admin() : nav.med()); };
 
   // ───────── Səhnə qurulması ─────────
@@ -77,7 +80,7 @@
  <div class="st-cam"><div class="st-world">
   <div class="st-ceil" aria-hidden="true"></div>
   <div class="st-floor" aria-hidden="true"><i class="st-rug"></i><i class="st-floorglow"></i></div>
-  <div class="st-wall st-back"><div class="st-wains"></div><div class="st-layer st-layer-back" data-st-layer="back"></div>
+  <div class="st-wall st-back"><div class="st-wains"></div><i class="st-sunlight" aria-hidden="true"></i><i class="st-wallglow" aria-hidden="true"></i><div class="st-layer st-layer-back" data-st-layer="back"></div>
    <div class="st-doorway" style="left:40px">${btn("door", "st-door", "", `<span class="st-dleaf"><i class="st-glass"></i><i class="st-knob"></i><span class="st-sign"><b>Gəlməyənlər</b><em class="st-cnt" data-cnt="door"></em></span></span>`)}<i class="st-dlight"></i></div>
    ${btn("board", "st-board", "left:260px;top:130px", `<span class="st-cork"><span class="st-bhead">Keçməyənlər</span><span class="st-notes" data-board></span></span>`)}
   </div>
@@ -88,6 +91,8 @@
   ${box("st-hrchair", 230, 270, 40, 0, 40, -235, "f")}
   <div class="st-char-wrap" style="${at(0, -170, -175)}"><div id="st-char" class="st-char"></div></div>
   ${box("st-desk", 740, 150, 240, 0, 185, -40, "ftlr", { f: `<span class="st-deskfront"><span class="st-deskband"></span><img class="st-desklogo" src="logo.png" alt=""></span>` })}
+  <div class="st-cone" style="${at(0, 110, -45)}" aria-hidden="true"></div>
+  <div class="st-dlamp" style="${at(118, 110, -62)}" aria-hidden="true"><i class="st-dhalo"></i><svg viewBox="0 0 80 190"><ellipse cx="44" cy="186" rx="22" ry="4" fill="#1C2841"/><path d="M46 184C54 130 58 60 40 30Q34 20 26 26" fill="none" stroke="#24335A" stroke-width="5" stroke-linecap="round"/><path d="M2 50Q4 20 28 18Q52 20 54 50z" fill="#E35205"/><path d="M10 42q2-14 14-18" fill="none" stroke="#fff" stroke-width="3" opacity=".4" stroke-linecap="round"/><ellipse class="st-dbulb" cx="28" cy="50" rx="25" ry="5"/></svg></div>
   <div class="st-layer st-layer-desk" data-st-layer="desk" style="${at(-320, -10, -70)}"></div>
   ${FOLD.map(folder).join("")}
   ${box("st-cab", 200, 400, 160, 540, 60, -390, "ftlr", { f: `<span class="st-cabfront">${["dr-done", "dr-med", "dr-reg"].map(drawer).join("")}</span>` })}
@@ -101,15 +106,15 @@
  <div class="st-light" aria-hidden="true"></div>
  <div class="st-layer st-layer-front" data-st-layer="front" aria-hidden="true"></div>
  <div class="st-hud">
-  <div class="st-hello"><small>ScrollTide · İşə qəbul otağı</small><b data-hello>Xoş gəlmisiniz</b><span data-hellosub></span></div>
+  <div class="st-hello" role="button" tabindex="0" aria-expanded="true"><small>ScrollTide · İşə qəbul otağı</small><b data-hello>Xoş gəlmisiniz</b><span data-hellosub></span><em class="st-pill"><i aria-hidden="true"></i><span data-pill>Xoş gəlmisiniz</span></em></div>
   <div class="st-tools">
    <button type="button" class="st-tool" data-tool="flat" aria-pressed="false">${ico("menu")}<span>Sadə görünüş</span></button>
    <button type="button" class="st-tool" data-tool="theme">${ico("eye")}<span>Görünüş</span></button>
   </div>
   <div class="st-chip" role="status" aria-live="polite"><b></b><span></span><button type="button" class="st-chip-go">Aç ${ico("chev")}</button></div>
-  <div class="st-hint" aria-hidden="true"><span>Sürüşdürün — kamera otaqda gəzir</span><i class="st-dots"></i></div>
+  <div class="st-hint" aria-hidden="true"><span class="st-hinttext">Sürüşdürün — kamera otaqda gəzir</span><i class="st-dots"></i></div>
  </div>
- <nav class="st-index" aria-label="Otaq obyektləri — sürətli keçid">${Object.keys(OBJ).filter(k => k !== "radio" && k !== "lamp").map(k => `<button type="button" class="st-ix" data-ix="${k}">${ico(OBJ[k].icon)}<span>${esc(OBJ[k].short || OBJ[k].name)}<small>${esc(OBJ[k].desc)}</small></span><em class="st-cnt" data-cnt="${k}"></em></button>`).join("")}</nav>
+ <nav class="st-index" id="st-index" aria-label="Otaq obyektləri — sürətli keçid"><button type="button" class="st-ix-toggle" aria-expanded="true" aria-controls="st-index">${ico("menu")}<span>Keçidlər</span></button>${Object.keys(OBJ).filter(k => k !== "radio" && k !== "lamp").map(k => `<button type="button" class="st-ix" data-ix="${k}">${ico(OBJ[k].icon)}<span>${esc(OBJ[k].short || OBJ[k].name)}<small>${esc(OBJ[k].desc)}</small></span><em class="st-cnt" data-cnt="${k}"></em></button>`).join("")}</nav>
 </div></div>`;
 
   // ───────── Kamera: scroll dayanacaqları (desktop və mobil ayrıca kompozisiya) ─────────
@@ -119,6 +124,7 @@
     { x: -380, y: -60, z: 300, ry: -9, rx: 0, f: "med" },
     { x: -470, y: 40, z: 240, ry: -12, rx: 0, f: "dr-done" },
     { x: 0, y: 40, z: 160, ry: 0, rx: -2, f: "chair" },
+    { x: 180, y: -90, z: 340, ry: 4, rx: 0, f: "weather" },
     { x: 400, y: 70, z: 230, ry: 12, rx: 0, f: "board" },
     { x: 0, y: 0, z: 0, ry: 0, rx: 0 },
   ];
@@ -129,6 +135,7 @@
     { x: 0, y: 125, z: 60, ry: 0, rx: 0, f: "chair" },
     { x: -470, y: 10, z: 200, ry: -10, rx: 0, f: "med" },
     { x: -500, y: 0, z: 170, ry: -12, rx: 0, f: "dr-done" },
+    { x: 20, y: -90, z: 130, ry: 0, rx: 0, f: "weather" },
     { x: 400, y: -70, z: 150, ry: 10, rx: 0, f: "board" },
     { x: 440, y: 50, z: 130, ry: 6, rx: 0, f: "door" },
   ];
@@ -141,7 +148,7 @@
 
   const layout = safe(() => {
     if (!stage) return; const r = stage.getBoundingClientRect(), m = MOB.matches;
-    stops = m ? STOPS_M : STOPS_D;
+    stops = (m ? STOPS_M : STOPS_D).filter(s => s.f !== "weather" || wxOk()); // məlumat yoxdursa dayanacaq da yoxdur
     scale = m ? Math.min(r.height / 860, r.width / 470) : r.width < r.height ? Math.min(r.width / 960, r.height / 900) : Math.min(r.width / 1260, r.height / 760); // portret planşet: yaxın kadr, kamera dayanacaqları kənarları göstərir
     scale = Math.max(.3, scale);
     root.style.setProperty("--st-s", scale.toFixed(4));
@@ -209,19 +216,49 @@
     setTimeout(safe(() => { el && el.classList.remove("st-press"); sel = null; o.act(); if (!o.stay) blurObj(); }), RM.matches || o.stay ? 0 : 260);
   });
 
-  const toggleLamp = () => { const off = !H.classList.contains("st-lamp-off"); H.classList.toggle("st-lamp-off", off); ls.set("st-lamp", off ? "0" : "1"); hr("react", "ok"); };
+  // İşıqlar pəncərənin vaxt fazasına bağlıdır (axşam/gecə yanır, səhər/gündüz sönür). Lampa düyməsi ilə
+  // əl ilə dəyişmək olar — seçim növbəti faza dəyişənə qədər yadda qalır.
+  const phaseNow = () => { const w = root && $(".stp-window", root); return (w && w.dataset.phase) || ""; };
+  const light = safe(() => {
+    const ph = phaseNow(), dusk = ph === "evening" || ph === "night";
+    let o = null; try { o = JSON.parse(ls.get("st-light")); } catch (e) { }
+    if (o && ph && (o.p !== ph || Date.now() - o.t > 12 * 36e5)) { o = null; ls.set("st-light", "null"); }
+    const lit = o ? !!o.on : ph ? dusk : true;
+    H.classList.toggle("st-dusk", dusk); H.classList.toggle("st-lamp-off", !lit);
+    const b = root && objEl("lamp"); b && b.setAttribute("aria-pressed", lit);
+  });
+  const toggleLamp = () => { ls.set("st-light", JSON.stringify({ p: phaseNow(), on: H.classList.contains("st-lamp-off"), t: Date.now() })); light(); hr("react", "ok"); };
 
   // ───────── Məlumat: sayğaclar, elan lövhəsi, salam ─────────
   const refresh = safe(() => {
     if (!root) return;
     $$("[data-cnt]", root).forEach(e => { const o = OBJ[e.dataset.cnt], c = o && o.cnt && allowed(e.dataset.cnt) ? o.cnt() : 0; e.textContent = c ? (c > 99 ? "99+" : c) : ""; e.hidden = !c; });
-    for (const id in OBJ) { const ok = allowed(id), need = OBJ[id].need; $$(`[data-st="${id}"],[data-ix="${id}"]`, root).forEach(e => { e.classList.toggle("st-locked", !ok); e.setAttribute("aria-disabled", !ok); e.hidden = need === "admin" && !ok; }); }
+    for (const id in OBJ) { const ok = allowed(id), need = OBJ[id].need; $$(`[data-st="${id}"],[data-ix="${id}"]`, root).forEach(e => { e.classList.toggle("st-locked", !ok); e.setAttribute("aria-disabled", !ok); e.hidden = (need === "admin" && !ok) || (id === "weather" && !wxOk()); }); }
     const b = B(), notes = b ? b.board() : [], box_ = $("[data-board]", root);
     if (box_) box_.innerHTML = notes.length ? notes.map((n, i) => `<span class="st-note" style="--r:${[-4, 3, -2, 5, -5, 2][i]}deg"><i></i><b>${esc(n.ini)}</b><small>${esc(n.date)}</small></span>`).join("") : `<span class="st-empty">Hələ qeyd yoxdur</span>`;
-    const h = $("#hello"), hs = $("#helloSub"); if (h) $("[data-hello]", root).textContent = h.textContent; if (hs) $("[data-hellosub]", root).textContent = hs.textContent;
+    const h = $("#hello"), hs = $("#helloSub"); if (h) { $("[data-hello]", root).textContent = h.textContent; $("[data-pill]", root).textContent = h.textContent.split(",")[0]; } if (hs) $("[data-hellosub]", root).textContent = hs.textContent;
     if (chipFor) focusObj(chipFor, false);
   });
   let refQ = 0; const queueRefresh = () => { if (!refQ) refQ = requestAnimationFrame(() => { refQ = 0; refresh(); }); };
+
+  // ───────── Ekranda az yazı: salam kartı yığılır, ipucu ilk sürüşdürmədən sonra gedir, keçid paneli yığıla bilir ─────────
+  let helloT = 0;
+  const hello = (open, anim) => {
+    const h = root && $(".st-hello", root); if (!h) return;
+    clearTimeout(helloT);
+    const a = h.getBoundingClientRect();
+    h.classList.toggle("st-mini", !open); h.setAttribute("aria-expanded", open);
+    h.setAttribute("aria-label", open ? "Salam kartını yığ" : `${$("[data-pill]", h).textContent} — salam kartını aç`);
+    const b = h.getBoundingClientRect();
+    if (anim && !RM.matches && h.animate && a.width && b.width) h.animate([{ transformOrigin: "0 0", transform: `scale(${a.width / b.width},${a.height / b.height})`, opacity: .5 }, { transformOrigin: "0 0", transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+  };
+  const helloEnter = () => { hello(true); helloT = setTimeout(() => hello(false, true), 4000); };
+  const setIndex = (open, user) => {
+    const t = $(".st-ix-toggle", root); if (!t) return;
+    $(".st-index", root).classList.toggle("st-min", !open); t.setAttribute("aria-expanded", open);
+    t.setAttribute("aria-label", open ? "Keçid panelini yığ" : "Keçid panelini aç");
+    if (user) { ls.set("st-ix-min", open ? "0" : "1"); sfx("nav"); }
+  };
 
   // ───────── Qurulma ─────────
   const build = safe(() => {
@@ -230,7 +267,6 @@
     root.innerHTML = html(); dash.prepend(root);
     stage = $(".st-stage", root); world = $(".st-world", root); chip = $(".st-chip", root);
     $(".st-dots", root).innerHTML = "<i></i>".repeat(STOPS_D.length);
-    if (ls.get("st-lamp") === "0") H.classList.add("st-lamp-off");
     const lowEnd = !(W.CSS && CSS.supports("transform-style", "preserve-3d")) || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
     const fl = ls.get("st-flat"); setFlat(fl ? fl === "1" : !!lowEnd, false);
     // modullar
@@ -239,10 +275,18 @@
     if (!W.STRadio) $("#st-radio", root).innerHTML = `<span class="st-radio-ph" aria-hidden="true"><i></i><b></b></span>`;
     if (!W.STHR) $("#st-char", root).innerHTML = `<span class="st-char-ph" aria-hidden="true"><i class="h"></i><i class="b"></i></span>`;
     try { if (W.STProps) for (const layer of ["back", "desk", "front"]) W.STProps.mount(root, { layer, el: $(`[data-st-layer="${layer}"]`, root) }); } catch (e) { }
+    try { if (W.STWeather) { root.addEventListener("st-weather", () => { queueRefresh(); if (visible) layout(); }); W.STWeather.mount(root); } } catch (e) { }
+    { const w = $(".stp-window", root); w && new MutationObserver(light).observe(w, { attributes: true, attributeFilter: ["data-phase"] }); light(); }
     // bitki divar müstəvisində masanın arxasında itirdi — döşəməyə, sol küncə köçür
     { const pl = $(".stp-plant", root), spot = $(".st-plantspot", root); pl && spot && spot.appendChild(pl); }
     // hadisələr
     root.addEventListener("pointerdown", e => { lastPT = e.pointerType || "mouse"; }, { passive: true });
+    setIndex(ls.get("st-ix-min") !== "1");
+    if (ls.get("st-hint") === "0") root.classList.add("st-hint-off");
+    const helloToggle = () => hello($(".st-hello", root).classList.contains("st-mini"), true);
+    $(".st-hello", root).addEventListener("click", safe(helloToggle));
+    $(".st-hello", root).addEventListener("keydown", safe(e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); helloToggle(); } }));
+    $(".st-ix-toggle", root).addEventListener("click", safe(() => setIndex($(".st-index", root).classList.contains("st-min"), true)));
     root.addEventListener("click", safe(e => {
       const t = e.target.closest("[data-st],[data-ix],[data-tool],.st-chip-go"); if (!t || !root.contains(t)) return;
       if (t.matches(".st-chip-go")) return activate(chip.dataset.for);
@@ -262,7 +306,7 @@
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) || !e.target.closest(".st-world")) return;
       // ox düymələri ekrandakı yerə görə gəzir: sol↔sağ (eyni sütunda yuxarıdan aşağı)
       const cx = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-      const list = $$(".st-world .st-obj", root).filter(b => !b.hidden).map(el => [el, cx(el)]).sort((a, b) => Math.abs(a[1][0] - b[1][0]) < 24 ? a[1][1] - b[1][1] : a[1][0] - b[1][0]).map(x => x[0]);
+      const list = $$(".st-world .st-obj", root).filter(b => !b.hidden && b.tabIndex >= 0).map(el => [el, cx(el)]).sort((a, b) => Math.abs(a[1][0] - b[1][0]) < 24 ? a[1][1] - b[1][1] : a[1][0] - b[1][0]).map(x => x[0]);
       const i = list.indexOf(e.target.closest(".st-obj")), d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
       e.preventDefault(); list[(i + d + list.length) % list.length].focus({ preventScroll: true });
     }));
@@ -296,8 +340,8 @@
     const show = on() && appOn && dashOn && roomOn();
     const was = H.classList.contains("st-room-on"); H.classList.toggle("st-room-on", show);
     if (show && !was) {
-      refresh(); autoF = null; sel = null; requestAnimationFrame(layout);
-      if (!introDone) { introDone = true; const done = () => hr("react", "hello"); try { if (W.STIntro) W.STIntro.maybePlay(root, done); else setTimeout(done, 500); } catch (e) { done(); } }
+      refresh(); autoF = null; sel = null; requestAnimationFrame(layout); helloEnter();
+      if (!introDone) { introDone = true; const done = () => { hr("react", "hello"); helloEnter(); }; try { if (W.STIntro) W.STIntro.maybePlay(root, done); else setTimeout(done, 500); } catch (e) { done(); } }
     }
     if (!show && was) blurObj();
     // "Otağa qayıt" — ScrollTide aktivdirsə, istənilən bölmədən
@@ -315,7 +359,7 @@
     new MutationObserver(sync).observe(H, { attributes: true, attributeFilter: ["data-theme"] });
     ["#app", "#v-dash"].forEach(s => { const e = $(s); e && new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ["class"] }); });
     // scroll hadisəsində heç nə ölçülmür (scrollY oxumaq belə stil/layout-u məcbur edir) — iş növbəti kadra köçür
-    addEventListener("scroll", () => { if (visible) { scrollDirty = true; tick(); } }, { passive: true });
+    addEventListener("scroll", () => { if (visible) { scrollDirty = true; tick(); if (root && !root.classList.contains("st-hint-off")) { root.classList.add("st-hint-off"); ls.set("st-hint", "0"); } } }, { passive: true });
     addEventListener("resize", () => { if (visible) layout(); placeChip(); }, { passive: true });
     D.addEventListener("visibilitychange", () => { if (!D.hidden) tick(); });
     (RM.addEventListener ? RM.addEventListener("change", layout) : 0);
