@@ -95,6 +95,7 @@
   ${box("st-side", 190, 112, 150, 530, 204, -10, "ftlr")}
   ${btn("med", "st-med", at(530, 148, -30), `<span class="st-tray"></span><span class="st-clip"><i class="st-clipm"></i><span class="st-sheet"><span class="st-cross"></span><b>Tibbi göndəriş</b><i></i><i></i><i></i><em class="st-cnt" data-cnt="med"></em></span></span><span class="st-lock">${ico("key")}</span>`)}
   ${btn("chair", "st-chair", at(0, 260, 200), `<span class="st-cback"></span><span class="st-cseat"></span><span class="st-cleg l"></span><span class="st-cleg r"></span><em class="st-cnt" data-cnt="chair"></em>`)}
+  <div class="st-plantspot" style="${at(-625, 260, -250)}" aria-hidden="true"></div>
   ${btn("lamp", "st-lamp", at(0, -420, -40), `<span class="st-cord"></span><span class="st-shade"></span><span class="st-bulb"></span>`)}
  </div></div>
  <div class="st-light" aria-hidden="true"></div>
@@ -122,17 +123,18 @@
     { x: 0, y: 0, z: 0, ry: 0, rx: 0 },
   ];
   const STOPS_M = [
-    { x: 0, y: -20, z: 120, ry: 0, rx: 0 },
-    { x: 230, y: -10, z: 200, ry: 6, rx: 0, f: "f-cand" },
-    { x: -230, y: -10, z: 200, ry: -6, rx: 0, f: "f-users" },
-    { x: 0, y: 40, z: 180, ry: 0, rx: 0, f: "chair" },
-    { x: -470, y: -20, z: 200, ry: -10, rx: 0, f: "med" },
-    { x: -520, y: 60, z: 150, ry: -12, rx: 0, f: "dr-done" },
-    { x: 470, y: 60, z: 150, ry: 12, rx: 0, f: "board" },
-    { x: 540, y: 10, z: 120, ry: 14, rx: 0, f: "door" },
+    { x: 0, y: 30, z: 90, ry: 0, rx: 0 },
+    { x: 230, y: 30, z: 200, ry: 6, rx: 0, f: "f-cand" },
+    { x: -230, y: 30, z: 200, ry: -6, rx: 0, f: "f-users" },
+    { x: 0, y: 125, z: 60, ry: 0, rx: 0, f: "chair" },
+    { x: -470, y: 10, z: 200, ry: -10, rx: 0, f: "med" },
+    { x: -500, y: 0, z: 170, ry: -12, rx: 0, f: "dr-done" },
+    { x: 400, y: -70, z: 150, ry: 10, rx: 0, f: "board" },
+    { x: 440, y: 50, z: 130, ry: 6, rx: 0, f: "door" },
   ];
   let root = null, stage = null, world = null, chip = null, cur = { x: 0, y: 0, z: 0, ry: 0, rx: 0 }, goal = { ...cur }, mouse = [0, 0], mGoal = [0, 0];
   let raf = 0, visible = false, scale = 1, stops = STOPS_D, autoF = null, hoverEl = null, sel = null, lastPT = "mouse", built = false, introDone = false;
+  let dotI = -1, scrollDirty = false;
   const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
   const roomOn = () => ss.get("st-room") !== "0";
   const flat = () => H.classList.contains("st-flat");
@@ -140,18 +142,23 @@
   const layout = safe(() => {
     if (!stage) return; const r = stage.getBoundingClientRect(), m = MOB.matches;
     stops = m ? STOPS_M : STOPS_D;
-    scale = m ? Math.min(r.height / 860, r.width / 470) : Math.min(r.width / 1260, r.height / 760);
+    scale = m ? Math.min(r.height / 860, r.width / 470) : r.width < r.height ? Math.min(r.width / 960, r.height / 900) : Math.min(r.width / 1260, r.height / 760); // portret planşet: yaxın kadr, kamera dayanacaqları kənarları göstərir
     scale = Math.max(.3, scale);
     root.style.setProperty("--st-s", scale.toFixed(4));
+    const dots = $(".st-dots", root); if (dots.children.length !== stops.length) { dots.innerHTML = "<i></i>".repeat(stops.length); dotI = -1; }
     root.querySelector(".st-track").style.height = flat() ? "" : `calc(var(--st-h) + ${(stops.length - 1) * (m ? 46 : 38)}vh)`;
-    onScroll();
+    measure(); onScroll();
   });
-  const progress = () => { const t = root.querySelector(".st-track"), r = t.getBoundingClientRect(), span = r.height - stage.offsetHeight; return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) * (stops.length - 1) : 0; };
+  // scroll hadisəsində layout oxumamaq üçün trekin mövqeyi layout()-da keşlənir (kadrda məcburi reflow yoxdur)
+  let trk = null;
+  const measure = () => { const t = root.querySelector(".st-track"), r = t.getBoundingClientRect(); trk = { top: r.top + scrollY, span: r.height - stage.offsetHeight }; };
+  const progress = () => { if (!trk) measure(); return trk.span > 0 ? Math.min(1, Math.max(0, (scrollY - trk.top) / trk.span)) * (stops.length - 1) : 0; };
   const onScroll = safe(() => {
     if (!visible || flat()) return; const p = progress(), i = Math.min(stops.length - 2, Math.floor(p)), f = p - i, k = ease(Math.min(1, Math.max(0, (f - .15) / .7)));
     const a = stops[i], b = stops[i + 1]; for (const n of ["x", "y", "z", "ry", "rx"]) goal[n] = lerp(a[n], b[n], k);
     const near = f < .5 ? a : b, nf = near.f && allowed(near.f) ? near.f : null;
-    $$(".st-dots i", root).forEach((d, j) => d.classList.toggle("on", j === Math.round(p)));
+    const di = Math.round(p); if (di !== dotI) { dotI = di; $$(".st-dots i", root).forEach((d, j) => d.classList.toggle("on", j === di)); }
+    if (root.dataset.near !== (nf || "")) root.dataset.near = nf || "";
     if (nf !== autoF) { autoF = nf; if (!hoverEl && !sel) { if (nf) focusObj(objEl(nf), false); else blurObj(); } }
     tick();
   });
@@ -163,10 +170,13 @@
   const tick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
   const frame = () => {
     raf = 0; if (!visible || D.hidden) return;
+    if (scrollDirty) { scrollDirty = false; onScroll(); }
     const k = RM.matches ? 1 : .085; let moving = false;
     for (const n of ["x", "y", "z", "ry", "rx"]) { const d = goal[n] - cur[n]; if (Math.abs(d) > .02) { cur[n] += d * k; moving = true; } else cur[n] = goal[n]; }
     for (let j = 0; j < 2; j++) { const d = mGoal[j] - mouse[j]; if (Math.abs(d) > .001) { mouse[j] += d * .07; moving = true; } else mouse[j] = mGoal[j]; }
     apply(); if (chipFor) placeChip(); if (moving) tick();
+    // kamera hərəkətdə olanda dekorativ animasiyalar (toz, buxar, yarpaq) dayanır — hər kadr stil hesablaması azalır
+    if (moving !== root.classList.contains("st-moving")) root.classList.toggle("st-moving", moving);
   };
 
   // ───────── Fokus, çip, klik ─────────
@@ -174,7 +184,9 @@
   const placeChip = () => {
     if (!chipFor || !chip) return; const r = chipFor.getBoundingClientRect(), s = stage.getBoundingClientRect();
     if (MOB.matches) { chip.style.transform = ""; return; }
-    const cw = chip.offsetWidth || 220, x = Math.min(s.width - cw - 12, Math.max(12, r.left - s.left + r.width / 2 - cw / 2)), y = Math.max(78, r.top - s.top - (chip.offsetHeight || 60) - 14);
+    // obyektin üstündə yer yoxdursa (lövhə, poster) çip obyektin altına düşür — obyekti örtməsin
+    const cw = chip.offsetWidth || 220, ch = chip.offsetHeight || 60, x = Math.min(s.width - cw - 12, Math.max(12, r.left - s.left + r.width / 2 - cw / 2));
+    let y = r.top - s.top - ch - 14; if (y < 78) y = Math.min(s.height - ch - 130, r.bottom - s.top + 14);
     chip.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;
   };
   const focusObj = (el, user = true) => {
@@ -227,6 +239,8 @@
     if (!W.STRadio) $("#st-radio", root).innerHTML = `<span class="st-radio-ph" aria-hidden="true"><i></i><b></b></span>`;
     if (!W.STHR) $("#st-char", root).innerHTML = `<span class="st-char-ph" aria-hidden="true"><i class="h"></i><i class="b"></i></span>`;
     try { if (W.STProps) for (const layer of ["back", "desk", "front"]) W.STProps.mount(root, { layer, el: $(`[data-st-layer="${layer}"]`, root) }); } catch (e) { }
+    // bitki divar müstəvisində masanın arxasında itirdi — döşəməyə, sol küncə köçür
+    { const pl = $(".stp-plant", root), spot = $(".st-plantspot", root); pl && spot && spot.appendChild(pl); }
     // hadisələr
     root.addEventListener("pointerdown", e => { lastPT = e.pointerType || "mouse"; }, { passive: true });
     root.addEventListener("click", safe(e => {
@@ -246,7 +260,10 @@
     root.addEventListener("focusout", safe(e => { if (!root.contains(e.relatedTarget)) blurObj(); }));
     root.addEventListener("keydown", safe(e => {
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) || !e.target.closest(".st-world")) return;
-      const list = $$(".st-world .st-obj", root).filter(b => !b.hidden), i = list.indexOf(e.target.closest(".st-obj")), d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+      // ox düymələri ekrandakı yerə görə gəzir: sol↔sağ (eyni sütunda yuxarıdan aşağı)
+      const cx = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+      const list = $$(".st-world .st-obj", root).filter(b => !b.hidden).map(el => [el, cx(el)]).sort((a, b) => Math.abs(a[1][0] - b[1][0]) < 24 ? a[1][1] - b[1][1] : a[1][0] - b[1][0]).map(x => x[0]);
+      const i = list.indexOf(e.target.closest(".st-obj")), d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
       e.preventDefault(); list[(i + d + list.length) % list.length].focus({ preventScroll: true });
     }));
     $("#st-radio", root).addEventListener("click", () => { sfx("radio_btn"); hr("react", "radio"); });
@@ -279,7 +296,7 @@
     const show = on() && appOn && dashOn && roomOn();
     const was = H.classList.contains("st-room-on"); H.classList.toggle("st-room-on", show);
     if (show && !was) {
-      refresh(); requestAnimationFrame(layout);
+      refresh(); autoF = null; sel = null; requestAnimationFrame(layout);
       if (!introDone) { introDone = true; const done = () => hr("react", "hello"); try { if (W.STIntro) W.STIntro.maybePlay(root, done); else setTimeout(done, 500); } catch (e) { done(); } }
     }
     if (!show && was) blurObj();
@@ -297,7 +314,8 @@
     sync();
     new MutationObserver(sync).observe(H, { attributes: true, attributeFilter: ["data-theme"] });
     ["#app", "#v-dash"].forEach(s => { const e = $(s); e && new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ["class"] }); });
-    addEventListener("scroll", () => { if (visible) onScroll(); }, { passive: true });
+    // scroll hadisəsində heç nə ölçülmür (scrollY oxumaq belə stil/layout-u məcbur edir) — iş növbəti kadra köçür
+    addEventListener("scroll", () => { if (visible) { scrollDirty = true; tick(); } }, { passive: true });
     addEventListener("resize", () => { if (visible) layout(); placeChip(); }, { passive: true });
     D.addEventListener("visibilitychange", () => { if (!D.hidden) tick(); });
     (RM.addEventListener ? RM.addEventListener("change", layout) : 0);

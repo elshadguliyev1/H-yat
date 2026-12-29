@@ -5,6 +5,7 @@
 (() => {
   const NS = "http://www.w3.org/2000/svg";
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
+  const LITE = matchMedia("(pointer: coarse)").matches;
   const L1 = 84, L2 = 76, REACH = L1 + L2;            // sümük uzunluqları sabitdir — qol heç vaxt uzanmır
   const SH = { "-1": [139, 217], "1": [261, 217] };   // çiyinlər (-1 ekranda sol, 1 sağ)
   const REST = { "-1": [172, 340], "1": [228, 340] }; // masada dincələn biləklər
@@ -79,10 +80,19 @@ ${arm(-1)}${arm(1)}
   const f = n => Math.round(n * 10) / 10;
   const DUR = { hello: 2.6, ok: 2.2, open: 1.4, radio: 6 };
 
+  // Ölçmələr (getScreenCTM, getBoundingClientRect) məcburi layout yaradır — kamera hərəkətində hər kadr oxumamaq üçün ~90 ms keşlənir
+  let ctmAt = -1, ctmInv = null, rectAt = -1, rectEl = null, rectV = null;
   function toSvg(x, y) {
-    const m = svg.getScreenCTM(); if (!m) return null;
-    const p = new DOMPoint(x, y).matrixTransform(m.inverse());
+    const n = performance.now();
+    if (n - ctmAt > 90 || !ctmInv) { const m = svg.getScreenCTM(); ctmInv = m && m.inverse(); ctmAt = n; }
+    if (!ctmInv) return null;
+    const p = new DOMPoint(x, y).matrixTransform(ctmInv);
     return [p.x, p.y];
+  }
+  function rectOf(el) {
+    const n = performance.now();
+    if (el !== rectEl || n - rectAt > 90) { rectV = el.getBoundingClientRect(); rectEl = el; rectAt = n; }
+    return rectV;
   }
 
   // konusvari qol seqmenti
@@ -107,7 +117,7 @@ ${arm(-1)}${arm(1)}
   function plan(S) {
     const out = { "-1": { w: REST[-1], point: 0, aim: null }, "1": { w: REST[1], point: 0, aim: null }, lean: 0, tilt: 0, look: null, side: 0 };
     if (!target || !target.isConnected) return out;
-    const r = target.getBoundingClientRect(); if (!r.width && !r.height) return out;
+    const r = rectOf(target); if (!r.width && !r.height) return out;
     const p = toSvg(r.left + r.width / 2, r.top + r.height / 2); if (!p) return out;
     out.look = p;
     const side = kind === "door" ? -1 : (kind === "cabinet" || kind === "med") ? 1 : p[0] < 200 ? -1 : 1;
@@ -235,6 +245,8 @@ ${arm(-1)}${arm(1)}
   function loop(ms) {
     raf = 0;
     if (!svg || !svg.isConnected || !visible || document.hidden || RM.matches) return;
+    // toxunma cihazlarında boş dayanma animasiyası (nəfəs, göz) 30 fps-ə endirilir — kamera üçün kadr büdcəsi qalır
+    if (LITE && last && ms - last < 30 && !act && !target) { raf = requestAnimationFrame(loop); return; }
     const dt = last ? Math.min(.05, (ms - last) / 1000) : .016; last = ms;
     step(dt);
     raf = requestAnimationFrame(loop);

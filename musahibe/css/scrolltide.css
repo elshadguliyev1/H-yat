@@ -191,8 +191,8 @@ html.st-room-on[data-theme="scrolltide"] #st-room{display:block}
 .st-knob{position:absolute;right:14px;top:176px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE7A8,#B78A3D);box-shadow:0 2px 3px rgba(0,0,0,.5)}
 .st-sign{position:absolute;left:24px;right:24px;top:36px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:4px;background:#1C2841;color:#FFE3CC;box-shadow:0 0 0 2px #C9A15B}
 .st-sign b{font:800 11px/1 system-ui,sans-serif;letter-spacing:.03em}
-.st-door.st-hot{rotate:y -26deg}
-.st-door.st-press{rotate:y -60deg}
+.st-door.st-hot{rotate:y -40deg}
+.st-door.st-press{rotate:y -72deg}
 
 /* Elan lövhəsi */
 .st-board{width:300px;height:200px;padding:9px;border-radius:6px;background:linear-gradient(135deg,#8A5632,#5B3520);box-shadow:0 14px 22px -8px rgba(40,20,5,.55),inset 0 1px 0 rgba(255,255,255,.2)}
@@ -317,3 +317,45 @@ html.st-flat .st-ix .st-cnt{margin-left:auto}
 .st-folder,.st-med,.st-chair,.st-board,.st-lamp{transform-style:flat}
 /* index.html html,body{overflow-x:hidden} body-ni scroll konteynerinə çevirir və sticky kameranı sındırır — clip eyni effekti verir */
 html.st-room-on[data-theme="scrolltide"],html.st-room-on[data-theme="scrolltide"] body{overflow-x:clip}
+
+/* ── Kompozisiya (QA): arxa divar balansı — sol: qapı + lövhə · orta: pəncərə · sağ: poster/saat/"Ayın işçisi" · küncdə şkaf + radio.
+   Divar koordinatları 1400x680 (lambri üstü y=448). STProps-un :where() standartlarını bütün ölçülərdə eyni dünyaya bağlayır —
+   mobil fərqli kamera ilə göstərilir, divardakı əşyalar yerini dəyişmir. ── */
+.st-room .st-layer-back .stp-window{left:546px;top:74px;width:326px;right:auto}
+.st-room .st-layer-back .stp-poster{display:block;left:906px;top:86px;width:108px;right:auto}
+.st-room .st-layer-back .stp-clock{left:1044px;top:76px;width:80px;right:auto}
+.st-room .st-layer-back .stp-frame{left:1036px;top:180px;width:92px;right:auto}
+.st-room .st-board{left:244px!important;top:150px!important;width:250px;height:180px}
+.st-room .st-plantspot{position:absolute;left:-64px;top:-170px;width:128px;height:170px;pointer-events:none}
+.st-room .st-plantspot .stp-plant{inset:0;width:100%;right:auto;bottom:auto}
+.st-cord{height:104px}.st-shade{top:100px}.st-bulb{top:138px}.st-lamp{height:156px}
+.st-room .st-layer-desk .stp-tea{left:33%;bottom:-3px;width:6.4%}
+.st-room .st-layer-desk .stp-lamp{display:none}
+.st-world{top:46%}
+/* Çəkməcə önə çıxanda tibb lövhəciyi siniyə yatır — çəkmələri örtməsin */
+.st-room:has(.st-drawer.st-hot) .st-clip,.st-room[data-near^="dr-"]:not(:has(.st-med.st-hot)) .st-clip{rotate:x -84deg;translate:0 4px}
+@media (max-width:767px){
+  .st-world{top:40%}
+  /* mobil kadrda lampa salamlama kartının altında qalmasın — şnur uzanır */
+  .st-cord{height:226px}.st-shade{top:222px}.st-bulb{top:260px}.st-lamp{height:278px}
+  .st-ff b{font-size:13px;max-width:80px}
+  .st-ff .st-i{width:24px;height:24px}
+  .st-dcard b{font-size:12.5px}
+  .st-sheet b{font-size:11.5px}
+}
+/* Şəffaf düymə qutusu arxadakı çəkmələri tutmasın: kliki yalnız görünən hissələr alır */
+.st-room .st-med{pointer-events:none}
+.st-room .st-med>.st-tray,.st-room .st-med>.st-clip{pointer-events:auto}
+.st-room:has(.st-drawer.st-hot) .st-med>*,.st-room[data-near^="dr-"]:not(:has(.st-med.st-hot)) .st-med>*{pointer-events:none}
+/* Otaqda öz salam kartı var — fx.js-in gündəlik salam bildirişi onu təkrarlamasın və üst-üstə düşməsin */
+html.st-room-on[data-theme="scrolltide"] .fx-welcome{display:none}
+/* ── Performans ── kamera hərəkətində dekorativ animasiyalar pauza; ulduzlar yalnız gecə; mobil/toxunma cihazında toz zərrələri azalır */
+.st-room.st-moving .stp,.st-room.st-moving .stp *,.st-room.st-moving .str-eq *{animation-play-state:paused!important}
+.st-room .stp-window:not([data-phase=night]):not([data-phase=evening]) .stp-tw{animation:none}
+@media (max-width:767px),(pointer:coarse){
+  .st-room .stp-mote:nth-child(3n),.st-room .stp-mote:nth-child(3n+1){display:none}
+  .st-room .st-light{background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(20,10,4,.5) 100%)}
+}
+/* Kompozit qat sayı: 3D uşağı olmayan müstəvilər yastı render olunur (xalça, işıq ləkəsi, lambri ayrıca qat olmur) */
+.st-world>.st-floor,.st-world>.st-left,.st-world>.st-right,.st-world>.st-ceil{transform-style:flat}
+@media (max-width:767px){.st-world>.st-ceil{display:none}}
