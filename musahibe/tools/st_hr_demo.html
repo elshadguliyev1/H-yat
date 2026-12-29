@@ -1,0 +1,26 @@
+<!doctype html><html lang="az"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STHR demo</title>
+<style>
+body{margin:0;height:100vh;overflow:hidden;background:#f6ead6;font:14px system-ui}
+#char{position:absolute;left:50%;bottom:8vh;width:min(440px,80vw);aspect-ratio:400/440;transform:translateX(-50%)}
+#desk{position:absolute;left:12%;right:12%;bottom:0;height:calc(8vh + min(440px,80vw)*1.1*.19);background:linear-gradient(#a86a3c 0 10px,#24314f 10px)}
+/* əllər masanın üstündə görünsün deyə masa personajın arxasındadır, ön panel yalnız aşağını örtür */
+#desk{z-index:0}#char{z-index:1}
+#front{position:absolute;left:12%;right:12%;bottom:0;height:calc(8vh + min(440px,80vw)*1.1*.12);background:#1c2841;border-top:5px solid #e35205;z-index:2}
+.t{position:absolute;z-index:3;border:0;border-radius:8px;background:#1c2841;color:#fff;font-weight:700;cursor:pointer}
+#door{left:2%;top:18%;width:90px;height:220px}#cab{right:2%;top:30%;width:100px;height:190px}#med{right:14%;top:8%;width:90px;height:60px}
+#radio{left:15%;top:12%;width:100px;height:60px;background:#e35205}
+#f1{left:28%;bottom:4vh;width:90px;height:40px}#f2{left:calc(72% - 90px);bottom:4vh;width:90px;height:40px}#chair{left:calc(50% - 45px);bottom:0;width:90px;height:30px}
+#bar{position:absolute;left:8px;top:8px;display:flex;gap:6px;z-index:4}
+</style>
+<div id="desk"></div><div id="char"></div><div id="front"></div>
+<button class="t" id="door" data-k="door">Qapı</button><button class="t" id="cab" data-k="cabinet">Şkaf</button><button class="t" id="med" data-k="med">Tibb</button>
+<button class="t" id="radio" data-k="radio">Radio</button><button class="t" id="f1" data-k="folder">Qovluq 1</button><button class="t" id="f2" data-k="folder">Qovluq 2</button><button class="t" id="chair" data-k="chair">Kreslo</button>
+<div id="bar"><button data-r="hello">hello</button><button data-r="ok">ok</button><button data-r="open">open</button><button data-r="radio">radio</button></div>
+<script src="../js/st_hr.js"></script>
+<script>
+STHR.mount(document.getElementById("char"));
+addEventListener("mousemove", e => STHR.lookAt(e.clientX, e.clientY));
+document.querySelectorAll(".t").forEach(b => { const on = () => STHR.focus(b, b.dataset.k); b.onpointerenter = on; b.onfocus = on; b.onclick = () => { on(); STHR.react("open") }; b.onpointerleave = b.onblur = () => STHR.clear(); });
+document.querySelectorAll("#bar button").forEach(b => b.onclick = () => STHR.react(b.dataset.r));
+</script>

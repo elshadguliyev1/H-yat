@@ -590,7 +590,8 @@
   const resumable = S.on; // əvvəlki sessiyada səslənirdi → "Davam et", amma avtomatik başlamır
   S.on = false;
   const save = () => { try { localStorage.setItem(LK, JSON.stringify(Object.assign({}, S, { on: playing || (resumable && !started) }))); } catch (e) { } };
-  let ctx = null, E = null, iv = null, playing = false, started = false, endAt = 0, pauseTO = 0, timerUnit = 60000, msg = "";
+  let ctx = null, E = null, iv = null, playing = false, started = false, endAt = 0, pauseTO = 0, timerUnit = 60000, msg = "", muted = false;
+  const subs = new Set();
 
   const ensure = () => {
     if (!ctx) { try { ctx = new AC({ latencyHint: "playback" }); } catch (e) { ctx = new AC(); } E = Engine(ctx, true); }
@@ -606,7 +607,7 @@
     if (pauseTO) { clearTimeout(pauseTO); pauseTO = 0; }
     if (ctx.state !== "running") ctx.resume().catch(() => { });
     const t = ctx.currentTime + .05;
-    E.master.gain.setTargetAtTime(masterFor(S.vol), t, .05);
+    E.master.gain.setTargetAtTime(masterFor(muted ? 0 : S.vol), t, .05);
     E.setStation(S.st, t);
     Object.keys(S.nat).forEach(k => E.setNature(k, S.nat[k], t));
     const g = E.fade.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(1, t + 2.5);
@@ -623,8 +624,8 @@
     save(); ui();
   });
   const setStation = safe(id => { S.st = id; if (playing) E.setStation(id, ctx.currentTime + .05); save(); ui(); });
-  const setNat = safe((k, v) => { S.nat[k] = v; if (playing) E.setNature(k, v, ctx.currentTime + .02); save(); });
-  const setVol = safe(v => { S.vol = v; if (E) E.master.gain.setTargetAtTime(masterFor(v), ctx.currentTime, .08); save(); });
+  const setNat = safe((k, v) => { S.nat[k] = v; if (playing) E.setNature(k, v, ctx.currentTime + .02); save(); emit(); });
+  const setVol = safe(v => { S.vol = v; if (E) E.master.gain.setTargetAtTime(masterFor(muted ? 0 : v), ctx.currentTime, .08); save(); emit(); });
   const setTimer = safe(m => { S.timer = m; endAt = playing && m ? Date.now() + m * timerUnit : 0; msg = ""; save(); ui(); });
 
   // ═════════════ Görünüş (UI) ═════════════
@@ -745,6 +746,7 @@ html:not([data-theme="classic"]) .amb-pop.amb-sheet{animation:ambSheet .28s cubi
   const ui = safe(() => {
     btn.classList.toggle("amb-on", playing);
     btn.title = playing ? "Fon musiqisi — səslənir" : "Fon musiqisi";
+    emit();
     if (!pop) return;
     $$(".amb-st", pop).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.st === S.st)));
     $$(".amb-seg button", pop).forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.m === S.timer)));
@@ -875,6 +877,32 @@ html:not([data-theme="classic"]) .amb-pop.amb-sheet{animation:ambSheet .28s cubi
   // tb-actions dəyişəndə (fx.js düyməsini əlavə edəndə) sıranı qoru
   const reorder = new MutationObserver(safe(() => { if (btn.parentNode && btn.parentNode.classList && btn.parentNode.classList.contains("tb-actions")) { const f = btn.parentNode.querySelector(":scope > .fx-theme-btn"); if (f && btn.nextElementSibling !== f) placeBtn(); } }));
   safe(() => { const ta = $(".tb-actions"); if (ta) reorder.observe(ta, { childList: true }); })();
+
+  // ═════════════ Xarici idarəetmə (radio) — eyni mühərrik, ikinci səs mənbəyi yaranmır ═════════════
+  const snapshot = () => ({ playing, style: S.st, nat: Object.assign({}, S.nat), vol: S.vol, muted, timer: S.timer });
+  function emit() { subs.forEach(cb => safe(cb)(snapshot())); }
+  W.Ambient = {
+    styles: () => Object.keys(STATIONS),
+    nature: () => Object.keys(NATURE),
+    // id: musiqi stili və ya təbiət səsi (seçilən tək səslənir); boşdursa — cari qarışıq davam edir
+    play: safe(id => {
+      if (STATIONS[id] || NATURE[id]) {
+        const st = STATIONS[id] ? id : "none";
+        Object.keys(NATURE).forEach(k => { const v = k === id ? .7 : 0; if (S.nat[k] !== v) setNat(k, v); });
+        setStation(st);
+      }
+      if (!playing) play();
+    }),
+    stop: safe((fade = 1) => { pause(fade); }),
+    next: safe(() => { const a = Object.keys(STATIONS); W.Ambient.play(a[(a.indexOf(S.st) + 1) % a.length]); }),
+    setVol: safe(v => { setVol(Math.max(0, Math.min(1, +v || 0))); }),
+    mute: safe(b => { muted = !!b; if (E) E.master.gain.setTargetAtTime(masterFor(muted ? 0 : S.vol), ctx.currentTime, .05); emit(); }),
+    state: snapshot,
+    // Ortaq AudioContext (UI səsləri üçün). İlk istifadəçi səsləndirməsinə qədər null; burada yaradılmır.
+    // Pauzada kontekst dayandırılır (suspended) — istifadə edən tərəf jestdə resume() çağırmalıdır.
+    context: () => ctx,
+    on: cb => { subs.add(cb); return () => subs.delete(cb); },
+  };
 
   // ═════════════ Sınaq üçün kiçik qarmaq ═════════════
   const wav = (b, normTo) => {

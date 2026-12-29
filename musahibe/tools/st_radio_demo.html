@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="az" data-theme="scrolltide">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radio sınağı — ScrollTide</title>
+<style>
+  body{margin:0;min-height:100dvh;font-family:system-ui,sans-serif;color:#1C2841;background:linear-gradient(#F6E9D2 0 64%,#B57E4D 64%,#8F5E36)}
+  h1{font-size:18px;margin:0;padding:20px}
+  #desk{position:absolute;left:50%;top:64%;transform:translate(-50%,-94%);width:min(320px,80vw);z-index:1}
+  .top{position:absolute;left:50%;top:64%;transform:translateX(-50%);width:min(390px,94vw);height:22px;border-radius:8px;background:#1C2841}
+</style>
+</head>
+<body>
+<h1>Popeyes FM — radio sınağı</h1>
+<div class="top"></div>
+<div id="desk"><div id="st-radio"></div></div>
+<script src="../js/ambient.js" defer></script>
+<script src="../js/st_radio.js" defer></script>
+<script>addEventListener("DOMContentLoaded", () => STRadio.mount(document.getElementById("st-radio")));</script>
+</body>
+</html>

@@ -11,6 +11,7 @@
     ["executive", "Executive", "Tünd, sakit və təmkinli — rəhbərlər üçün"],
     ["playful", "Playful", "Daha canlı hərəkət və enerjili detallar"],
     ["minimal", "Ultra Minimal", "Maksimum sadəlik, minimum hərəkət"],
+    ["scrolltide", "ScrollTide", "3D işə qəbul otağı — interaktiv ofis"],
     ["classic", "Classic HR", "Əvvəlki görünüş — dəyişiklik olmadan"],
   ];
   const IDS = THEMES.map(t => t[0]);
@@ -53,6 +54,7 @@
 :where([data-theme-opt="executive"]) .fx-sw i:nth-child(1){background:#121A2E}:where([data-theme-opt="executive"]) .fx-sw i:nth-child(2){background:#24335A}:where([data-theme-opt="executive"]) .fx-sw i:nth-child(3){background:#E8A272}
 :where([data-theme-opt="playful"]) .fx-sw i:nth-child(1){background:#FFE2CF}:where([data-theme-opt="playful"]) .fx-sw i:nth-child(2){background:#E35205}:where([data-theme-opt="playful"]) .fx-sw i:nth-child(3){background:#1C2841}
 :where([data-theme-opt="minimal"]) .fx-sw i:nth-child(1){background:#FFFFFF}:where([data-theme-opt="minimal"]) .fx-sw i:nth-child(2){background:#F2F2F2}:where([data-theme-opt="minimal"]) .fx-sw i:nth-child(3){background:#1C2841}
+:where([data-theme-opt="scrolltide"]) .fx-sw i:nth-child(1){background:linear-gradient(#F4E6CF 58%,#9A6438 58%)}:where([data-theme-opt="scrolltide"]) .fx-sw i:nth-child(2){left:7px;right:7px;bottom:9px;height:7px;background:#1C2841;border-radius:2px}:where([data-theme-opt="scrolltide"]) .fx-sw i:nth-child(3){background:#E35205;box-shadow:0 0 8px #FFB27A}
 :where([data-theme-opt="classic"]) .fx-sw i:nth-child(1){background:#F7F7F8}:where([data-theme-opt="classic"]) .fx-sw i:nth-child(2){background:#fff;border-top:1px solid #E3E5EA}:where([data-theme-opt="classic"]) .fx-sw i:nth-child(3){background:#3FA9A1}
 :where(.fx-sound-btn){display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin-top:6px;padding:8px 10px;border-radius:12px;border:0;border-top:1px solid rgba(28,40,65,.08);background:none;color:inherit;font:inherit;font-weight:650;text-align:left;cursor:pointer}
 :where(.fx-sound-btn) svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -135,7 +137,7 @@ ${NC} .fx-welcome.fx-out{animation:fxWelOut .3s ease forwards}
 
   // ───────── Görünüş dəyişdirici ─────────
   const meta = $('meta[name="theme-color"]'), META0 = meta ? meta.getAttribute("content") : "#1C2841";
-  const META = { popeyes: "#1C2841", executive: "#121A2E", playful: "#1C2841", minimal: "#FFFFFF", classic: META0 };
+  const META = { popeyes: "#1C2841", executive: "#121A2E", playful: "#1C2841", minimal: "#FFFFFF", scrolltide: "#1C2841", classic: META0 };
   const updMeta = safe(() => {
     if (!meta) return; const t = theme(); if (t === "classic") return meta.setAttribute("content", META0);
     const app = $("#app"), el = app && !app.classList.contains("hidden") ? $(".topbar") : $("#v-login");

@@ -1,0 +1,25 @@
+<!doctype html><html lang="az"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STProps — nümunə otaq</title>
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#16203A;color:#FFF8ED}
+#room{position:relative;height:calc(100vh - 56px);min-height:520px;overflow:hidden;background:#F1DFC2}
+#room::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 40% 25%,#FFF5E2,transparent 70%)}
+.floor,.desk{position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#B98251 0 78px,#A97446 78px 80px);border-top:8px solid #FFF8ED}
+.desk{left:34%;right:20%;height:17%;background:#24335A;border-top:14px solid #8A5A32;border-radius:6px 6px 0 0;z-index:2}
+@media (max-width:640px){.desk{left:22%;right:26%}}
+nav{height:56px;display:flex;gap:8px;align-items:center;justify-content:center}
+button{font:inherit;border:0;border-radius:99px;padding:8px 14px;background:#24335A;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#E35205}
+</style>
+<nav></nav>
+<div id="room"><div class="floor"></div><div class="desk"></div></div>
+<script src="../js/st_props.js"></script>
+<script>
+const p = STProps.mount(document.getElementById("room"), { logo: "../logo.png" });
+const nav = document.querySelector("nav");
+[["İndi"], ["Səhər", 8], ["Gündüz", 14], ["Axşam", 19], ["Gecə", 23]].forEach(([t, h], i) => {
+  const b = document.createElement("button"); b.textContent = t; b.setAttribute("aria-pressed", !i);
+  b.onclick = () => { nav.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); const d = new Date(); if (h != null) d.setHours(h, 10); p.setTime(h == null ? null : d); };
+  nav.appendChild(b);
+});
+</script></html>

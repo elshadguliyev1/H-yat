@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STIntro sınağı</title>
+<style>body{margin:0;min-height:100vh;background:linear-gradient(#f6e6cc 68%,#9a6238 68%);font:16px system-ui,sans-serif;color:#1c2841}
+main{padding:24px}button{min-height:44px;padding:0 18px}</style></head>
+<body><main id="room"><h1>Otaq (yer tutucu)</h1><button id="again">Girişi yenidən göstər</button> <output id="out"></output></main>
+<script src="../js/st_intro.js"></script>
+<script>
+const run = force => STIntro.maybePlay(document.getElementById("room"), () => { document.getElementById("out").textContent = "done"; }, { user: "demo", name: new URLSearchParams(location.search).get("name") || "Nigar", force });
+document.getElementById("again").onclick = () => run(true);
+run(false);
+</script></body></html>

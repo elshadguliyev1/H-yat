@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="az"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STSfx — səs effektləri (demo)</title>
+<style>
+ body{margin:0;padding:24px 16px;background:#FFF8ED;color:#1C2841;font:16px/1.45 system-ui,sans-serif}
+ main{max-width:640px;margin:auto}
+ label{display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:16px}
+ input{width:20px;height:20px;accent-color:#E35205}
+ .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+ button{padding:10px;border:1px solid #1c28412e;border-radius:12px;background:#fff;color:inherit;font:inherit;cursor:pointer}
+ button:hover{border-color:#E35205}
+ button:focus-visible{outline:3px solid #E35205;outline-offset:2px}
+ canvas{display:block;width:100%;height:44px;margin-top:6px}
+</style>
+<main>
+ <h1>UI səs effektləri</h1>
+ <label><input type="checkbox" id="on"> Səs effektləri (standart sönük)</label>
+ <div class="g" id="list"></div>
+</main>
+<script src="../js/st_sfx.js"></script>
+<script>
+ const on = document.getElementById("on");
+ on.checked = STSfx.enabled();
+ on.onchange = () => { STSfx.set(on.checked); if (on.checked) STSfx.play("success"); };
+ for (const n of STSfx.names) {
+   const b = document.createElement("button"), c = document.createElement("canvas");
+   b.type = "button"; b.textContent = n; c.width = 360; c.height = 88; b.appendChild(c);
+   b.onclick = () => STSfx.play(n);
+   document.getElementById("list").appendChild(b);
+   STSfx.render(n).then(buf => {
+     const d = buf.getChannelData(0), x = c.getContext("2d"), step = d.length / c.width;
+     x.fillStyle = "#E35205";
+     for (let i = 0; i < c.width; i++) {
+       let m = 0; for (let j = Math.floor(i * step); j < (i + 1) * step && j < d.length; j++) m = Math.max(m, Math.abs(d[j]));
+       const h = Math.max(1, m / .18 * c.height); x.fillRect(i, (c.height - h) / 2, 1, h);
+     }
+   });
+ }
+</script>
+</html>

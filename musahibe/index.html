@@ -523,6 +523,7 @@ dialog .toasts{position:absolute;bottom:88px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/scrolltide.css">
 </head>
 <body>
 <div id="busy"></div>
@@ -1767,9 +1768,17 @@ if (!API) showLogin("Server hələ qoşulmayıb. Qurulum tamamlanandan sonra dax
 else if (localStorage.getItem(TKEY)) { $("#lbtn").textContent = "Yüklənir…"; load(true).catch(e => showLogin(e.message)).finally(() => { $("#lbtn").textContent = "Daxil ol"; }); }
 else showLogin("");
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
+// ScrollTide otağı üçün yalnız-oxuma körpüsü (mövcud funksiyaları çağırır, heç nəyi dəyişmir)
+window.STBridge = Object.freeze({ go: v => go(v), stage: s => { stageF = s; go("cand"); }, view: () => view, ready: () => !!me, admin: () => !!isAdmin(), med: () => canMed(), count: k => { const f = (STAGES.find(s => s[0] === k) || [])[2]; return me && f ? scoped().filter(f).length : 0; }, board: () => me ? scoped().filter(x => x.stage === "failed").sort((a, b) => String(b.inviteDate || "").localeCompare(String(a.inviteDate || ""))).slice(0, 6).map(x => ({ ini: initials(x.name), date: fmtD(x.inviteDate) })) : [] });
 })();
 </script>
 <script src="js/fx.js" defer></script>
 <script src="js/ambient.js" defer></script>
+<script src="js/st_hr.js" defer></script>
+<script src="js/st_radio.js" defer></script>
+<script src="js/st_props.js" defer></script>
+<script src="js/st_sfx.js" defer></script>
+<script src="js/st_intro.js" defer></script>
+<script src="js/scrolltide.js" defer></script>
 </body>
 </html>
