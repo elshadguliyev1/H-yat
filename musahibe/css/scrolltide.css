@@ -396,7 +396,7 @@ html.st-room-on[data-theme="scrolltide"],html.st-room-on[data-theme="scrolltide"
 /* Otaqda öz salam kartı var — fx.js-in gündəlik salam bildirişi onu təkrarlamasın və üst-üstə düşməsin */
 html.st-room-on[data-theme="scrolltide"] .fx-welcome{display:none}
 /* ── Performans ── kamera hərəkətində dekorativ animasiyalar pauza; ulduzlar yalnız gecə; mobil/toxunma cihazında toz zərrələri azalır */
-.st-room.st-moving .stp,.st-room.st-moving .stp *,.st-room.st-moving .str-eq *{animation-play-state:paused!important}
+.st-room.st-moving .stpx,.st-room.st-moving .stpx *,.st-room.st-moving .str-eq *{animation-play-state:paused!important}
 .st-room .stp-window:not([data-phase=night]):not([data-phase=evening]) .stp-tw{animation:none}
 @media (max-width:767px),(pointer:coarse){
   .st-room .stp-mote:nth-child(3n),.st-room .stp-mote:nth-child(3n+1){display:none}

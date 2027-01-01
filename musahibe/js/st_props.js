@@ -19,8 +19,8 @@
 
   const CSS = `
 .stp-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.stp{position:absolute;pointer-events:none;user-select:none}
-.stp svg{display:block;width:100%;height:100%;overflow:visible}
+.stpx{position:absolute;pointer-events:none;user-select:none}
+.stpx svg{display:block;width:100%;height:100%;overflow:visible}
 :where(.stp-window){left:6%;top:9%;width:30%;aspect-ratio:4/3}
 :where(.stp-poster){left:41%;top:11%;width:12%;aspect-ratio:5/7}
 :where(.stp-clock){left:58%;top:8%;width:9%;aspect-ratio:1}
@@ -65,7 +65,7 @@
 @keyframes stp-float{0%{opacity:0;transform:translate(0,0)}25%{opacity:.8}70%{opacity:.45}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 .stp-paused,.stp-paused *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){
- .stp *,.stp{animation:none!important;transition:none!important}
+ .stpx *,.stpx{animation:none!important;transition:none!important}
  .stp-steam{opacity:.45}.stp-mote{display:none}
 }`;
 
@@ -201,7 +201,7 @@ ${leaf(70, 46, -6, 1.15, "#3F7A4A", 1)}${leaf(36, 78, -48, 1, "#4F8F55", 2.4)}${
       for (const name of LAYERS[layer]) {
         if (o.only && !o.only.includes(name)) continue;
         const el = document.createElement("div");
-        el.className = "stp stp-" + name;
+        el.className = "stpx stp-" + name;
         el.innerHTML = BUILD[name]("stp" + (++uid), o);
         if (name !== "clock") el.setAttribute("aria-hidden", "true");
         else el.setAttribute("role", "img");
